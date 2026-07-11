@@ -33,7 +33,19 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [3/3] Starting Zephyr Pin Configurator...
+echo [3/4] Running pre-launch checks...
+rem check that zephyr env variables are installed
+if not defined ZEPHYR_BASE (
+    echo Zephyr environment variables not found. Please source the Zephyr environment setup script before running this script.
+)
+echo Zephyr environment variables found at path: %ZEPHYR_BASE%
+echo Zephyr SDK path: %ZEPHYR_SDK_INSTALL_DIR%
+echo Zephyr toolchain path: %ZEPHYR_TOOLCHAIN_VARIANT%
+echo Zephyr version: %ZEPHYR_VERSION%
+echo Zephyr SDK version: %ZEPHYR_SDK_VERSION%
+
+
+echo [4/4] Starting Zephyr Pin Configurator...
 if defined PORT_ARG (
     echo Launching with user-specified arguments: %*
     "%VENV_PYTHON%" "%SCRIPT_DIR%run.py" --open %*
