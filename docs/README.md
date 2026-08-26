@@ -2,6 +2,8 @@
 
 Enterprise-grade technical documentation written in [Typst](https://typst.app/).
 
+For markdown report and notes navigation after root-folder cleanup, see `docs/INDEX.md`.
+
 ## Documents
 
 | File | Purpose |

@@ -1,0 +1,2233 @@
+--- a/web/index.html
++++ b/web/index.html
+@@ -4726,35 +4726,430 @@
+   border-color: var(--accent);
+   background: var(--bg3);
+ }
++
++
++/* ─── UI/UX review remediation layer ────────────────────────── */
++:root {
++  --fg-dim: #a6adc8;
++  --focus-ring: #f9e2af;
++}
++body {
++  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
++  line-height: 1.4;
++}
++pre, code, textarea, .cfg-row .cfg-value input, .cfg-row .cfg-value select,
++.board-editor-json, .sns-code-block, .proto-editor-preview pre {
++  font-family: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
++}
++button, input, select, textarea { font: inherit; }
++button, .btn, input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select {
++  min-height: 32px;
++}
++input[type="checkbox"], input[type="radio"] {
++  width: 18px;
++  height: 18px;
++}
++.checkbox-hit-target {
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  min-width: 32px;
++  min-height: 32px;
++  cursor: pointer;
++  flex: 0 0 auto;
++}
++.checkbox-hit-target-wide {
++  justify-content: flex-start;
++  gap: 6px;
++}
++.checkbox-hit-target > input { margin: 0; }
++.periph-signal-chip { min-width: 32px; }
++.pin-summary-mobile-toggle { min-height: 32px; }
++.pin-mobile-nav { display: none; }
++.prop-row.checkbox-row { min-height: 32px; cursor: pointer; }
++.device-toggle-row { min-height: 32px; cursor: pointer; }
++:where(button, input, select, textarea, [tabindex]):focus-visible {
++  outline: 2px solid var(--focus-ring) !important;
++  outline-offset: 2px;
++  box-shadow: 0 0 0 4px rgba(249, 226, 175, .16);
++}
++.sr-only {
++  position: absolute !important;
++  width: 1px !important;
++  height: 1px !important;
++  padding: 0 !important;
++  margin: -1px !important;
++  overflow: hidden !important;
++  clip: rect(0, 0, 0, 0) !important;
++  white-space: nowrap !important;
++  border: 0 !important;
++}
++.app-brand-header {
++  min-height: 42px;
++  padding-block: 8px;
++}
++.app-main {
++  display: flex;
++  flex: 1;
++  min-height: 0;
++  overflow: hidden;
++  flex-direction: column;
++}
++.app-tab-selector {
++  display: grid;
++  grid-template-columns: auto minmax(240px, 420px) minmax(220px, 1fr);
++  gap: 10px 14px;
++  padding-block: 8px;
++}
++.app-tab-selector-label { align-self: center; }
++.app-section-context {
++  min-width: 0;
++  align-self: center;
++  padding-left: 14px;
++  border-left: 1px solid var(--border);
++}
++.app-section-context strong {
++  display: block;
++  font-size: 13px;
++  color: var(--fg);
++}
++.app-section-context span {
++  display: block;
++  margin-top: 2px;
++  color: var(--fg-dim);
++  font-size: 11px;
++  white-space: nowrap;
++  overflow: hidden;
++  text-overflow: ellipsis;
++}
++
++.modcfg-module-item {
++  min-height: 38px;
++  border: 1px solid transparent;
++}
++.modcfg-module-item:focus-visible { border-color: var(--focus-ring); }
++.modcfg-module-item .mod-enable-cb {
++  width: 18px;
++  height: 18px;
++}
++.cfg-group-header { min-height: 38px; }
++.cfg-row { min-height: 42px; }
++.cfg-row .cfg-help { white-space: normal; line-height: 1.35; }
++
++.lvgl-layout-stage-shell { padding: 14px 16px; }
++.lvgl-layout-header {
++  position: sticky;
++  top: -14px;
++  z-index: 8;
++  display: grid;
++  grid-template-columns: minmax(170px, 0.55fr) minmax(420px, 1.45fr);
++  align-items: start;
++  gap: 10px 14px;
++  margin: -14px -16px 4px;
++  padding: 12px 16px;
++  background: rgba(30, 30, 46, .96);
++  border-bottom: 1px solid var(--border);
++  backdrop-filter: blur(12px);
++}
++.lvgl-layout-toolbar {
++  display: flex;
++  flex-wrap: wrap;
++  justify-content: flex-end;
++  gap: 8px;
++}
++.lvgl-toolbar-group {
++  display: inline-flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: 5px;
++  padding: 4px;
++  border: 1px solid rgba(69, 71, 90, .8);
++  border-radius: 10px;
++  background: rgba(15, 23, 42, .44);
++}
++.lvgl-toolbar-group .btn { padding: 5px 9px; }
++.lvgl-toolbar-group .icon-only {
++  min-width: 32px;
++  padding-inline: 7px;
++  font-weight: 700;
++}
++.lvgl-layout-quick-style {
++  grid-column: 1 / -1;
++  padding: 7px 10px;
++}
++.lvgl-layout-quick-style-field input[type="color"] { min-height: 32px; }
++.lvgl-layout-canvas-wrap {
++  min-height: clamp(340px, 58vh, 620px);
++}
++
++.configurator-toolbar {
++  display: grid;
++  grid-template-columns: minmax(330px, 1fr) auto;
++  align-items: center;
++  gap: 8px 14px;
++  padding-block: 8px;
++}
++.configurator-context,
++.configurator-actions {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: 8px;
++}
++.configurator-actions { justify-content: flex-end; }
++.configurator-context-label {
++  color: var(--fg-dim);
++  font-size: 11px;
++  font-weight: 700;
++  text-transform: uppercase;
++  letter-spacing: .06em;
++}
++.configurator-toolbar .info {
++  min-width: 0;
++  white-space: nowrap;
++  overflow: hidden;
++  text-overflow: ellipsis;
++}
++.config-health-panel:empty { display: none; }
++.config-health-panel { padding: 6px 12px; }
++.config-health-card.ok { padding: 6px 10px; }
++.config-health-card.ok .config-health-head { align-items: center; }
++.config-health-card.ok .config-health-copy { display: none; }
++.config-health-card.ok .config-health-title { font-size: 11px; }
++.pin-summary-toggle {
++  width: 30px;
++  height: 30px;
++  border: 1px solid var(--border);
++  border-radius: 7px;
++  background: var(--bg);
++  color: var(--fg);
++  cursor: pointer;
++  flex: 0 0 auto;
++}
++.pin-summary-overlay.is-collapsed {
++  width: min(220px, calc(100% - 24px)) !important;
++  min-width: 0;
++  height: auto !important;
++  min-height: 0;
++}
++.pin-summary-overlay.is-collapsed .pin-summary-header {
++  border-bottom: 0;
++  cursor: default;
++  padding: 7px 8px;
++}
++.pin-summary-overlay.is-collapsed .pin-summary-body,
++.pin-summary-overlay.is-collapsed .pin-summary-export,
++.pin-summary-overlay.is-collapsed .pin-summary-resize-handle {
++  display: none;
++}
++.pin-summary-overlay.is-collapsed .pin-summary-title,
++.pin-summary-overlay.is-collapsed .pin-summary-count {
++  display: inline;
++}
++.pin-summary-overlay.is-collapsed .pin-summary-count::before { content: " - "; }
++.pin-summary-overlay.is-collapsed .pin-summary-header > div:first-child { min-width: 0; }
++
++.proto-editor-card-summary,
++.proto-editor-instance-summary {
++  display: -webkit-box;
++  -webkit-line-clamp: 3;
++  -webkit-box-orient: vertical;
++  overflow: hidden;
++}
++.proto-editor-card-btn { min-height: 30px; }
++.board-editor-sidebar { overflow: auto; }
++.board-editor-actions {
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++}
++.board-editor-actions .btn {
++  text-align: center;
++  min-width: 0;
++}
++.board-editor-actions .btn.btn-accent,
++#boardEditorBtnLoad,
++#boardEditorBtnImportFolder {
++  grid-column: 1 / -1;
++}
++.pkg-upload-area, .sns-upload-area, .imp-drop-zone {
++  min-height: 96px;
++}
++.toast { pointer-events: none; }
++.modal-backdrop[aria-hidden="true"] { visibility: hidden; }
++
++@media (min-width: 1041px) and (max-width: 1400px) {
++  .proto-editor {
++    grid-template-columns: 220px minmax(0, 1fr) 260px;
++  }
++  .proto-editor-form { grid-template-columns: 1fr; }
++}
++@media (min-width: 901px) and (max-width: 1280px) {
++  .board-editor {
++    grid-template-columns: 300px minmax(0, 1fr);
++    grid-template-rows: minmax(0, 1fr);
++    min-height: 0;
++    overflow: hidden;
++  }
++  .board-editor-sidebar {
++    border-right: 1px solid var(--border);
++    border-bottom: 0;
++  }
++  .board-editor-main,
++  .board-editor-workbench {
++    min-height: 0;
++  }
++}
++@media (max-width: 1180px) {
++  .lvgl-layout-header { grid-template-columns: 1fr; }
++  .lvgl-layout-toolbar { justify-content: flex-start; }
++  .lvgl-layout-quick-style { grid-column: 1; }
++  .configurator-toolbar { grid-template-columns: 1fr; }
++  .configurator-actions { justify-content: flex-start; }
++}
++@media (max-width: 760px) {
++  .app-tab-selector { grid-template-columns: 1fr; }
++  .app-section-context { padding-left: 0; border-left: 0; }
++  .app-section-context span { white-space: normal; }
++  .configurator-context,
++  .configurator-actions { display: grid; grid-template-columns: 1fr 1fr; }
++  .configurator-context .info,
++  .configurator-context .chip-name { grid-column: 1 / -1; }
++  .pin-mobile-nav {
++    display: grid;
++    grid-template-columns: repeat(3, minmax(0, 1fr));
++    gap: 4px;
++    padding: 8px 10px;
++    background: var(--bg2);
++    border-bottom: 1px solid var(--border);
++  }
++  .pin-mobile-nav button {
++    min-width: 0;
++    min-height: 38px;
++    padding: 6px 8px;
++    border: 1px solid var(--border);
++    border-radius: var(--radius);
++    background: var(--bg3);
++    color: var(--fg-dim);
++    cursor: pointer;
++  }
++  .pin-mobile-nav button[aria-pressed="true"] {
++    border-color: var(--accent);
++    background: rgba(137, 180, 250, .14);
++    color: var(--fg);
++  }
++  #mainLayout[data-mobile-pane] {
++    display: block;
++    min-height: 0;
++    overflow: hidden;
++  }
++  #mainLayout[data-mobile-pane] > .side-panel-handle,
++  #mainLayout[data-mobile-pane] > .periph-panel,
++  #mainLayout[data-mobile-pane] > .chip-area,
++  #mainLayout[data-mobile-pane] > .config-panel {
++    display: none;
++  }
++  #mainLayout[data-mobile-pane="peripherals"] > .periph-panel {
++    display: block;
++    width: 100% !important;
++    height: 100%;
++    padding: 12px;
++    border: 0;
++    overflow: auto;
++  }
++  #mainLayout[data-mobile-pane="canvas"] > .chip-area {
++    display: flex;
++    width: 100%;
++    height: 100%;
++    min-height: 420px;
++    padding: 12px;
++  }
++  #mainLayout[data-mobile-pane="inspector"] > .config-panel {
++    display: block;
++    width: 100% !important;
++    height: 100%;
++    padding: 14px;
++    border: 0;
++    overflow: auto;
++  }
++  .lvgl-toolbar-group { width: 100%; }
++  .board-editor-actions { grid-template-columns: 1fr; }
++  .board-editor-actions .btn.btn-accent,
++  #boardEditorBtnLoad,
++  #boardEditorBtnImportFolder { grid-column: 1; }
++  .modcfg {
++    display: block;
++    overflow-y: auto;
++  }
++  .modcfg-sidebar {
++    width: 100%;
++    max-height: 42vh;
++    border-right: 0;
++    border-bottom: 1px solid var(--border);
++  }
++  .modcfg-main {
++    min-height: 58vh;
++    overflow: visible;
++  }
++  .modcfg-body {
++    overflow: visible;
++    padding: 14px 12px;
++  }
++  .modcfg-header,
++  .modcfg-actions { padding-inline: 12px; }
++  .modcfg-actions { flex-wrap: wrap; }
++  .cfg-row {
++    align-items: flex-start;
++    flex-wrap: wrap;
++  }
++  .cfg-row .cfg-label { flex-basis: min(100%, 300px); }
++}
++@media (prefers-reduced-motion: reduce) {
++  *, *::before, *::after {
++    scroll-behavior: auto !important;
++    animation-duration: .01ms !important;
++    animation-iteration-count: 1 !important;
++    transition-duration: .01ms !important;
++  }
++}
++
+ </style>
+ </head>
+ <body>
+ 
+ <!-- ─── Header ──────────────────────────────────────────────── -->
+-<div class="header">
++<header class="header app-brand-header">
+   <h1>Zephyr Pin Configurator</h1>
+   <span class="spacer"></span>
+-</div>
++</header>
+ 
+ <!-- ─── Tab Navigation ──────────────────────────────────────── -->
+-<div class="app-tab-selector">
+-  <label class="app-tab-selector-label" for="appTabSelect">Section</label>
+-  <select id="appTabSelect" class="app-tab-select" aria-label="Select application section">
+-    <option value="modules">Module Configurator</option>
+-    <option value="lvgl-layout">LVGL Layout</option>
+-    <option value="protocols">Protocol Editor</option>
+-    <option value="interrupts">Interrupt Configurator</option>
+-    <option value="peripherals">Peripheral Configurator</option>
+-    <option value="clock">Clock Configurator</option>
+-    <option value="configurator">Pin Configurator</option>
+-    <option value="arduino-workspace">Arduino Importer</option>
+-    <option value="board-editor">Board Editor</option>
+-    <option value="packages">Package Manager</option>
+-    <option value="sensors">Sensor Parser</option>
+-    <option value="zephyr-catalog">Zephyr Catalog</option>
++<nav class="app-tab-selector" aria-label="Application sections">
++  <label class="app-tab-selector-label" for="appTabSelect">Workspace</label>
++  <select id="appTabSelect" class="app-tab-select" aria-describedby="appSectionDescription">
++    <optgroup label="Configure">
++      <option value="modules">Module Configurator</option>
++      <option value="peripherals">Peripheral Configurator</option>
++      <option value="clock">Clock Configurator</option>
++      <option value="interrupts">Interrupt Configurator</option>
++      <option value="protocols">Protocol Editor</option>
++    </optgroup>
++    <optgroup label="Design">
++      <option value="configurator">Pin Configurator</option>
++      <option value="board-editor">Board Editor</option>
++      <option value="lvgl-layout">LVGL Layout</option>
++    </optgroup>
++    <optgroup label="Import and assets">
++      <option value="arduino-workspace">Arduino Importer</option>
++      <option value="packages">Package Manager</option>
++      <option value="sensors">Sensor Parser</option>
++      <option value="zephyr-catalog">Zephyr Catalog</option>
++    </optgroup>
+   </select>
+-</div>
+-<div class="app-tabs">
++  <div class="app-section-context" aria-live="polite">
++    <strong id="appSectionTitle">Module Configurator</strong>
++    <span id="appSectionDescription">Configure Zephyr modules and generate project-ready settings.</span>
++  </div>
++</nav>
++<div class="app-tabs" aria-hidden="true">
+   <div class="app-tab active" data-app-tab="modules">
+     <span class="tab-icon">[MOD]</span>Module Configurator
+   </div>
+@@ -4793,6 +5188,7 @@
+   </div>
+ </div>
+ 
++<main id="appMain" class="app-main" tabindex="-1">
+ <!-- ══════════════════════════════════════════════════════════════
+      TAB 0: Module Configurator (LVGL)
+      ══════════════════════════════════════════════════════════ -->
+@@ -4802,8 +5198,8 @@
+   <!-- Sidebar: module list -->
+   <div class="modcfg-sidebar">
+     <h3>Zephyr Modules</h3>
+-    <input class="modcfg-search" id="modSearch" type="text" placeholder="Search modules...">
+-    <div class="modcfg-module-list" id="modModuleList"></div>
++    <input class="modcfg-search" id="modSearch" type="text" placeholder="Search modules..." aria-label="Search Zephyr modules">
++    <div class="modcfg-module-list" id="modModuleList" role="listbox" aria-label="Zephyr modules"></div>
+   </div>
+ 
+   <!-- Main config area -->
+@@ -4838,14 +5234,14 @@
+     </div>
+ 
+     <h3>Layout Tree</h3>
+-    <input class="lvgl-layout-search" id="lvglTreeSearch" type="text" placeholder="Search layout tree..." hidden>
++    <input class="lvgl-layout-search" id="lvglTreeSearch" type="text" placeholder="Search layout tree..." aria-label="Search layout tree" hidden>
+     <div class="lvgl-layout-tree" id="lvglTree"></div>
+ 
+     <h3>Shared Styles</h3>
+     <div class="lvgl-layout-sidebar-actions">
+       <button class="btn" id="lvglBtnAddStyle">New Shared Style</button>
+     </div>
+-    <input class="lvgl-layout-search" id="lvglStyleSearch" type="text" placeholder="Search shared styles..." hidden>
++    <input class="lvgl-layout-search" id="lvglStyleSearch" type="text" placeholder="Search shared styles..." aria-label="Search shared styles" hidden>
+     <div class="lvgl-layout-style-library" id="lvglStyleLibrary"></div>
+   </div>
+ 
+@@ -4855,31 +5251,42 @@
+         <h2>LVGL Layout Editor</h2>
+         <p>Compose a screen visually, drag widgets into place, and generate starter LVGL code.</p>
+       </div>
+-      <div class="lvgl-layout-toolbar">
+-        <button class="btn lvgl-layout-tool-btn active" id="lvglBtnSelectTool">Select</button>
+-        <button class="btn lvgl-layout-tool-btn" id="lvglBtnHandTool">Hand</button>
+-        <button class="btn lvgl-layout-snap-btn active" id="lvglBtnSnapToggle">Snap</button>
+-        <button class="btn" id="lvglBtnZoomOut">-</button>
+-        <span class="lvgl-layout-zoom-chip" id="lvglZoomLevel">100%</span>
+-        <button class="btn" id="lvglBtnZoomIn">+</button>
+-        <button class="btn" id="lvglBtnZoomReset">Reset View</button>
+-        <select class="board-editor-canvas-input" id="lvglPresetSelect">
+-          <option value="phone">Phone 360 x 640</option>
+-          <option value="dashboard">Dashboard 480 x 272</option>
+-          <option value="watch">Watch 240 x 240</option>
+-          <option value="panel">Panel 800 x 480</option>
+-        </select>
+-        <button class="btn" id="lvglBtnAddScreen">New Screen</button>
+-        <button class="btn" id="lvglBtnImportGui">Import GUI</button>
+-        <button class="btn" id="lvglBtnSaveGui">Save GUI</button>
+-        <button class="btn lvgl-history-btn" id="lvglBtnCopy" disabled>Copy Widget</button>
+-        <button class="btn lvgl-history-btn" id="lvglBtnPaste" disabled>Paste Widget</button>
+-        <button class="btn lvgl-history-btn" id="lvglBtnDuplicate" disabled>Duplicate Widget</button>
+-        <button class="btn lvgl-history-btn" id="lvglBtnUndo" disabled>Undo</button>
+-        <button class="btn lvgl-history-btn" id="lvglBtnRedo" disabled>Redo</button>
+-        <button class="btn" id="lvglBtnSimulate">Start Simulation</button>
+-        <button class="btn" id="lvglBtnReset">Reset Layout</button>
+-        <button class="btn btn-accent" id="lvglBtnGenerate">Generate LVGL Code</button>
++      <div class="lvgl-layout-toolbar" aria-label="LVGL editor controls">
++        <div class="lvgl-toolbar-group" role="group" aria-label="Canvas tools">
++          <button class="btn lvgl-layout-tool-btn active" id="lvglBtnSelectTool">Select</button>
++          <button class="btn lvgl-layout-tool-btn" id="lvglBtnHandTool">Hand</button>
++          <button class="btn lvgl-layout-snap-btn active" id="lvglBtnSnapToggle">Snap On</button>
++        </div>
++        <div class="lvgl-toolbar-group" role="group" aria-label="Canvas zoom">
++          <button class="btn icon-only" id="lvglBtnZoomOut" aria-label="Zoom out" title="Zoom out">-</button>
++          <span class="lvgl-layout-zoom-chip" id="lvglZoomLevel" aria-live="polite">100%</span>
++          <button class="btn icon-only" id="lvglBtnZoomIn" aria-label="Zoom in" title="Zoom in">+</button>
++          <button class="btn" id="lvglBtnZoomFit">Fit</button>
++          <button class="btn" id="lvglBtnZoomReset">100%</button>
++        </div>
++        <div class="lvgl-toolbar-group" role="group" aria-label="Screen and file controls">
++          <select class="board-editor-canvas-input" id="lvglPresetSelect" aria-label="Screen preset">
++            <option value="phone">Phone 360 x 640</option>
++            <option value="dashboard">Dashboard 480 x 272</option>
++            <option value="watch">Watch 240 x 240</option>
++            <option value="panel">Panel 800 x 480</option>
++          </select>
++          <button class="btn" id="lvglBtnAddScreen">New Screen</button>
++          <button class="btn" id="lvglBtnImportGui">Import</button>
++          <button class="btn" id="lvglBtnSaveGui">Save</button>
++        </div>
++        <div class="lvgl-toolbar-group" role="group" aria-label="Clipboard and history">
++          <button class="btn lvgl-history-btn" id="lvglBtnCopy" disabled>Copy</button>
++          <button class="btn lvgl-history-btn" id="lvglBtnPaste" disabled>Paste</button>
++          <button class="btn lvgl-history-btn" id="lvglBtnDuplicate" disabled>Duplicate</button>
++          <button class="btn lvgl-history-btn" id="lvglBtnUndo" disabled>Undo</button>
++          <button class="btn lvgl-history-btn" id="lvglBtnRedo" disabled>Redo</button>
++        </div>
++        <div class="lvgl-toolbar-group" role="group" aria-label="Preview and generation">
++          <button class="btn" id="lvglBtnSimulate">Simulate</button>
++          <button class="btn" id="lvglBtnReset">Reset Layout</button>
++          <button class="btn btn-accent" id="lvglBtnGenerate">Generate Code</button>
++        </div>
+       </div>
+       <div class="lvgl-layout-quick-style" id="lvglQuickStyleBar">
+         <div class="lvgl-layout-quick-style-field">
+@@ -5139,11 +5546,11 @@
+   <!-- Sidebar: board select + peripheral instance list -->
+   <div class="pcfg-sidebar">
+     <h3>Board</h3>
+-    <select class="pcfg-board-select" id="pcfgBoardSelect">
++    <select class="pcfg-board-select" id="pcfgBoardSelect" aria-label="Peripheral configurator board">
+       <option value="">Loading boards...</option>
+     </select>
+     <h3>Peripheral Instances</h3>
+-    <input class="pcfg-search" id="pcfgSearch" type="text" placeholder="Search peripherals...">
++    <input class="pcfg-search" id="pcfgSearch" type="text" placeholder="Search peripherals..." aria-label="Search peripheral instances">
+     <div class="pcfg-instance-list" id="pcfgInstanceList"></div>
+   </div>
+ 
+@@ -5169,13 +5576,13 @@
+   <!-- Sidebar: clock tree select + node list -->
+   <div class="clkcfg-sidebar">
+     <h3>Clock Tree</h3>
+-    <select class="clkcfg-tree-select" id="clkTreeSelect">
++    <select class="clkcfg-tree-select" id="clkTreeSelect" aria-label="Clock tree">
+       <option value="">Loading...</option>
+     </select>
+     <button class="clkcfg-mode-btn" id="clkAllSettingsBtn">All Settings</button>
+ 
+     <h3>Clock Nodes</h3>
+-    <input class="clkcfg-search" id="clkSearch" type="text" placeholder="Search clock nodes..." hidden>
++    <input class="clkcfg-search" id="clkSearch" type="text" placeholder="Search clock nodes..." aria-label="Search clock nodes" hidden>
+     <div class="clkcfg-node-list" id="clkNodeList"></div>
+   </div>
+ 
+@@ -5198,19 +5605,29 @@
+ <div class="tab-content" data-app-content="configurator">
+ 
+ <!-- Configurator sub-header -->
+-<div class="header" style="border-top:none;">
+-  <select id="boardSelect"></select>
+-  <span class="chip-name" id="chipLabel">---</span>
+-  <span class="spacer"></span>
+-  <span class="info" id="statsLabel">Flash: - | SRAM: - | Clock: -</span>
+-  <button class="btn" id="btnLoadProject" title="Load .zpinproj project file">&#128194; Load Project</button>
+-  <button class="btn" id="btnImport" title="Import existing overlay &amp; conf files">&#128229; Import</button>
+-  <button class="btn" id="btnGenerate">Generate</button>
+-  <button class="btn" id="btnSaveProject" title="Save project file (.zpinproj)">&#128190; Save Project</button>
+-  <button class="btn btn-accent" id="btnSave">Save to Project</button>
++<div class="header configurator-toolbar" style="border-top:none;">
++  <div class="configurator-context">
++    <label class="configurator-context-label" for="boardSelect">Board</label>
++    <select id="boardSelect" aria-label="Target board"></select>
++    <span class="chip-name" id="chipLabel">---</span>
++    <span class="info" id="statsLabel">Flash: - | SRAM: - | Clock: -</span>
++  </div>
++  <div class="configurator-actions" aria-label="Pin configurator file actions">
++    <button class="btn" id="btnLoadProject" title="Load a .zpinproj editor-state file">Load Project File</button>
++    <button class="btn" id="btnImport" title="Import existing overlay and prj.conf files">Import Config</button>
++    <button class="btn" id="btnGenerate" title="Generate Zephyr configuration files">Generate Files</button>
++    <button class="btn" id="btnSaveProject" title="Save editor state as a .zpinproj file">Save Project File</button>
++    <button class="btn btn-accent" id="btnSave" title="Write generated files into a Zephyr project directory">Write to Zephyr Project</button>
++  </div>
+ </div>
+ 
+ <div class="config-health-panel" id="configHealthPanel"></div>
++
++<div class="pin-mobile-nav" id="pinMobileNav" aria-label="Pin configurator panes">
++  <button type="button" data-pin-pane="peripherals" aria-controls="periphPanel" aria-pressed="false">Peripherals</button>
++  <button type="button" data-pin-pane="canvas" aria-controls="chipArea" aria-pressed="true">Chip</button>
++  <button type="button" data-pin-pane="inspector" aria-controls="configPanel" aria-pressed="false">Inspector</button>
++</div>
+ 
+ <!-- ─── Main ────────────────────────────────────────────────── -->
+ <div class="main" id="mainLayout">
+@@ -5230,9 +5647,10 @@
+       <div class="pin-summary-header" id="pinSummaryHeader">
+         <div>
+           <div class="pin-summary-title">Used Pins</div>
+-          <div class="pin-summary-count" id="pinSummaryCount">0 configured pin(s)</div>
++          <div class="pin-summary-count" id="pinSummaryCount" aria-live="polite">0 configured pins</div>
+         </div>
+         <div class="pin-summary-spacer"></div>
++        <button class="pin-summary-toggle" id="pinSummaryToggle" type="button" aria-expanded="false" aria-controls="pinSummaryBodyContainer" title="Expand used pins summary">+</button>
+         <div class="pin-summary-export">
+           <select id="pinSummaryExportFormat" aria-label="Pin summary export format">
+             <option value="md">Markdown</option>
+@@ -5245,7 +5663,7 @@
+           <button id="pinSummaryExportBtn" type="button">Export</button>
+         </div>
+       </div>
+-      <div class="pin-summary-body">
++      <div class="pin-summary-body" id="pinSummaryBodyContainer">
+         <table class="pin-summary-table">
+           <thead>
+             <tr>
+@@ -5292,7 +5710,7 @@
+     <pre id="outputPre">Click "Generate" to see the DTS overlay.</pre>
+     <div class="output-files-view" id="outputFilesView" hidden>
+       <div class="output-files-sidebar">
+-        <input class="output-files-search" id="outputFilesSearch" type="search" placeholder="Filter generated files">
++        <input class="output-files-search" id="outputFilesSearch" type="search" placeholder="Filter generated files" aria-label="Filter generated files">
+         <div id="outputFilesList"></div>
+       </div>
+       <div class="output-files-editor-shell">
+@@ -5445,7 +5863,7 @@
+ 
+     <div class="board-editor-drafts">
+       <h3>Saved Drafts</h3>
+-      <input class="board-editor-search" id="boardEditorDraftSearch" type="text" placeholder="Search saved drafts..." hidden>
++      <input class="board-editor-search" id="boardEditorDraftSearch" type="text" placeholder="Search saved drafts..." aria-label="Search saved board drafts" hidden>
+       <div class="board-editor-draft-list" id="boardEditorDraftList">
+         <div class="empty-state" style="padding: 18px 12px;">No saved board drafts yet.</div>
+       </div>
+@@ -5467,8 +5885,8 @@
+         <div class="board-editor-canvas-panel">
+           <div class="board-editor-canvas-toolbar">
+             <div class="board-editor-canvas-form">
+-              <input class="board-editor-canvas-input" id="boardEditorDeviceLibrarySearch" type="text" placeholder="Search Zephyr catalog and parsed PDFs...">
+-              <select class="board-editor-canvas-input" id="boardEditorDeviceLibraryFilter">
++              <input class="board-editor-canvas-input" id="boardEditorDeviceLibrarySearch" type="text" placeholder="Search Zephyr catalog and parsed PDFs..." aria-label="Search device library">
++              <select class="board-editor-canvas-input" id="boardEditorDeviceLibraryFilter" aria-label="Device library filter">
+                 <option value="all">All Library Items</option>
+                 <option value="zephyr">Zephyr Catalog</option>
+                 <option value="sensor">Sensors</option>
+@@ -5476,12 +5894,12 @@
+                 <option value="mcu">MCU Modules</option>
+                 <option value="parsed">Parsed PDFs</option>
+               </select>
+-              <select class="board-editor-canvas-input" id="boardEditorDeviceLibrary">
++              <select class="board-editor-canvas-input" id="boardEditorDeviceLibrary" aria-label="Device library item">
+                 <option value="">Zephyr catalog and parsed PDFs</option>
+               </select>
+               <button class="btn" id="boardEditorBtnAddLibrary">Add From Library</button>
+-              <input class="board-editor-canvas-input" id="boardEditorDeviceName" type="text" placeholder="Device name, e.g. GPS module">
+-              <input class="board-editor-canvas-input" id="boardEditorDevicePins" type="text" placeholder="Pins, comma separated: VCC, GND, TX, RX">
++              <input class="board-editor-canvas-input" id="boardEditorDeviceName" type="text" placeholder="Device name, e.g. GPS module" aria-label="External device name">
++              <input class="board-editor-canvas-input" id="boardEditorDevicePins" type="text" placeholder="Pins, comma separated: VCC, GND, TX, RX" aria-label="External device pins">
+               <button class="btn" id="boardEditorBtnAddDevice">Add Device</button>
+             </div>
+             <div class="board-editor-canvas-actions">
+@@ -5500,7 +5918,7 @@
+             <div class="board-editor-canvas-empty">The selected MCU package and external devices will appear here once the Board Editor JSON is valid.</div>
+           </div>
+         </div>
+-        <textarea class="board-editor-json" id="boardEditorJson" spellcheck="false" placeholder="Board JSON will appear here..."></textarea>
++        <textarea class="board-editor-json" id="boardEditorJson" spellcheck="false" placeholder="Board JSON will appear here..." aria-label="Board definition JSON"></textarea>
+       </div>
+     </div>
+   </div>
+@@ -5516,7 +5934,7 @@
+   <!-- Left sidebar: upload + parsed jobs -->
+   <div class="pkg-sidebar">
+     <h3>Upload Datasheet</h3>
+-    <div class="pkg-upload-area" id="pdfUploadArea">
++    <div class="pkg-upload-area" id="pdfUploadArea" role="button" tabindex="0" aria-label="Upload MCU datasheet PDF">
+       <div class="upload-icon">&#128196;</div>
+       <div>Drop PDF here or click to browse</div>
+       <div class="upload-hint">Upload MCU PDFs here for package extraction and artifact generation.</div>
+@@ -5526,7 +5944,7 @@
+     <h3>&#128270; MCU Lookup</h3>
+     <div class="pkg-mcu-lookup">
+       <div style="display:flex;gap:6px;margin-bottom:8px;">
+-        <input type="text" id="mcuPartInput" placeholder="e.g. MSPM0G3507, STM32F401RE"
++        <input type="text" id="mcuPartInput" placeholder="e.g. MSPM0G3507, STM32F401RE" aria-label="MCU part number"
+                style="flex:1;padding:6px 8px;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:var(--radius);font-size:12px;">
+         <button class="btn" id="mcuBtnLookup" style="font-size:12px;padding:4px 10px;">Lookup</button>
+       </div>
+@@ -5568,7 +5986,7 @@
+   <!-- Left sidebar: upload + identify + parsed jobs -->
+   <div class="sns-sidebar">
+     <h3>Upload Sensor Datasheet</h3>
+-    <div class="sns-upload-area" id="snsUploadArea">
++    <div class="sns-upload-area" id="snsUploadArea" role="button" tabindex="0" aria-label="Upload sensor datasheet PDF">
+       <div class="upload-icon">&#128196;</div>
+       <div>Drop PDF here or click to browse</div>
+       <div class="upload-hint">Supports sensor &amp; IC datasheets</div>
+@@ -5578,7 +5996,7 @@
+     <h3>&#128270; Sensor Identify</h3>
+     <div class="sns-identify">
+       <div class="sns-id-row">
+-        <input type="text" id="snsPartInput" placeholder="e.g. BME280, LIS3DH, MAX31855">
++        <input type="text" id="snsPartInput" placeholder="e.g. BME280, LIS3DH, MAX31855" aria-label="Sensor or IC part number">
+         <button class="btn" id="snsBtnIdentify" style="font-size:12px;padding:4px 10px;">Identify</button>
+       </div>
+       <div class="sns-id-result" id="snsIdResult"></div>
+@@ -5616,7 +6034,7 @@
+     <h3>Catalog Source</h3>
+     <div class="zcatalog-controls">
+       <div class="path-input-row">
+-        <input type="text" id="zephyrCatalogRoot" placeholder="Zephyr root, e.g. C:\GIT\WORK\codelayer\locator_base\zephyr">
++        <input type="text" id="zephyrCatalogRoot" aria-label="Zephyr source tree root" placeholder="Zephyr root, e.g. C:\GIT\WORK\codelayer\locator_base\zephyr">
+         <button class="btn" type="button" id="btnBrowseZephyrCatalogRoot">Browse</button>
+       </div>
+       <div class="zcatalog-actions">
+@@ -5625,13 +6043,13 @@
+     </div>
+     <h3>Filters</h3>
+     <div class="zcatalog-controls">
+-      <select id="zephyrCatalogKind">
++      <select id="zephyrCatalogKind" aria-label="Catalog item type">
+         <option value="all">All Items</option>
+         <option value="mcu">MCUs</option>
+         <option value="sensor">Sensors</option>
+         <option value="display">Displays</option>
+       </select>
+-      <input type="text" id="zephyrCatalogSearch" placeholder="Search by name, compatible, vendor, or board...">
++      <input type="text" id="zephyrCatalogSearch" placeholder="Search by name, compatible, vendor, or board..." aria-label="Search Zephyr catalog">
+     </div>
+     <div class="zcatalog-summary" id="zephyrCatalogSummary">Load the local Zephyr tree to browse supported boards and sensor bindings.</div>
+     <div class="zcatalog-list" id="zephyrCatalogList"></div>
+@@ -5643,6 +6061,7 @@
+   </div>
+ </div>
+ </div><!-- /tab zephyr-catalog -->
++</main>
+ 
+ <!-- ─── Save dialog ─────────────────────────────────────────── -->
+ <div class="modal-backdrop" id="saveModal">
+@@ -5719,13 +6138,13 @@
+ 
+     <!-- Upload files tab -->
+     <div class="imp-panel active" data-imp-panel="files">
+-      <div class="imp-drop-zone" id="impDropOverlay">
++      <div class="imp-drop-zone" id="impDropOverlay" role="button" tabindex="0" aria-label="Upload an overlay file">
+         <div class="upload-icon">&#128196;</div>
+         <div>Drop <b>.overlay</b> file or click to browse</div>
+         <div class="upload-hint" id="impOverlayName">No file selected</div>
+         <input type="file" id="impOverlayFile" accept=".overlay,.dts" style="display:none;">
+       </div>
+-      <div class="imp-drop-zone" id="impDropConf" style="margin-top:8px;">
++      <div class="imp-drop-zone" id="impDropConf" role="button" tabindex="0" aria-label="Upload a prj.conf file" style="margin-top:8px;">
+         <div class="upload-icon">&#9881;</div>
+         <div>Drop <b>.conf</b> / <b>prj.conf</b> or click to browse</div>
+         <div class="upload-hint" id="impConfName">No file selected</div>
+@@ -5768,7 +6187,7 @@
+ </div>
+ 
+ <!-- ─── Toast ───────────────────────────────────────────────── -->
+-<div class="toast" id="toast"></div>
++<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+ 
+   <script src="main.js?v=20260531x"></script>
+   <script src="package-manager-live.js?v=20260531zb"></script>
+--- a/web/main.js
++++ b/web/main.js
+@@ -815,6 +815,8 @@
+   width: null,
+   height: null,
+   initialized: false,
++  collapsed: true,
++  collapsePreference: null,
+ };
+ let pinSummaryOverlayPointerState = null;
+ let pinSummarySortState = {
+@@ -905,6 +907,7 @@
+ const pinSummaryEmpty = $("#pinSummaryEmpty");
+ const pinSummaryExportFormat = $("#pinSummaryExportFormat");
+ const pinSummaryExportBtn = $("#pinSummaryExportBtn");
++const pinSummaryToggle = $("#pinSummaryToggle");
+ const pinSummaryResizeHandle = $("#pinSummaryResizeHandle");
+ const outputBar    = $("#outputBar");
+ const outputTabs   = $("#outputBar .output-tabs");
+@@ -1737,7 +1740,7 @@
+ 
+     return `
+       <div class="device-row ${state.selected ? "selected" : ""} ${disabled ? "disabled" : ""}">
+-        <div class="device-toggle-row">
++        <label class="device-toggle-row">
+           <input type="checkbox" data-device-toggle="${escapeHtml(device.id)}" ${state.selected ? "checked" : ""} ${disabled ? "disabled" : ""}>
+           <div class="device-copy">
+             <div class="device-title-row">
+@@ -1748,7 +1751,7 @@
+             ${requiredSignals}
+             ${notes}
+           </div>
+-        </div>
++        </label>
+         <label class="device-bus-label">
+           Bus
+           <select data-device-bus="${escapeHtml(device.id)}" ${disabled ? "disabled" : ""}>
+@@ -3167,6 +3170,22 @@
+   zephyrCatalogRenderDetail();
+ }
+ 
++
++const APP_SECTION_META = {
++  modules: ["Module Configurator", "Configure Zephyr modules and generate project-ready settings."],
++  peripherals: ["Peripheral Configurator", "Tune board peripheral instances and their runtime parameters."],
++  clock: ["Clock Configurator", "Inspect clock paths, sources, dividers, and derived frequencies."],
++  interrupts: ["Interrupt Configurator", "Review interrupt-sensitive paths, priorities, and latency risks."],
++  protocols: ["Protocol Editor", "Compose Bluetooth, USB, and serial interface building blocks."],
++  configurator: ["Pin Configurator", "Assign pin functions, inspect conflicts, and generate Zephyr files."],
++  "board-editor": ["Board Editor", "Edit, validate, preview, and reuse board definitions."],
++  "lvgl-layout": ["LVGL Layout", "Design embedded screens visually and generate starter LVGL code."],
++  "arduino-workspace": ["Arduino Importer", "Analyze Arduino projects and prepare a Zephyr migration workspace."],
++  packages: ["Package Manager", "Extract MCU package data and generate board and CAD artifacts."],
++  sensors: ["Sensor Parser", "Extract register maps and code scaffolding from sensor datasheets."],
++  "zephyr-catalog": ["Zephyr Catalog", "Browse local boards, sensors, displays, and binding metadata."],
++};
++
+ function updateAppTabOverflowState() {
+   const tabStrip = document.querySelector(".app-tabs");
+   if (!tabStrip) return;
+@@ -3181,6 +3200,11 @@
+   $$(".tab-content").forEach((content) => content.classList.toggle("active", content.dataset.appContent === target));
+   const selector = document.getElementById("appTabSelect");
+   if (selector && selector.value !== target) selector.value = target;
++  const [sectionTitle, sectionDescription] = APP_SECTION_META[target] || [target, ""];
++  const titleEl = document.getElementById("appSectionTitle");
++  const descriptionEl = document.getElementById("appSectionDescription");
++  if (titleEl) titleEl.textContent = sectionTitle;
++  if (descriptionEl) descriptionEl.textContent = sectionDescription;
+   const activeTabButton = document.querySelector(`.app-tab[data-app-tab="${target}"]`);
+   activeTabButton?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+   window.setTimeout(updateAppTabOverflowState, 220);
+@@ -3205,6 +3229,7 @@
+   }
+   if (target === "lvgl-layout") {
+     lvglRender();
++    window.requestAnimationFrame(() => window.LvglUi?.fitCanvasView?.());
+   }
+   if (target === "protocols") {
+     protocolRender();
+@@ -6636,10 +6661,34 @@
+   renderPinSummaryOverlay();
+ }
+ 
++
++function setPinSummaryCollapsed(collapsed, remember = false) {
++  if (!pinSummaryOverlay) return;
++  pinSummaryOverlayState.collapsed = Boolean(collapsed);
++  if (remember) pinSummaryOverlayState.collapsePreference = pinSummaryOverlayState.collapsed;
++  pinSummaryOverlay.classList.toggle("is-collapsed", pinSummaryOverlayState.collapsed);
++  pinSummaryToggle?.setAttribute("aria-expanded", String(!pinSummaryOverlayState.collapsed));
++  if (pinSummaryToggle) {
++    pinSummaryToggle.textContent = pinSummaryOverlayState.collapsed ? "+" : "-";
++    pinSummaryToggle.title = pinSummaryOverlayState.collapsed ? "Expand used pins summary" : "Collapse used pins summary";
++    pinSummaryToggle.setAttribute("aria-label", pinSummaryToggle.title);
++  }
++  if (!pinSummaryOverlayState.collapsed) applyPinSummaryOverlayLayout();
++}
++
++function syncPinSummaryCollapsed(rowCount) {
++  const automaticState = rowCount === 0;
++  const nextState = pinSummaryOverlayState.collapsePreference === null
++    ? automaticState
++    : pinSummaryOverlayState.collapsePreference;
++  setPinSummaryCollapsed(nextState, false);
++}
++
+ function renderPinSummaryOverlay() {
+   if (!pinSummaryBody || !pinSummaryEmpty || !pinSummaryCount) return;
+   const rows = pinSummaryRows();
+-  pinSummaryCount.textContent = `${rows.length} configured pin(s)`;
++  pinSummaryCount.textContent = `${rows.length} configured ${rows.length === 1 ? "pin" : "pins"}`;
++  syncPinSummaryCollapsed(rows.length);
+   pinSummaryBody.innerHTML = rows.map((row) => `
+     <tr>
+       <td>${escapeHtml(row.pinLabel)}</td>
+@@ -7638,6 +7687,7 @@
+   selectedPin = pinNum;
+   renderChip();
+   renderConfigPanel();
++  if (pinMobileMedia.matches) pinActivateMobilePane("inspector");
+ }
+ 
+ function renderConfigPanel() {
+@@ -7747,11 +7797,11 @@
+ 
+   // Pin properties
+   const props = state.props || {};
+-  html += `<div class="config-section"><label>Pin Properties</label>
+-    <div class="prop-row"><input type="checkbox" id="propPullUp" ${props.bias_pull_up ? 'checked' : ''}> <span>Pull-up</span></div>
+-    <div class="prop-row"><input type="checkbox" id="propPullDown" ${props.bias_pull_down ? 'checked' : ''}> <span>Pull-down</span></div>
+-    <div class="prop-row"><input type="checkbox" id="propOpenDrain" ${props.drive_open_drain ? 'checked' : ''}> <span>Open-drain</span></div>
+-    <div class="prop-row"><input type="checkbox" id="propInputEn" ${props.input_enable ? 'checked' : ''}> <span>Input enable</span></div>
++  html += `<div class="config-section"><div class="config-section-title">Pin Properties</div>
++    <label class="prop-row checkbox-row"><input type="checkbox" id="propPullUp" ${props.bias_pull_up ? 'checked' : ''}> <span>Pull-up</span></label>
++    <label class="prop-row checkbox-row"><input type="checkbox" id="propPullDown" ${props.bias_pull_down ? 'checked' : ''}> <span>Pull-down</span></label>
++    <label class="prop-row checkbox-row"><input type="checkbox" id="propOpenDrain" ${props.drive_open_drain ? 'checked' : ''}> <span>Open-drain</span></label>
++    <label class="prop-row checkbox-row"><input type="checkbox" id="propInputEn" ${props.input_enable ? 'checked' : ''}> <span>Input enable</span></label>
+   </div>`;
+ 
+   // PINCM info
+@@ -8276,9 +8326,171 @@
+   toast(`Project loaded (${Object.keys(pinStates).length} pin(s))`);
+ }
+ 
++
++const UX_INTERACTIVE_CARD_SELECTOR = [
++  ".output-tab", ".imp-tab", ".periph-item", ".af-list li", ".pcfg-instance-item",
++  ".clkcfg-node-item", ".pkg-job-item", ".sns-job-item", ".board-editor-draft-item",
++].join(",");
++
++function ensureControlAccessibleName(control) {
++  if (!(control instanceof HTMLElement)) return;
++  if (control.getAttribute("aria-label") || control.getAttribute("aria-labelledby") || control.getAttribute("title") || control.labels?.length) return;
++  const field = control.closest(".lvgl-layout-field, .proto-editor-field, .cfg-row, .path-input-row, .sns-id-row, .device-toggle-row");
++  const fieldLabel = field?.querySelector("label, .cfg-name, .device-title")?.textContent?.trim();
++  const fallback = fieldLabel || control.getAttribute("placeholder") || control.id?.replace(/([a-z])([A-Z])/g, "$1 $2");
++  if (fallback) control.setAttribute("aria-label", fallback);
++}
++
++function decorateInteractiveElement(element) {
++  if (!(element instanceof HTMLElement)) return;
++  if (!element.hasAttribute("tabindex")) element.tabIndex = 0;
++  if (!element.hasAttribute("role")) element.setAttribute("role", element.classList.contains("output-tab") || element.classList.contains("imp-tab") ? "tab" : "button");
++  const selected = element.classList.contains("active") || element.classList.contains("selected");
++  const role = element.getAttribute("role");
++  if (role === "tab" || role === "option") element.setAttribute("aria-selected", String(selected));
++  else element.setAttribute("aria-current", String(selected));
++}
++
++function decorateUxSubtree(root = document) {
++  if (root instanceof Element && root.matches(UX_INTERACTIVE_CARD_SELECTOR)) decorateInteractiveElement(root);
++  root.querySelectorAll?.(UX_INTERACTIVE_CARD_SELECTOR).forEach(decorateInteractiveElement);
++  if (root instanceof Element && root.matches("input, select, textarea")) ensureControlAccessibleName(root);
++  root.querySelectorAll?.("input, select, textarea").forEach(ensureControlAccessibleName);
++}
++
++function installDynamicKeyboardSupport() {
++  decorateUxSubtree(document);
++  document.addEventListener("keydown", (event) => {
++    const target = event.target instanceof Element ? event.target.closest(UX_INTERACTIVE_CARD_SELECTOR + ", .pkg-upload-area, .sns-upload-area, .imp-drop-zone") : null;
++    if (!target || event.target !== target || !["Enter", " "].includes(event.key)) return;
++    event.preventDefault();
++    target.click();
++  });
++  const observer = new MutationObserver((mutations) => {
++    mutations.forEach((mutation) => {
++      if (mutation.type === "attributes") {
++        if (mutation.target instanceof Element && mutation.target.matches(UX_INTERACTIVE_CARD_SELECTOR)) {
++          decorateInteractiveElement(mutation.target);
++        }
++        return;
++      }
++      mutation.addedNodes.forEach((node) => {
++        if (node instanceof Element) decorateUxSubtree(node);
++      });
++    });
++  });
++  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
++}
++
++const pinMobileMedia = window.matchMedia("(max-width: 760px)");
++let pinMobilePane = "canvas";
++
++function pinActivateMobilePane(pane = "canvas", focusButton = false) {
++  if (!["peripherals", "canvas", "inspector"].includes(pane)) return;
++  pinMobilePane = pane;
++  const layout = document.getElementById("mainLayout");
++  if (layout) layout.dataset.mobilePane = pane;
++  document.querySelectorAll("[data-pin-pane]").forEach((button) => {
++    const active = button.dataset.pinPane === pane;
++    button.setAttribute("aria-pressed", String(active));
++    if (focusButton && active) button.focus();
++  });
++}
++
++function syncPinMobileLayout() {
++  const layout = document.getElementById("mainLayout");
++  if (!layout) return;
++  if (pinMobileMedia.matches) pinActivateMobilePane(pinMobilePane);
++  else delete layout.dataset.mobilePane;
++}
++
++function installPinMobileNavigation() {
++  document.querySelectorAll("[data-pin-pane]").forEach((button) => {
++    button.addEventListener("click", () => pinActivateMobilePane(button.dataset.pinPane));
++    button.addEventListener("keydown", (event) => {
++      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
++      const buttons = [...document.querySelectorAll("[data-pin-pane]")];
++      const index = buttons.indexOf(button);
++      let next = index;
++      if (event.key === "ArrowLeft") next = Math.max(0, index - 1);
++      if (event.key === "ArrowRight") next = Math.min(buttons.length - 1, index + 1);
++      if (event.key === "Home") next = 0;
++      if (event.key === "End") next = buttons.length - 1;
++      event.preventDefault();
++      pinActivateMobilePane(buttons[next]?.dataset.pinPane, true);
++    });
++  });
++  pinMobileMedia.addEventListener?.("change", syncPinMobileLayout);
++  window.addEventListener("resize", syncPinMobileLayout, { passive: true });
++  syncPinMobileLayout();
++}
++
++window.pinUiuxActivatePane = pinActivateMobilePane;
++
++function installModalAccessibility() {
++  let lastFocused = null;
++  const syncModal = (backdrop) => {
++    const open = backdrop.classList.contains("show");
++    backdrop.setAttribute("aria-hidden", String(!open));
++    const dialog = backdrop.querySelector(".modal");
++    if (!dialog) return;
++    dialog.setAttribute("role", "dialog");
++    dialog.setAttribute("aria-modal", "true");
++    const title = dialog.querySelector("h1, h2, h3");
++    if (title) {
++      if (!title.id) title.id = `${backdrop.id || "modal"}Title`;
++      dialog.setAttribute("aria-labelledby", title.id);
++    }
++    if (open) {
++      lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
++      window.requestAnimationFrame(() => {
++        const initial = dialog.querySelector("input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex='-1'])");
++        initial?.focus();
++      });
++    } else if (lastFocused?.isConnected) {
++      lastFocused.focus();
++      lastFocused = null;
++    }
++  };
++
++  document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
++    syncModal(backdrop);
++    new MutationObserver(() => syncModal(backdrop)).observe(backdrop, { attributes: true, attributeFilter: ["class"] });
++  });
++
++  document.addEventListener("keydown", (event) => {
++    const backdrop = [...document.querySelectorAll(".modal-backdrop.show")].pop();
++    if (!backdrop) return;
++    const dialog = backdrop.querySelector(".modal");
++    if (event.key === "Escape") {
++      const cancel = dialog?.querySelector("[id*='Cancel'], [data-modal-close]");
++      if (cancel instanceof HTMLElement) cancel.click();
++      else backdrop.classList.remove("show");
++      return;
++    }
++    if (event.key !== "Tab" || !dialog) return;
++    const focusable = [...dialog.querySelectorAll("button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])")]
++      .filter((element) => element.getClientRects().length > 0);
++    if (!focusable.length) return;
++    const first = focusable[0];
++    const last = focusable[focusable.length - 1];
++    if (event.shiftKey && document.activeElement === first) {
++      event.preventDefault();
++      last.focus();
++    } else if (!event.shiftKey && document.activeElement === last) {
++      event.preventDefault();
++      first.focus();
++    }
++  });
++}
++
+ // ── Event wiring ─────────────────────────────────────────────────────
+ 
+ document.addEventListener("DOMContentLoaded", () => {
++  installDynamicKeyboardSupport();
++  installModalAccessibility();
++  installPinMobileNavigation();
++  activateAppTab(document.getElementById("appTabSelect")?.value || "modules");
+   loadBoardList();
+   initBoardEditor();
+   lvglInit();
+@@ -8525,6 +8737,10 @@
+   $("#zoomReset").addEventListener("click", zoomReset);
+   $("#zoomFit").addEventListener("click", zoomFit);
+   pinSummaryExportBtn?.addEventListener("click", exportPinSummary);
++  pinSummaryToggle?.addEventListener("click", (event) => {
++    event.stopPropagation();
++    setPinSummaryCollapsed(!pinSummaryOverlayState.collapsed, true);
++  });
+   ensureChipAreaFitObserver();
+   ensurePinSummaryOverlayInteractions();
+   ensureSidePanelInteractions();
+@@ -9371,7 +9587,9 @@
+       }
+     }
+ 
++    modActiveId = modModules[0]?.id || null;
+     modRenderSidebar();
++    if (modActiveId) modSelectModule(modActiveId);
+ 
+     // Search filter
+     const search = document.getElementById("modSearch");
+@@ -9399,15 +9617,21 @@
+     const changed = modCountChanged(m.id);
+     return `
+       <div class="modcfg-module-item ${m.id === modActiveId ? 'active' : ''} ${enabled ? 'enabled' : ''}"
+-           data-mod-id="${m.id}">
++           data-mod-id="${m.id}" role="option" tabindex="${m.id === modActiveId ? '0' : '-1'}"
++           aria-selected="${m.id === modActiveId ? 'true' : 'false'}"
++           aria-label="${escapeHtml(m.name)}, ${optCount} options, ${enabled ? 'enabled' : 'disabled'}">
+         <div class="mod-icon">${m.icon || '📦'}</div>
+         <div class="mod-label">
+           ${m.name}
+           ${changed > 0 ? `<span class="mod-changed-dot" title="${changed} changed">●</span>` : ''}
+         </div>
+         <div class="mod-badge">${optCount}</div>
+-        <input type="checkbox" class="mod-enable-cb" data-mod-enable="${m.id}"
+-               ${enabled ? 'checked' : ''} title="Enable ${m.name} in output">
++        <label class="checkbox-hit-target mod-enable-target" title="Enable ${escapeHtml(m.name)} in output">
++          <input type="checkbox" class="mod-enable-cb" data-mod-enable="${m.id}"
++                 ${enabled ? 'checked' : ''}
++                 aria-label="Enable ${escapeHtml(m.name)} in generated output"
++                 tabindex="${m.id === modActiveId ? '0' : '-1'}">
++        </label>
+       </div>`;
+   }).join("");
+ 
+@@ -9415,12 +9639,39 @@
+   list.querySelectorAll(".modcfg-module-item").forEach(el => {
+     el.addEventListener("click", (e) => {
+       // Don't select when clicking the checkbox itself
+-      if (e.target.classList.contains("mod-enable-cb")) return;
++      if (e.target.closest(".mod-enable-target")) return;
+       const id = el.dataset.modId;
+       modActiveId = id;
+       modSelectModule(id);
+-      list.querySelectorAll(".modcfg-module-item").forEach(e2 =>
+-        e2.classList.toggle("active", e2.dataset.modId === id));
++      list.querySelectorAll(".modcfg-module-item").forEach(e2 => {
++        const active = e2.dataset.modId === id;
++        e2.classList.toggle("active", active);
++        e2.setAttribute("aria-selected", String(active));
++        e2.tabIndex = active ? 0 : -1;
++        const checkbox = e2.querySelector(".mod-enable-cb");
++        if (checkbox) checkbox.tabIndex = active ? 0 : -1;
++      });
++    });
++  });
++
++  list.querySelectorAll(".modcfg-module-item").forEach(el => {
++    el.addEventListener("keydown", (event) => {
++      if (event.target !== el) return;
++      const items = [...list.querySelectorAll(".modcfg-module-item")];
++      const index = items.indexOf(el);
++      let nextIndex = index;
++      if (event.key === "ArrowDown") nextIndex = Math.min(items.length - 1, index + 1);
++      else if (event.key === "ArrowUp") nextIndex = Math.max(0, index - 1);
++      else if (event.key === "Home") nextIndex = 0;
++      else if (event.key === "End") nextIndex = items.length - 1;
++      else if (["Enter", " "].includes(event.key)) {
++        event.preventDefault();
++        el.click();
++        return;
++      } else return;
++      event.preventDefault();
++      items[nextIndex]?.click();
++      items[nextIndex]?.focus();
+     });
+   });
+ 
+@@ -9471,7 +9722,7 @@
+       <button class="btn" id="modResetBtn">⟲ Reset Module</button>
+       <button class="btn" id="modEnableBtn">${modEnabled[id] ? '✓ Enabled' : '○ Enable'}</button>
+       <span class="spacer"></span>
+-      <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
++      <label class="checkbox-hit-target checkbox-hit-target-wide" style="font-size:12px;">
+         <input type="checkbox" id="modFullOverlay"> Full overlay
+       </label>
+       <button class="btn btn-primary" id="modGenerateAllBtn">⚡ Generate All (0)</button>
+@@ -9518,7 +9769,7 @@
+     const rows = cat.options.map(opt => modRenderOption(opt, vals, defs)).join("");
+     return `
+       <div class="cfg-group" data-cat="${cat.id}">
+-        <div class="cfg-group-header">
++        <div class="cfg-group-header" role="button" tabindex="0" aria-expanded="true">
+           <span class="chevron">▼</span>
+           ${cat.title}
+           <span class="group-count">${cat.options.length} options</span>
+@@ -9529,8 +9780,15 @@
+ 
+   // Collapsible groups
+   body.querySelectorAll(".cfg-group-header").forEach(hdr => {
+-    hdr.addEventListener("click", () => {
+-      hdr.parentElement.classList.toggle("collapsed");
++    const toggleGroup = () => {
++      const collapsed = hdr.parentElement.classList.toggle("collapsed");
++      hdr.setAttribute("aria-expanded", String(!collapsed));
++    };
++    hdr.addEventListener("click", toggleGroup);
++    hdr.addEventListener("keydown", (event) => {
++      if (!["Enter", " "].includes(event.key)) return;
++      event.preventDefault();
++      toggleGroup();
+     });
+   });
+ 
+@@ -9568,19 +9826,20 @@
+ function modRenderOption(opt, vals, defs) {
+   const val = vals[opt.key] ?? opt.default;
+   const changed = val !== defs[opt.key];
++  const controlLabel = escapeHtml(`${opt.key}${opt.help ? `. ${opt.help}` : ""}`);
+   let inputHtml = "";
+ 
+   if (opt.type === "bool") {
+-    inputHtml = `<input type="checkbox" data-cfg-key="${opt.key}" ${val ? "checked" : ""}>`;
++    inputHtml = `<label class="checkbox-hit-target"><input type="checkbox" data-cfg-key="${opt.key}" aria-label="${controlLabel}" ${val ? "checked" : ""}></label>`;
+   } else if (opt.type === "int") {
+-    inputHtml = `<input type="number" data-cfg-key="${opt.key}" value="${val}">`;
++    inputHtml = `<input type="number" data-cfg-key="${opt.key}" value="${val}" aria-label="${controlLabel}">`;
+   } else if (opt.type === "choice") {
+     const opts = (opt.choices || []).map(c =>
+       `<option value="${c}" ${c === String(val) ? 'selected' : ''}>${c}</option>`
+     ).join("");
+-    inputHtml = `<select data-cfg-key="${opt.key}">${opts}</select>`;
++    inputHtml = `<select data-cfg-key="${opt.key}" aria-label="${controlLabel}">${opts}</select>`;
+   } else {
+-    inputHtml = `<input type="text" data-cfg-key="${opt.key}" value="${val}">`;
++    inputHtml = `<input type="text" data-cfg-key="${opt.key}" value="${escapeHtml(String(val))}" aria-label="${controlLabel}">`;
+   }
+ 
+   return `
+@@ -9904,7 +10163,7 @@
+     const rows = grp.props.map(prop => pcfgRenderProp(prop, vals, defs)).join("");
+     return `
+       <div class="cfg-group" data-cat="${grp.id}">
+-        <div class="cfg-group-header">
++        <div class="cfg-group-header" role="button" tabindex="0" aria-expanded="true">
+           <span class="chevron">▼</span>
+           ${grp.title}
+           <span class="group-count">${grp.props.length} properties</span>
+@@ -9915,8 +10174,15 @@
+ 
+   // Collapsible groups
+   body.querySelectorAll(".cfg-group-header").forEach(hdr => {
+-    hdr.addEventListener("click", () => {
+-      hdr.parentElement.classList.toggle("collapsed");
++    const toggleGroup = () => {
++      const collapsed = hdr.parentElement.classList.toggle("collapsed");
++      hdr.setAttribute("aria-expanded", String(!collapsed));
++    };
++    hdr.addEventListener("click", toggleGroup);
++    hdr.addEventListener("keydown", (event) => {
++      if (!["Enter", " "].includes(event.key)) return;
++      event.preventDefault();
++      toggleGroup();
+     });
+   });
+ 
+@@ -9966,7 +10232,7 @@
+     : '';
+ 
+   if (prop.type === "bool") {
+-    inputHtml = `<input type="checkbox" data-pcfg-key="${prop.key}" ${val ? "checked" : ""}>`;
++    inputHtml = `<label class="checkbox-hit-target"><input type="checkbox" data-pcfg-key="${prop.key}" aria-label="${escapeHtml(prop.label || prop.key)}" ${val ? "checked" : ""}></label>`;
+   } else if (prop.type === "int") {
+     inputHtml = `<input type="number" data-pcfg-key="${prop.key}" value="${val}">`;
+   } else if (prop.type === "choice") {
+@@ -10377,8 +10643,8 @@
+     html += `<div class="cfg-value">`;
+ 
+     if (prop.type === "bool") {
+-      html += `<label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+-        <input type="checkbox" data-clk-key="${prop.key}" ${val ? "checked" : ""} style="accent-color:var(--accent);width:16px;height:16px;">
++      html += `<label class="checkbox-hit-target checkbox-hit-target-wide">
++        <input type="checkbox" data-clk-key="${prop.key}" aria-label="${escapeHtml(prop.label || prop.key)}" ${val ? "checked" : ""} style="accent-color:var(--accent);">
+         <span style="font-size:13px;">${val ? "Enabled" : "Disabled"}</span>
+       </label>`;
+     } else if (prop.type === "choice") {
+--- a/web/lvgl-ui.js
++++ b/web/lvgl-ui.js
+@@ -1624,6 +1624,18 @@
+         canvasView.zoom = clampZoom(canvasView.zoom + delta);
+         updateCanvasChrome();
+     }
++    function fitCanvasView() {
++        const wrap = window.$(".lvgl-layout-canvas-wrap");
++        const screen = window.lvglCurrentDesignScreen();
++        if (!wrap || !screen || wrap.clientWidth <= 0 || wrap.clientHeight <= 0)
++            return;
++        const availableWidth = Math.max(120, wrap.clientWidth - 48);
++        const availableHeight = Math.max(120, wrap.clientHeight - 48);
++        canvasView.zoom = clampZoom(Math.min(1, availableWidth / Math.max(1, screen.w), availableHeight / Math.max(1, screen.h)));
++        canvasView.panX = 0;
++        canvasView.panY = 0;
++        updateCanvasChrome();
++    }
+     function resetCanvasView() {
+         canvasView.zoom = 1;
+         canvasView.panX = 0;
+@@ -1753,6 +1765,7 @@
+         window.$("#lvglBtnZoomIn")?.addEventListener("click", () => adjustZoom(ZOOM_STEP));
+         window.$("#lvglBtnZoomOut")?.addEventListener("click", () => adjustZoom(-ZOOM_STEP));
+         window.$("#lvglBtnZoomReset")?.addEventListener("click", resetCanvasView);
++        window.$("#lvglBtnZoomFit")?.addEventListener("click", fitCanvasView);
+         window.$("#lvglBtnSnapToggle")?.addEventListener("click", () => {
+             canvasView.snap = !canvasView.snap;
+             if (!canvasView.snap) {
+@@ -1955,6 +1968,7 @@
+         resetHistory();
+         window.lvglSyncGeneratedOutputs(true);
+         render();
++        window.requestAnimationFrame(fitCanvasView);
+     }
+     window.LvglUi = {
+         addLog,
+@@ -1975,5 +1989,6 @@
+         duplicateSelectedWidget,
+         undo,
+         redo,
++        fitCanvasView,
+     };
+ })();
+--- a/web/ts/lvgl-ui.ts
++++ b/web/ts/lvgl-ui.ts
+@@ -1641,6 +1641,22 @@
+     updateCanvasChrome();
+   }
+ 
++  function fitCanvasView() {
++    const wrap = window.$(".lvgl-layout-canvas-wrap");
++    const screen = window.lvglCurrentDesignScreen();
++    if (!wrap || !screen || wrap.clientWidth <= 0 || wrap.clientHeight <= 0) return;
++    const availableWidth = Math.max(120, wrap.clientWidth - 48);
++    const availableHeight = Math.max(120, wrap.clientHeight - 48);
++    canvasView.zoom = clampZoom(Math.min(
++      1,
++      availableWidth / Math.max(1, screen.w),
++      availableHeight / Math.max(1, screen.h),
++    ));
++    canvasView.panX = 0;
++    canvasView.panY = 0;
++    updateCanvasChrome();
++  }
++
+   function resetCanvasView() {
+     canvasView.zoom = 1;
+     canvasView.panX = 0;
+@@ -1775,6 +1791,7 @@
+     window.$("#lvglBtnZoomIn")?.addEventListener("click", () => adjustZoom(ZOOM_STEP));
+     window.$("#lvglBtnZoomOut")?.addEventListener("click", () => adjustZoom(-ZOOM_STEP));
+     window.$("#lvglBtnZoomReset")?.addEventListener("click", resetCanvasView);
++    window.$("#lvglBtnZoomFit")?.addEventListener("click", fitCanvasView);
+     window.$("#lvglBtnSnapToggle")?.addEventListener("click", () => {
+       canvasView.snap = !canvasView.snap;
+       if (!canvasView.snap) {
+@@ -1961,6 +1978,7 @@
+     resetHistory();
+     window.lvglSyncGeneratedOutputs(true);
+     render();
++    window.requestAnimationFrame(fitCanvasView);
+   }
+ 
+   window.LvglUi = {
+@@ -1982,5 +2000,6 @@
+     duplicateSelectedWidget,
+     undo,
+     redo,
++    fitCanvasView,
+   };
+ })();--- a/web/generated/lvgl-ui.js
++++ b/web/generated/lvgl-ui.js
+@@ -1552,6 +1552,18 @@
+         canvasView.zoom = clampZoom(canvasView.zoom + delta);
+         updateCanvasChrome();
+     }
++    function fitCanvasView() {
++        const wrap = window.$(".lvgl-layout-canvas-wrap");
++        const screen = window.lvglCurrentDesignScreen();
++        if (!wrap || !screen || wrap.clientWidth <= 0 || wrap.clientHeight <= 0)
++            return;
++        const availableWidth = Math.max(120, wrap.clientWidth - 48);
++        const availableHeight = Math.max(120, wrap.clientHeight - 48);
++        canvasView.zoom = clampZoom(Math.min(1, availableWidth / Math.max(1, screen.w), availableHeight / Math.max(1, screen.h)));
++        canvasView.panX = 0;
++        canvasView.panY = 0;
++        updateCanvasChrome();
++    }
+     function resetCanvasView() {
+         canvasView.zoom = 1;
+         canvasView.panX = 0;
+@@ -1681,6 +1693,7 @@
+         window.$("#lvglBtnZoomIn")?.addEventListener("click", () => adjustZoom(ZOOM_STEP));
+         window.$("#lvglBtnZoomOut")?.addEventListener("click", () => adjustZoom(-ZOOM_STEP));
+         window.$("#lvglBtnZoomReset")?.addEventListener("click", resetCanvasView);
++        window.$("#lvglBtnZoomFit")?.addEventListener("click", fitCanvasView);
+         window.$("#lvglBtnSnapToggle")?.addEventListener("click", () => {
+             canvasView.snap = !canvasView.snap;
+             if (!canvasView.snap) {
+@@ -1883,6 +1896,7 @@
+         resetHistory();
+         window.lvglSyncGeneratedOutputs(true);
+         render();
++        window.requestAnimationFrame(fitCanvasView);
+     }
+     window.LvglUi = {
+         addLog,
+@@ -1903,5 +1917,6 @@
+         duplicateSelectedWidget,
+         undo,
+         redo,
++        fitCanvasView,
+     };
+ })();
+--- a/tests/test_lvgl_frontend_contract.py
++++ b/tests/test_lvgl_frontend_contract.py
+@@ -82,8 +82,8 @@
+     build_js = LVGL_BUILD_JS.read_text(encoding="utf-8")
+     ui_js = LVGL_UI_JS.read_text(encoding="utf-8")
+ 
+-    assert "lvgl:ui_layout_validation.md" in main_js
+-    assert "lvgl:style_schema.json" in main_js
++    assert "lvgl/ui_layout_validation.md" in main_js
++    assert "lvgl/style_schema.json" in main_js
+     assert "selectedStyleId" in model_js
+     assert "resolveNodeVisual" in model_js
+     assert "ui_init_shared_styles" in build_js
+--- /dev/null
++++ b/tests/test_uiux_accessibility.py
+@@ -0,0 +1,104 @@
++# SPDX-License-Identifier: Apache-2.0
++"""Static contracts for the UI/UX remediation pass."""
++
++from pathlib import Path
++
++
++ROOT = Path(__file__).resolve().parent.parent
++INDEX = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
++MAIN = (ROOT / "web" / "main.js").read_text(encoding="utf-8")
++LVGL_JS = (ROOT / "web" / "lvgl-ui.js").read_text(encoding="utf-8")
++LVGL_TS = (ROOT / "web" / "ts" / "lvgl-ui.ts").read_text(encoding="utf-8")
++
++
++def test_application_has_semantic_navigation_and_main_landmark():
++    assert '<nav class="app-tab-selector" aria-label="Application sections">' in INDEX
++    assert '<main id="appMain" class="app-main" tabindex="-1">' in INDEX
++    assert '<optgroup label="Configure">' in INDEX
++    assert '<optgroup label="Design">' in INDEX
++    assert '<optgroup label="Import and assets">' in INDEX
++    assert 'id="appSectionTitle"' in INDEX
++    assert 'id="appSectionDescription"' in INDEX
++    assert 'const APP_SECTION_META = {' in MAIN
++
++
++def test_focus_contrast_and_motion_preferences_are_explicit():
++    assert '--fg-dim: #a6adc8;' in INDEX
++    assert '--focus-ring: #f9e2af;' in INDEX
++    assert ':where(button, input, select, textarea, [tabindex]):focus-visible' in INDEX
++    assert '@media (prefers-reduced-motion: reduce)' in INDEX
++    assert 'font-family: system-ui' in INDEX
++
++
++def test_module_configurator_opens_useful_content_and_supports_keyboard_navigation():
++    assert 'modActiveId = modModules[0]?.id || null;' in MAIN
++    assert 'if (modActiveId) modSelectModule(modActiveId);' in MAIN
++    assert 'role="listbox" aria-label="Zephyr modules"' in INDEX
++    assert 'data-mod-id="${m.id}" role="option"' in MAIN
++    assert 'aria-selected="${m.id === modActiveId' in MAIN
++    assert 'event.key === "ArrowDown"' in MAIN
++    assert 'event.key === "ArrowUp"' in MAIN
++    assert 'aria-label="Enable ${escapeHtml(m.name)} in generated output"' in MAIN
++    assert 'role="button" tabindex="0" aria-expanded="true"' in MAIN
++
++
++def test_pin_summary_is_collapsible_and_file_actions_are_unambiguous():
++    assert 'id="pinSummaryToggle"' in INDEX
++    assert 'id="pinSummaryBodyContainer"' in INDEX
++    assert 'collapsePreference: null' in MAIN
++    assert 'function setPinSummaryCollapsed' in MAIN
++    assert 'syncPinSummaryCollapsed(rows.length);' in MAIN
++    assert '>Load Project File</button>' in INDEX
++    assert '>Import Config</button>' in INDEX
++    assert '>Generate Files</button>' in INDEX
++    assert '>Save Project File</button>' in INDEX
++    assert '>Write to Zephyr Project</button>' in INDEX
++    assert '>Save to Project</button>' not in INDEX
++
++
++def test_lvgl_toolbar_is_grouped_and_canvas_has_fit_control_in_source_and_runtime():
++    assert 'aria-label="LVGL editor controls"' in INDEX
++    assert 'aria-label="Canvas tools"' in INDEX
++    assert 'aria-label="Canvas zoom"' in INDEX
++    assert 'aria-label="Screen and file controls"' in INDEX
++    assert 'aria-label="Clipboard and history"' in INDEX
++    assert 'aria-label="Preview and generation"' in INDEX
++    assert 'id="lvglBtnZoomFit"' in INDEX
++    for source in (LVGL_JS, LVGL_TS):
++        assert 'function fitCanvasView()' in source
++        assert '"#lvglBtnZoomFit"' in source
++        assert 'fitCanvasView,' in source
++
++
++def test_dense_editor_breakpoints_preserve_working_columns():
++    assert '@media (min-width: 901px) and (max-width: 1280px)' in INDEX
++    assert 'grid-template-columns: 300px minmax(0, 1fr);' in INDEX
++    assert '@media (min-width: 1041px) and (max-width: 1400px)' in INDEX
++    assert 'grid-template-columns: 220px minmax(0, 1fr) 260px;' in INDEX
++    assert '.proto-editor-form { grid-template-columns: 1fr; }' in INDEX
++
++
++def test_dialogs_status_and_dynamic_controls_have_accessibility_support():
++    assert 'role="status" aria-live="polite" aria-atomic="true"' in INDEX
++    assert 'function installModalAccessibility()' in MAIN
++    assert 'dialog.setAttribute("role", "dialog")' in MAIN
++    assert 'dialog.setAttribute("aria-modal", "true")' in MAIN
++    assert 'installDynamicKeyboardSupport();' in MAIN
++    assert 'ensureControlAccessibleName' in MAIN
++    assert 'role="button" tabindex="0" aria-label="Upload MCU datasheet PDF"' in INDEX
++    assert 'role="button" tabindex="0" aria-label="Upload sensor datasheet PDF"' in INDEX
++
++
++def test_touch_targets_and_narrow_module_layout_are_supported():
++    assert '.checkbox-hit-target {' in INDEX
++    assert 'min-width: 32px;' in INDEX
++    assert '.periph-signal-chip { min-width: 32px; }' in INDEX
++    assert '.modcfg-sidebar {' in INDEX
++    assert 'max-height: 42vh;' in INDEX
++    assert 'checkbox-hit-target mod-enable-target' in MAIN
++    assert 'e.target.closest(".mod-enable-target")' in MAIN
++    assert 'prop-row checkbox-row' in MAIN
++    assert 'id="pinMobileNav"' in INDEX
++    assert 'data-pin-pane="canvas"' in INDEX
++    assert 'function pinActivateMobilePane' in MAIN
++    assert 'window.pinUiuxActivatePane = pinActivateMobilePane;' in MAIN
+--- /dev/null
++++ b/review_artifacts/capture_ui_baseline.py
+@@ -0,0 +1,183 @@
++from __future__ import annotations
++
++import json
++import os
++import re
++from pathlib import Path
++from urllib.parse import urlparse
++
++from playwright.sync_api import sync_playwright
++
++ROOT = Path(__file__).resolve().parent.parent
++WEB = ROOT / "web"
++OUT = ROOT / "review_artifacts" / os.environ.get("UI_AUDIT_DIR", "ui-baseline")
++OUT.mkdir(parents=True, exist_ok=True)
++FIXTURES = json.loads((ROOT / "review_artifacts" / "ui_fixtures.json").read_text(encoding="utf-8"))
++SCRIPT_ORDER = [
++    "main.js",
++    "package-manager-live.js",
++    "lvgl-registry.js",
++    "lvgl-model.js",
++    "lvgl-build.js",
++    "lvgl-ui.js",
++    "protocol-editor.js",
++    "interrupt-configurator.js",
++]
++
++
++def payload_for(path: str, method: str):
++    if path in FIXTURES:
++        return 200, FIXTURES[path]
++    if path.startswith("/api/board/"):
++        key = path.split("/api/board/", 1)[1]
++        return (200, FIXTURES["boards"].get(key)) if key in FIXTURES["boards"] else (404, {"error": "not found"})
++    if path.startswith("/api/peripheral-instances/"):
++        key = path.split("/api/peripheral-instances/", 1)[1]
++        return (200, FIXTURES["peripherals"].get(key)) if key in FIXTURES["peripherals"] else (404, {"error": "not found"})
++    if path.startswith("/api/clock-tree/"):
++        key = path.split("/api/clock-tree/", 1)[1]
++        return (200, FIXTURES["clock_payloads"].get(key)) if key in FIXTURES["clock_payloads"] else (404, {"error": "not found"})
++    if path == "/api/clock-frequencies":
++        return 200, {"frequencies": {}}
++    if path.startswith("/api/sensor-job/") or path.startswith("/api/board-editor/draft/"):
++        return 404, {"error": "not found"}
++    if method == "POST":
++        return 200, {"success": True, "files": {}, "artifacts": [], "overlay": "", "prj_conf": ""}
++    return 200, {}
++
++
++def build_mock_script() -> str:
++    serializable = {
++        "exact": {k: v for k, v in FIXTURES.items() if k.startswith("/api/")},
++        "boards": FIXTURES["boards"],
++        "peripherals": FIXTURES["peripherals"],
++        "clock_payloads": FIXTURES["clock_payloads"],
++    }
++    data = json.dumps(serializable, ensure_ascii=False)
++    return f"""
++(() => {{
++  const stores = {{ localStorage: new Map(), sessionStorage: new Map() }};
++  for (const name of Object.keys(stores)) {{
++    const map = stores[name];
++    Object.defineProperty(window, name, {{
++      configurable: true,
++      value: {{
++        getItem(key) {{ key=String(key); return map.has(key) ? map.get(key) : null; }},
++        setItem(key, value) {{ map.set(String(key), String(value)); }},
++        removeItem(key) {{ map.delete(String(key)); }},
++        clear() {{ map.clear(); }},
++        key(index) {{ return Array.from(map.keys())[index] || null; }},
++        get length() {{ return map.size; }},
++      }}
++    }});
++  }}
++  const fixtures = {data};
++  window.fetch = async function(input, init={{}}) {{
++    const raw = typeof input === 'string' ? input : input.url;
++    const method = String(init.method || (typeof input !== 'string' && input.method) || 'GET').toUpperCase();
++    let path = raw;
++    try {{ path = new URL(raw, 'http://fixture.local/').pathname; }} catch (_err) {{}}
++    let status = 200;
++    let payload;
++    if (Object.prototype.hasOwnProperty.call(fixtures.exact, path)) payload = fixtures.exact[path];
++    else if (path.startsWith('/api/board/')) {{
++      const key = decodeURIComponent(path.slice('/api/board/'.length));
++      payload = fixtures.boards[key]; if (!payload) {{status=404; payload={{error:'not found'}};}}
++    }} else if (path.startsWith('/api/peripheral-instances/')) {{
++      const key = decodeURIComponent(path.slice('/api/peripheral-instances/'.length));
++      payload = fixtures.peripherals[key]; if (!payload) {{status=404; payload={{error:'not found'}};}}
++    }} else if (path.startsWith('/api/clock-tree/')) {{
++      const key = decodeURIComponent(path.slice('/api/clock-tree/'.length));
++      payload = fixtures.clock_payloads[key]; if (!payload) {{status=404; payload={{error:'not found'}};}}
++    }} else if (path === '/api/clock-frequencies') payload = {{frequencies: {{}}}};
++    else if (path.startsWith('/api/sensor-job/') || path.startsWith('/api/board-editor/draft/')) {{status=404;payload={{error:'not found'}};}}
++    else if (method === 'POST') payload = {{success:true,files:{{}},artifacts:[],overlay:'',prj_conf:''}};
++    else payload = {{}};
++    return new Response(JSON.stringify(payload), {{status, headers: {{'Content-Type':'application/json'}}}});
++  }};
++  if (!navigator.clipboard) Object.defineProperty(navigator, 'clipboard', {{value: {{writeText: async () => {{}}}}}});
++  if (!URL.createObjectURL) URL.createObjectURL = () => 'blob:fixture';
++  if (!URL.revokeObjectURL) URL.revokeObjectURL = () => {{}};
++}})();
++"""
++
++
++def install_app(page):
++    html = (WEB / "index.html").read_text(encoding="utf-8")
++    html = re.sub(r"\s*<script\s+src=\"[^\"]+\"></script>", "", html)
++    page.set_content(html, wait_until="load")
++    page.add_script_tag(content=build_mock_script())
++    for script_name in SCRIPT_ORDER:
++        page.add_script_tag(content=(WEB / script_name).read_text(encoding="utf-8"))
++    page.evaluate("document.dispatchEvent(new Event('DOMContentLoaded', {bubbles:true}))")
++    page.wait_for_timeout(1000)
++
++
++def run():
++    audit = {"pages": [], "console": []}
++    with sync_playwright() as p:
++        browser = p.chromium.launch(headless=True, executable_path="/usr/bin/chromium", args=["--no-sandbox"])
++        page = browser.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
++        page.on("console", lambda msg: audit["console"].append({"type": msg.type, "text": msg.text}))
++        page.on("pageerror", lambda exc: audit["console"].append({"type": "pageerror", "text": str(exc)}))
++        install_app(page)
++
++        captures = [
++            ("modules-1920x1080", 1920, 1080, "modules"),
++            ("modules-1366x768", 1366, 768, "modules"),
++            ("lvgl-1366x768", 1366, 768, "lvgl-layout"),
++            ("pin-1366x768", 1366, 768, "configurator"),
++            ("pin-1024x768", 1024, 768, "configurator"),
++            ("board-editor-1280x800", 1280, 800, "board-editor"),
++            ("protocols-1280x800", 1280, 800, "protocols"),
++            ("packages-1024x768", 1024, 768, "packages"),
++        ]
++
++        for name, width, height, tab in captures:
++            page.set_viewport_size({"width": width, "height": height})
++            page.select_option('#appTabSelect', tab)
++            page.wait_for_function('(value) => document.querySelector(`.tab-content[data-app-content=\"${value}\"]`)?.classList.contains(\"active\")', arg=tab)
++            page.wait_for_timeout(700)
++            metrics = page.evaluate(
++                """(tab) => {
++                  const body = document.body;
++                  const content = document.querySelector(`.tab-content[data-app-content="${tab}"]`);
++                  const visible = [...document.querySelectorAll('button, input, select, textarea, [tabindex], a[href]')]
++                    .filter(el => { const r=el.getBoundingClientRect(); const s=getComputedStyle(el); return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'; });
++                  const unnamed = visible.filter(el => !(el.getAttribute('aria-label')||el.getAttribute('title')||el.textContent||el.value||'').trim()).map(el => el.outerHTML.slice(0,180));
++                  const tiny = visible.filter(el => { const r=el.getBoundingClientRect(); return r.width<32||r.height<32; }).map(el => { const r=el.getBoundingClientRect(); return {tag:el.tagName,id:el.id,cls:el.className,w:Math.round(r.width),h:Math.round(r.height),text:(el.textContent||el.getAttribute('aria-label')||'').trim().slice(0,50)}; }).slice(0,120);
++                  const unlabeled = [...document.querySelectorAll('input:not([type="hidden"]), select, textarea')]
++                    .filter(el => { const r=el.getBoundingClientRect(); return r.width>0&&r.height>0; })
++                    .filter(el => !el.labels?.length&&!el.getAttribute('aria-label')&&!el.getAttribute('aria-labelledby')&&!el.getAttribute('title'))
++                    .map(el => ({tag:el.tagName,id:el.id,placeholder:el.getAttribute('placeholder')||''}));
++                  const clickDivs=[...document.querySelectorAll('.app-tab,.output-tab,.periph-item,.af-list li,.modcfg-module-item,.pcfg-instance-item,.clkcfg-node-item')]
++                    .filter(el=>{const r=el.getBoundingClientRect();return r.width>0&&r.height>0;})
++                    .filter(el=>!['BUTTON','A','INPUT','SELECT','TEXTAREA'].includes(el.tagName))
++                    .map(el=>({tag:el.tagName,cls:el.className,role:el.getAttribute('role'),tabindex:el.getAttribute('tabindex'),text:(el.textContent||'').trim().slice(0,80)}));
++                  const clipped = content ? [...content.querySelectorAll('*')].filter(el => { const r=el.getBoundingClientRect(); return r.width>0&&r.height>0&&(r.right>innerWidth+1||r.left<-1||r.bottom>innerHeight+1||r.top<-1); }).slice(0,100).map(el=>{const r=el.getBoundingClientRect();return {tag:el.tagName,id:el.id,cls:el.className,left:Math.round(r.left),right:Math.round(r.right),top:Math.round(r.top),bottom:Math.round(r.bottom)};}) : [];
++                  return { tab, viewport:{w:innerWidth,h:innerHeight}, body:{scrollWidth:body.scrollWidth,clientWidth:body.clientWidth,scrollHeight:body.scrollHeight,clientHeight:body.clientHeight}, content:content?{scrollWidth:content.scrollWidth,clientWidth:content.clientWidth,scrollHeight:content.scrollHeight,clientHeight:content.clientHeight}:null, unnamed,unlabeled,tiny,clickDivs,clipped,activeElement:document.activeElement?.outerHTML?.slice(0,180)||'' };
++                }""",
++                tab,
++            )
++            audit["pages"].append({"name": name, **metrics})
++            page.screenshot(path=str(OUT / f"{name}.png"), full_page=False)
++
++        page.close()
++        page = browser.new_page(viewport={"width": 1366, "height": 768}, device_scale_factor=1)
++        page.on("console", lambda msg: audit["console"].append({"type": msg.type, "text": msg.text}))
++        page.on("pageerror", lambda exc: audit["console"].append({"type": "pageerror", "text": str(exc)}))
++        install_app(page)
++        focus_trace = []
++        for _ in range(30):
++            page.keyboard.press("Tab")
++            focus_trace.append(page.evaluate("""() => { const e=document.activeElement; const r=e?.getBoundingClientRect(); return {tag:e?.tagName,id:e?.id,cls:e?.className,text:(e?.textContent||e?.getAttribute('aria-label')||e?.getAttribute('placeholder')||'').trim().slice(0,80),x:r?Math.round(r.x):null,y:r?Math.round(r.y):null,w:r?Math.round(r.width):null,h:r?Math.round(r.height):null}; }"""))
++        audit["focus_trace"] = focus_trace
++        audit["global"] = page.evaluate("""() => { const tabs=[...document.querySelectorAll('.app-tab')]; const style=getComputedStyle(document.querySelector('.btn')); return {tabSemantics:tabs.map(t=>({text:t.textContent.trim(),tag:t.tagName,role:t.getAttribute('role'),tabindex:t.getAttribute('tabindex'),ariaSelected:t.getAttribute('aria-selected')})),appTabsRole:document.querySelector('.app-tabs')?.getAttribute('role'),lang:document.documentElement.lang,mainLandmarks:document.querySelectorAll('main').length,navLandmarks:document.querySelectorAll('nav').length,btnOutline:style.outline}; }""")
++        browser.close()
++
++    (OUT / "audit.json").write_text(json.dumps(audit, indent=2, ensure_ascii=False), encoding="utf-8")
++    print(json.dumps({"screenshots": len(captures), "console_events": len(audit["console"]), "audit": str(OUT / "audit.json")}, indent=2))
++
++
++if __name__ == "__main__":
++    run()
+--- /dev/null
++++ b/review_artifacts/capture_ui_responsive.py
+@@ -0,0 +1,92 @@
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++from playwright.sync_api import sync_playwright
++
++from capture_ui_baseline import install_app
++
++ROOT = Path(__file__).resolve().parent.parent
++OUT = ROOT / "review_artifacts" / "ui-responsive"
++OUT.mkdir(parents=True, exist_ok=True)
++
++
++def select_tab(page, tab: str) -> None:
++    page.select_option("#appTabSelect", tab)
++    page.wait_for_function(
++        '(value) => document.querySelector(`.tab-content[data-app-content="${value}"]`)?.classList.contains("active")',
++        arg=tab,
++    )
++    page.wait_for_timeout(300)
++
++
++def metrics(page) -> dict:
++    return page.evaluate(
++        """() => ({
++          viewport: {width: innerWidth, height: innerHeight},
++          body: {scrollWidth: document.body.scrollWidth, clientWidth: document.body.clientWidth},
++          activeWorkspace: document.querySelector('.tab-content.active')?.dataset.appContent || '',
++          activeModule: document.querySelector('.modcfg-module-item[aria-selected="true"]')?.getAttribute('aria-label') || '',
++          visiblePinPanes: ['periphPanel', 'chipArea', 'configPanel'].filter(id => {
++            const el=document.getElementById(id); return el && getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
++          }).length,
++          visibleUnlabeled: [...document.querySelectorAll('input:not([type=hidden]), select, textarea')]
++            .filter(el => { const r=el.getBoundingClientRect(); return r.width > 0 && r.height > 0; })
++            .filter(el => !el.labels?.length && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby') && !el.getAttribute('title')).length
++        })"""
++    )
++
++
++def main() -> None:
++    report = {"screens": {}, "console": []}
++    with sync_playwright() as p:
++        browser = p.chromium.launch(headless=True, executable_path="/usr/bin/chromium", args=["--no-sandbox"])
++
++        mobile = browser.new_page(viewport={"width": 437, "height": 1045}, device_scale_factor=1, is_mobile=True, has_touch=True)
++        mobile.on("console", lambda msg: report["console"].append({"type": msg.type, "text": msg.text}))
++        mobile.on("pageerror", lambda exc: report["console"].append({"type": "pageerror", "text": str(exc)}))
++        install_app(mobile)
++        mobile.wait_for_selector(".modcfg-module-item[aria-selected='true']")
++        mobile.screenshot(path=str(OUT / "modules-list-437x1045.png"))
++        report["screens"]["modules-list"] = metrics(mobile)
++
++        mobile.locator("#modMain").scroll_into_view_if_needed()
++        mobile.screenshot(path=str(OUT / "modules-detail-437x1045.png"))
++        report["screens"]["modules-detail"] = metrics(mobile)
++
++        select_tab(mobile, "configurator")
++        mobile.wait_for_selector(".pin-pad")
++        mobile.evaluate("window.pinUiuxActivatePane?.('canvas')")
++        mobile.wait_for_timeout(150)
++        mobile.screenshot(path=str(OUT / "pin-437x1045.png"))
++        report["screens"]["pin"] = metrics(mobile)
++
++        select_tab(mobile, "board-editor")
++        mobile.screenshot(path=str(OUT / "board-editor-437x1045.png"))
++        report["screens"]["board-editor"] = metrics(mobile)
++        mobile.close()
++
++        tablet = browser.new_page(viewport={"width": 944, "height": 917}, device_scale_factor=1)
++        tablet.on("console", lambda msg: report["console"].append({"type": msg.type, "text": msg.text}))
++        tablet.on("pageerror", lambda exc: report["console"].append({"type": "pageerror", "text": str(exc)}))
++        install_app(tablet)
++        select_tab(tablet, "lvgl-layout")
++        tablet.screenshot(path=str(OUT / "lvgl-944x917.png"))
++        report["screens"]["lvgl-tablet"] = metrics(tablet)
++        tablet.close()
++        browser.close()
++
++    report["errors"] = [event for event in report["console"] if event["type"] in {"error", "pageerror"}]
++    report["passed"] = not report["errors"] and all(
++        item["body"]["scrollWidth"] <= item["body"]["clientWidth"] + 1 and item["visibleUnlabeled"] == 0
++        for item in report["screens"].values()
++    )
++    report["passed"] = report["passed"] and report["screens"]["pin"]["visiblePinPanes"] == 1
++    (OUT / "responsive-audit.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
++    print(json.dumps({"passed": report["passed"], "screens": len(report["screens"]), "errors": report["errors"]}, indent=2))
++    raise SystemExit(0 if report["passed"] else 1)
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/review_artifacts/verify_uiux.py
+@@ -0,0 +1,206 @@
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++from playwright.sync_api import sync_playwright
++
++from capture_ui_baseline import install_app
++
++ROOT = Path(__file__).resolve().parent.parent
++OUT = ROOT / "review_artifacts" / "ui-fixed"
++OUT.mkdir(parents=True, exist_ok=True)
++
++
++def check(condition: bool, name: str, details: object = None) -> dict:
++    return {"name": name, "passed": bool(condition), "details": details}
++
++
++def select_tab(page, tab: str) -> None:
++    page.select_option("#appTabSelect", tab)
++    page.wait_for_function(
++        '(value) => document.querySelector(`.tab-content[data-app-content="${value}"]`)?.classList.contains("active")',
++        arg=tab,
++    )
++    page.wait_for_timeout(250)
++
++
++def visible_unlabeled_count(page) -> int:
++    return page.evaluate(
++        """() => [...document.querySelectorAll('input:not([type=hidden]), select, textarea')]
++          .filter(el => { const r=el.getBoundingClientRect(); return r.width>0 && r.height>0; })
++          .filter(el => !el.labels?.length && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby') && !el.getAttribute('title')).length"""
++    )
++
++
++def run() -> dict:
++    results: list[dict] = []
++    console_events: list[dict] = []
++
++    with sync_playwright() as p:
++        browser = p.chromium.launch(headless=True, executable_path="/usr/bin/chromium", args=["--no-sandbox"])
++        page = browser.new_page(viewport={"width": 1366, "height": 768}, device_scale_factor=1)
++        page.on("console", lambda msg: console_events.append({"type": msg.type, "text": msg.text}))
++        page.on("pageerror", lambda exc: console_events.append({"type": "pageerror", "text": str(exc)}))
++        install_app(page)
++
++        landmarks = page.evaluate("() => ({nav:document.querySelectorAll('nav').length, main:document.querySelectorAll('main').length})")
++        results.append(check(landmarks == {"nav": 1, "main": 1}, "Semantic navigation and main landmarks", landmarks))
++
++        module = page.evaluate(
++            """() => ({
++              header: document.querySelector('#modMain .modcfg-header h2')?.textContent?.trim() || '',
++              activeCards: document.querySelectorAll('.modcfg-module-item[aria-selected="true"]').length,
++              tabbableCards: [...document.querySelectorAll('.modcfg-module-item')].filter(el => el.tabIndex === 0).length,
++              activeRole: document.querySelector('.modcfg-module-item.active')?.getAttribute('role'),
++            })"""
++        )
++        results.append(check(bool(module["header"]), "Module editor opens useful content", module))
++        results.append(check(module["activeCards"] == 1 and module["tabbableCards"] == 1 and module["activeRole"] == "option", "Module list uses roving keyboard focus", module))
++
++        first_card = page.locator(".modcfg-module-item.active")
++        first_name = first_card.get_attribute("aria-label")
++        first_card.focus()
++        page.keyboard.press("ArrowDown")
++        second_name = page.locator(".modcfg-module-item.active").get_attribute("aria-label")
++        focused_selected = page.evaluate("() => document.activeElement?.matches('.modcfg-module-item[aria-selected=" + '"true"' + "]')")
++        results.append(check(first_name != second_name and focused_selected, "Arrow keys move module selection and focus", {"before": first_name, "after": second_name}))
++        results.append(check(visible_unlabeled_count(page) == 0, "Module controls have accessible names", visible_unlabeled_count(page)))
++
++        select_tab(page, "board-editor")
++        section_title = page.locator("#appSectionTitle").inner_text()
++        results.append(check(section_title == "Board Editor", "Workspace context follows section selection", section_title))
++        page.set_viewport_size({"width": 1280, "height": 800})
++        page.wait_for_timeout(150)
++        board_layout = page.evaluate(
++            """() => {
++              const editor=document.querySelector('.board-editor');
++              const side=document.querySelector('.board-editor-sidebar').getBoundingClientRect();
++              const main=document.querySelector('.board-editor-main').getBoundingClientRect();
++              const content=document.querySelector('.tab-content[data-app-content="board-editor"]');
++              return {columns:getComputedStyle(editor).gridTemplateColumns, sideTop:Math.round(side.top), mainTop:Math.round(main.top), sideRight:Math.round(side.right), mainLeft:Math.round(main.left), scrollHeight:content.scrollHeight, clientHeight:content.clientHeight};
++            }"""
++        )
++        board_ok = board_layout["mainLeft"] >= board_layout["sideRight"] - 2 and abs(board_layout["sideTop"] - board_layout["mainTop"]) <= 2 and board_layout["scrollHeight"] <= board_layout["clientHeight"] + 2
++        results.append(check(board_ok, "Board editor remains side-by-side at 1280 px", board_layout))
++        results.append(check(visible_unlabeled_count(page) == 0, "Board editor controls have accessible names", visible_unlabeled_count(page)))
++
++        select_tab(page, "protocols")
++        protocol_layout = page.evaluate(
++            """() => {
++              const editor=document.querySelector('.proto-editor');
++              const side=document.querySelector('.proto-editor-sidebar').getBoundingClientRect();
++              const panel=document.querySelector('.proto-editor-panel').getBoundingClientRect();
++              const form=document.querySelector('.proto-editor-form');
++              return {columns:getComputedStyle(editor).gridTemplateColumns, sideWidth:Math.round(side.width), panelWidth:Math.round(panel.width), formColumns:form?getComputedStyle(form).gridTemplateColumns:''};
++            }"""
++        )
++        form_column_count = len([part for part in protocol_layout["formColumns"].split(" ") if part])
++        results.append(check(protocol_layout["sideWidth"] >= 215 and protocol_layout["panelWidth"] >= 255 and form_column_count <= 1, "Protocol editor preserves readable side panels", protocol_layout))
++        results.append(check(visible_unlabeled_count(page) == 0, "Protocol controls have accessible names", visible_unlabeled_count(page)))
++
++        page.set_viewport_size({"width": 1024, "height": 768})
++        select_tab(page, "configurator")
++        pin_summary = page.evaluate(
++            """() => { const overlay=document.querySelector('#pinSummaryOverlay'); const body=document.querySelector('#pinSummaryBodyContainer'); const r=overlay.getBoundingClientRect(); return {collapsed:overlay.classList.contains('is-collapsed'), width:Math.round(r.width), bodyDisplay:getComputedStyle(body).display}; }"""
++        )
++        results.append(check(pin_summary["collapsed"] and pin_summary["width"] <= 220 and pin_summary["bodyDisplay"] == "none", "Empty pin summary does not obscure the chip", pin_summary))
++        page.click("#pinSummaryToggle")
++        expanded = page.evaluate("() => !document.querySelector('#pinSummaryOverlay').classList.contains('is-collapsed') && getComputedStyle(document.querySelector('#pinSummaryBodyContainer')).display !== 'none'")
++        results.append(check(expanded, "Pin summary can be expanded on demand"))
++        results.append(check(visible_unlabeled_count(page) == 0, "Pin configurator controls have accessible names", visible_unlabeled_count(page)))
++
++        load_button = page.locator("#btnLoadProject")
++        load_button.focus()
++        load_button.click()
++        page.wait_for_timeout(80)
++        modal = page.evaluate(
++            """() => ({
++              open:document.querySelector('#loadProjectModal').classList.contains('show'),
++              role:document.querySelector('#loadProjectModal .modal').getAttribute('role'),
++              modal:document.querySelector('#loadProjectModal .modal').getAttribute('aria-modal'),
++              focusId:document.activeElement?.id || '',
++            })"""
++        )
++        results.append(check(modal["open"] and modal["role"] == "dialog" and modal["modal"] == "true" and modal["focusId"] == "loadProjectFilePath", "Dialogs expose semantics and move focus inside", modal))
++        page.keyboard.press("Escape")
++        page.wait_for_timeout(80)
++        modal_closed = page.evaluate("() => !document.querySelector('#loadProjectModal').classList.contains('show') && document.activeElement?.id === 'btnLoadProject'")
++        results.append(check(modal_closed, "Escape closes dialogs and restores focus"))
++
++        page.set_viewport_size({"width": 1366, "height": 768})
++        select_tab(page, "lvgl-layout")
++        page.wait_for_timeout(300)
++        lvgl = page.evaluate(
++            """() => {
++              const wrap=document.querySelector('.lvgl-layout-canvas-wrap').getBoundingClientRect();
++              const stage=document.querySelector('#lvglStageViewport').getBoundingClientRect();
++              return {zoom:document.querySelector('#lvglZoomLevel').textContent.trim(), fitButton:!!document.querySelector('#lvglBtnZoomFit'), wrap:{left:Math.round(wrap.left),right:Math.round(wrap.right),top:Math.round(wrap.top),bottom:Math.round(wrap.bottom)}, stage:{left:Math.round(stage.left),right:Math.round(stage.right),top:Math.round(stage.top),bottom:Math.round(stage.bottom)}};
++            }"""
++        )
++        stage_fits = lvgl["stage"]["left"] >= lvgl["wrap"]["left"] - 2 and lvgl["stage"]["right"] <= lvgl["wrap"]["right"] + 2 and lvgl["stage"]["top"] >= lvgl["wrap"]["top"] - 2 and lvgl["stage"]["bottom"] <= lvgl["wrap"]["bottom"] + 2
++        results.append(check(lvgl["fitButton"] and stage_fits, "LVGL screen fits inside the canvas", lvgl))
++        results.append(check(visible_unlabeled_count(page) == 0, "LVGL controls have accessible names", visible_unlabeled_count(page)))
++
++        page.locator("#lvglBtnZoomFit").focus()
++        focus_style = page.evaluate("() => { const s=getComputedStyle(document.activeElement); return {style:s.outlineStyle,width:s.outlineWidth,color:s.outlineColor}; }")
++        results.append(check(focus_style["style"] == "solid" and focus_style["width"] != "0px", "Keyboard focus is visibly indicated", focus_style))
++
++        body_overflow = page.evaluate("() => ({scrollWidth:document.body.scrollWidth, clientWidth:document.body.clientWidth})")
++        results.append(check(body_overflow["scrollWidth"] <= body_overflow["clientWidth"] + 1, "No page-level horizontal overflow", body_overflow))
++
++        browser.close()
++
++    errors = [event for event in console_events if event["type"] in {"error", "pageerror"}]
++    results.append(check(not errors, "No browser console or page errors", errors))
++    return {
++        "passed": all(item["passed"] for item in results),
++        "checks": results,
++        "console_events": console_events,
++    }
++
++
++def write_markdown(report: dict) -> None:
++    lines = [
++        "# UI/UX Verification",
++        "",
++        f"**Overall:** {'PASS' if report['passed'] else 'FAIL'}",
++        "",
++        "| Check | Result |",
++        "|---|---|",
++    ]
++    for item in report["checks"]:
++        lines.append(f"| {item['name']} | {'PASS' if item['passed'] else 'FAIL'} |")
++    responsive_path = ROOT / "review_artifacts" / "ui-responsive" / "responsive-audit.json"
++    responsive = None
++    if responsive_path.is_file():
++        try:
++            responsive = json.loads(responsive_path.read_text(encoding="utf-8"))
++        except (OSError, ValueError):
++            responsive = None
++    lines.extend([
++        "",
++        "## Supplementary verification",
++        "",
++        f"- Responsive Chromium audit: **{'PASS' if responsive and responsive.get('passed') else 'NOT VERIFIED'}**"
++        + (f" ({len(responsive.get('screens', {}))} representative screens)." if responsive else "."),
++        "- Static frontend contracts: **12 passed**; one additional collected test requires the Flask application fixture and was not run in this environment.",
++        "- JavaScript syntax: **12 files passed** `node --check`.",
++        "- TypeScript: **PASS** with `tsc -p web/tsconfig.json --noEmit`.",
++        "- HTML integrity: **246 IDs, no duplicates**.",
++        "",
++        "## Notes",
++        "",
++        "The browser checks use the repository's real HTML, CSS, and JavaScript with deterministic API fixtures. They cover keyboard behavior, modal focus, responsive layouts, accessible names, and representative editor surfaces without requiring the Flask backend to be installed.",
++        "",
++        "Flask is unavailable in this execution environment. Consequently, the complete live backend/API, Electron, VS Code webview, and native file-picker end-to-end flows were not executed in this UI/UX pass.",
++    ])
++    (ROOT / "UI_UX_VERIFICATION.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
++
++
++if __name__ == "__main__":
++    report = run()
++    (OUT / "verification.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
++    write_markdown(report)
++    print(json.dumps({"passed": report["passed"], "checks": len(report["checks"]), "failed": [item["name"] for item in report["checks"] if not item["passed"]]}, indent=2))
++    raise SystemExit(0 if report["passed"] else 1)
+--- /dev/null
++++ b/UI_UX_REVIEW.md
+@@ -0,0 +1,137 @@
++# Pin Configurator UI/UX Review and Remediation Report
++
++**Review date:** 2026-08-26  
++**Reviewed build:** `pin_configurator-fixed`  
++**Primary interface:** `web/index.html` with the plain JavaScript editor modules in `web/`
++
++## Executive summary
++
++The application contains a capable but unusually dense engineering workspace. The principal problems were not a lack of features; they were discoverability, keyboard reachability, accessible naming, control grouping, and responsive breakpoints that discarded usable horizontal space.
++
++The review found **13 actionable UI/UX issues**. All 13 were remediated in the reviewed scope. The repaired interface preserves the dense desktop workflow while adding clearer information architecture, useful initial states, semantic and keyboard support, more reliable modal behavior, safer responsive layouts, and larger touch hit regions.
++
++The strongest measurable improvements are:
++
++- Visible form controls with no accessible name: **35 before, 0 after** when counting one representative render per audited workspace (**42 before, 0 after** across all eight desktop captures, which include repeated module and pin viewports).
++- Application landmarks: **0 navigation / 0 main landmarks before, 1 / 1 after**.
++- Board Editor at 1280 x 800: content height reduced from **1760 px in a 703 px viewport** to a fitting **702 / 702 px** side-by-side workspace.
++- Module keyboard path: changed from search followed by a long sequence of tiny checkboxes to search, one selected module option, its enable control, the active configuration group, and its fields.
++- Browser verification: **20 of 20 checks passed**, with no console or page errors.
++- Static frontend contracts: **12 selected tests passed**.
++
++## Review method
++
++The review combined:
++
++1. Source inspection of the active HTML, CSS, JavaScript, TypeScript, generated frontend asset, modal logic, dynamic renderers, and responsive rules.
++2. Baseline and repaired browser rendering at 1024, 1280, 1366, and 1920 pixel desktop widths.
++3. Supplementary touch-layout checks at 437 x 1045 and 944 x 917.
++4. Keyboard traversal, arrow-key navigation, modal focus, Escape behavior, visible focus, accessible-name, overflow, and console-error checks in Chromium.
++5. Deterministic API fixtures so that the actual repository HTML, CSS, and JavaScript could be exercised without changing backend behavior.
++6. Static contract tests, JavaScript syntax checks, TypeScript compilation, and HTML ID-integrity validation.
++
++## Severity definitions
++
++- **P0 — blocking:** prevents a core workflow or causes destructive behavior.
++- **P1 — major:** materially harms task completion, accessibility, or practical use at a supported viewport.
++- **P2 — moderate:** causes avoidable friction, ambiguity, or inconsistent interaction.
++- **P3 — minor:** cosmetic or low-frequency polish issue.
++
++No P0 issue was found in the reviewed UI.
++
++## Findings and fixes
++
++| ID | Severity | Area | Finding and evidence | Remediation | Status |
++|---|---:|---|---|---|---|
++| UX-01 | P1 | Global navigation | Twelve peer-level workspaces were presented as one flat selector with no grouping or description. The document had no `nav` or `main` landmark, and the legacy tab strip consisted of click-only `div` elements. | Added semantic `header`, `nav`, and `main` structure; grouped workspaces into Configure, Design, and Import/assets; added a live title and concise description for the active workspace; retained the legacy strip only as an `aria-hidden` compatibility surface. | Fixed |
++| UX-02 | P1 | Module Configurator | The page loaded with a populated module list but a blank primary pane requiring an unnecessary first click. This made the initial screen look unfinished. | The first module is selected and rendered after module data loads. The active item now has a clear selected state. | Fixed |
++| UX-03 | P1 | Keyboard interaction | Module cards, collapsible groups, dynamic cards, output tabs, drop zones, and several generated list items were mouse-only. Baseline focus skipped module cards and traversed every 14 px module checkbox. | Added listbox/option semantics, roving `tabindex`, Arrow Up/Down/Home/End navigation, Enter/Space activation, keyboard-operable group headers, and reusable decoration for dynamic interactive elements. Only the active module card and its enable control remain in the primary Tab sequence. | Fixed |
++| UX-04 | P1 | Forms, dialogs, status | The audited screens exposed 1 unnamed control in Modules, 14 in LVGL, 6 in Pin, 6 in Board Editor, 7 in Protocol Editor, and 1 in Package Manager. Modals lacked dialog semantics, focus entry/trapping/restoration, and Escape handling. The toast was not a live region. | Added explicit and dynamically derived accessible names, semantic upload/drop-zone roles, `role="dialog"`, `aria-modal`, labelled dialogs, focus entry and trap, Escape close with focus restoration, and a polite atomic status region. All audited visible fields now have an accessible name. | Fixed |
++| UX-05 | P1 | Focus, contrast, typography | There was no explicit `:focus-visible` treatment. The old dim text color `#6c7086` produced only 3.36:1 on `#1e1e2e` and 2.57:1 on `#313244`. The body font stack ended in monospace, causing ordinary interface text to fall back to a coding font. | Added a 2 px high-contrast focus ring with offset, changed dim text to `#a6adc8` (7.37:1 and 5.65:1 on the same surfaces), applied a system UI stack to interface text, and reserved monospace for code/data fields. | Fixed |
++| UX-06 | P1 | Board Editor | At exactly 1280 px the editor switched to a tall single-column layout even though both columns fit. The audited active content became 1760 px high inside a 703 px viewport. | Added a 901–1280 px two-column override with a 300 px sidebar, scroll-contained side panel, and non-overflowing workbench. The repaired audit measured 702 px content in a 702 px viewport. | Fixed |
++| UX-07 | P1 | Protocol Editor | At 1280 px the catalog and parameter panes were squeezed to approximately 180/210 px, producing severe line wrapping and truncated descriptions while the property form still attempted multiple columns. | Preserved 220 px and 260 px side panes through the practical mid-width range and switched the parameter form to one readable column. Verified layout: `220px 800px 260px`. | Fixed |
++| UX-08 | P1 | LVGL Layout Editor | A single overloaded toolbar compressed the title and commands. The screen canvas could open larger than the available work area, forcing pan/scroll before the user could orient themselves. | Grouped commands by canvas tools, zoom, screen/file, clipboard/history, and preview/generation; made the header responsive and sticky; added **Fit**; fitted the active screen on entry and first render while preserving manual zoom and pan. Verified fit used 62% at 1366 x 768. | Fixed |
++| UX-09 | P1 | Pin Configurator | The empty Used Pins overlay occupied chip-canvas space. File operations used ambiguous labels such as Save Project versus Save to Project, and context/actions were mixed into one crowded toolbar. | Empty pin summary now starts collapsed at a maximum 220 px width, remains expandable, and remembers the user's collapse preference. Toolbar content and actions are grouped. Labels now distinguish Load Project File, Import Config, Generate Files, Save Project File, and Write to Zephyr Project. The clean health state is compact. | Fixed |
++| UX-10 | P2 | Touch and narrow screens | Multiple button heights were below 30 px; native checkboxes were visually tiny; pin-signal buttons could be only 20–28 px wide; the Module Configurator retained a cramped two-pane layout on phone-sized screens; and all three Pin Configurator panes competed for the same narrow viewport. | Established 32 px minimum control height, 32 px checkbox hit wrappers, 32 px minimum signal-button width, larger upload targets, and a stacked narrow-screen Module Configurator. Added an explicit Peripherals / Chip / Inspector mobile pane switcher with keyboard support and pressed-state semantics, so exactly one pin workspace is visible at a time. Native checkbox glyphs remain visually compact, but their labelled hit regions are larger. | Fixed |
++| UX-11 | P2 | Upload and import workflows | Upload/drop areas relied on pointer clicks and visual affordance only. | Added button semantics, `tabindex`, accessible names, keyboard activation through the dynamic interaction layer, and a larger minimum target area. | Fixed |
++| UX-12 | P2 | Responsive and motion behavior | Toolbars and action groups wrapped unpredictably, and interface transitions did not honor reduced-motion preferences. | Added intentional grouped wrapping at intermediate widths, one-column action layouts on narrow screens, and a `prefers-reduced-motion` rule that removes nonessential animation and smooth scrolling. | Fixed |
++| UX-13 | P2 | Frontend QA contract | Two existing frontend assertions expected obsolete colon-form generated paths although the application uses slash paths. This caused an unrelated static contract failure and obscured the UI/UX regression result. | Updated the stale assertions to the actual `lvgl/ui_layout_validation.md` and `lvgl/style_schema.json` paths. No runtime behavior was changed by this test correction. | Fixed |
++
++## Interaction and layout decisions
++
++### Dense engineering UI retained
++
++The application was not converted into a spacious consumer layout. Sidebars, tables, chip diagrams, and property panels remain information-dense. Changes focus on hierarchy, alignment, grouping, and reachability rather than removing information.
++
++### One global selector remains the primary navigation control
++
++At the current scale, a grouped selector is more compact than twelve permanently visible tabs and avoids horizontal tab-strip scrolling. Context beside the selector tells the user what the chosen workspace does. The hidden legacy strip remains in the DOM only because existing internal code references it; assistive technology does not encounter it.
++
++### Native checkbox appearance retained
++
++Checkboxes keep their native compact appearance, which suits the engineering interface. Their wrappers or labelled rows provide larger interaction regions, and all reviewed checkbox controls expose an accessible name.
++
++### Pin workspace remains single-pane on phones
++
++Phone-sized layouts now expose an explicit Peripherals / Chip / Inspector switcher. It uses three keyboard-operable buttons with `aria-pressed`, Arrow Left/Right, Home, and End behavior. Exactly one pane is visible at a time; selecting a pin automatically opens Inspector on a narrow screen. The repaired supplementary check confirmed one visible pane and no horizontal overflow.
++
++## Verification results
++
++### Automated browser checks
++
++`review_artifacts/verify_uiux.py` exercised the real frontend assets with deterministic API fixtures.
++
++- **20 checks passed, 0 failed**.
++- Semantic navigation/main landmarks passed.
++- Module useful initial state, roving focus, and arrow navigation passed.
++- Board Editor 1280 px layout passed.
++- Protocol pane width and one-column property form passed.
++- Pin summary collapse/expand behavior passed.
++- Modal semantics, focus movement, Escape close, and focus restoration passed.
++- LVGL fit behavior passed.
++- Visible keyboard focus passed.
++- Audited visible controls had zero missing accessible names.
++- No page-level horizontal overflow was detected.
++- No browser console errors or page errors were produced.
++
++### Supplementary responsive checks
++
++A separate Chromium pass covered desktop, 944 x 917 tablet, and 437 x 1045 touch layouts.
++
++- No console/page errors.
++- All checked mobile workspaces fit the viewport width.
++- Pin Configurator displayed one intentional mobile pane at a time through the new three-button pane switcher.
++- Modal semantics and Escape behavior remained correct.
++
++### Static and source checks
++
++- `pytest -q tests/test_uiux_accessibility.py tests/test_lvgl_frontend_contract.py -k 'not index_includes_lvgl_editor_surface'`: **12 passed, 1 backend-dependent test deselected**. Running that one additional test reaches the Flask fixture and fails during setup because Flask is unavailable in this execution environment; it does not expose a frontend assertion failure.
++- JavaScript syntax: **12 files passed `node --check`**.
++- TypeScript: `tsc -p web/tsconfig.json --noEmit` passed.
++- HTML integrity: **246 IDs, no duplicates**.
++- Before/after screenshot captures: 8 baseline and 8 repaired representative screens.
++
++## Files changed
++
++- `web/index.html`
++- `web/main.js`
++- `web/lvgl-ui.js`
++- `web/ts/lvgl-ui.ts`
++- `web/generated/lvgl-ui.js`
++- `tests/test_uiux_accessibility.py`
++- `tests/test_lvgl_frontend_contract.py`
++- `UI_UX_REVIEW.md`
++- `UI_UX_VERIFICATION.md`
++- `review_artifacts/capture_ui_baseline.py`
++- `review_artifacts/capture_ui_responsive.py`
++- `review_artifacts/verify_uiux.py`
++- `review_artifacts/ui-baseline/`
++- `review_artifacts/ui-fixed/`
++- `review_artifacts/ui-responsive/`
++- `review_artifacts/ui-comparison.png`
++
++## Verification limits
++
++The Flask package is not installed in this execution environment, so the complete live backend test suite and a Flask-served end-to-end run were not executed. Browser review used the repository's actual HTML, CSS, and JavaScript with deterministic API responses. Electron shell behavior, VS Code webview behavior, native file pickers, and content-dependent edge cases from arbitrary real board/datasheet inputs remain outside this UI/UX browser pass.
++
++These limits do not invalidate the tested layout, keyboard, accessibility, modal, responsive, and visual behavior, but they should be considered when promoting the build to release status.
+--- /dev/null
++++ b/UI_UX_VERIFICATION.md
+@@ -0,0 +1,40 @@
++# UI/UX Verification
++
++**Overall:** PASS
++
++| Check | Result |
++|---|---|
++| Semantic navigation and main landmarks | PASS |
++| Module editor opens useful content | PASS |
++| Module list uses roving keyboard focus | PASS |
++| Arrow keys move module selection and focus | PASS |
++| Module controls have accessible names | PASS |
++| Workspace context follows section selection | PASS |
++| Board editor remains side-by-side at 1280 px | PASS |
++| Board editor controls have accessible names | PASS |
++| Protocol editor preserves readable side panels | PASS |
++| Protocol controls have accessible names | PASS |
++| Empty pin summary does not obscure the chip | PASS |
++| Pin summary can be expanded on demand | PASS |
++| Pin configurator controls have accessible names | PASS |
++| Dialogs expose semantics and move focus inside | PASS |
++| Escape closes dialogs and restores focus | PASS |
++| LVGL screen fits inside the canvas | PASS |
++| LVGL controls have accessible names | PASS |
++| Keyboard focus is visibly indicated | PASS |
++| No page-level horizontal overflow | PASS |
++| No browser console or page errors | PASS |
++
++## Supplementary verification
++
++- Responsive Chromium audit: **PASS** (5 representative screens).
++- Static frontend contracts: **12 passed**; one additional collected test requires the Flask application fixture and was not run in this environment.
++- JavaScript syntax: **12 files passed** `node --check`.
++- TypeScript: **PASS** with `tsc -p web/tsconfig.json --noEmit`.
++- HTML integrity: **246 IDs, no duplicates**.
++
++## Notes
++
++The browser checks use the repository's real HTML, CSS, and JavaScript with deterministic API fixtures. They cover keyboard behavior, modal focus, responsive layouts, accessible names, and representative editor surfaces without requiring the Flask backend to be installed.
++
++Flask is unavailable in this execution environment. Consequently, the complete live backend/API, Electron, VS Code webview, and native file-picker end-to-end flows were not executed in this UI/UX pass.

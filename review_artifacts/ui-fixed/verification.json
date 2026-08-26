@@ -1,0 +1,166 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "Semantic navigation and main landmarks",
+      "passed": true,
+      "details": {
+        "nav": 1,
+        "main": 1
+      }
+    },
+    {
+      "name": "Module editor opens useful content",
+      "passed": true,
+      "details": {
+        "header": "🎨 LVGL\n        v9.2",
+        "activeCards": 1,
+        "tabbableCards": 1,
+        "activeRole": "option"
+      }
+    },
+    {
+      "name": "Module list uses roving keyboard focus",
+      "passed": true,
+      "details": {
+        "header": "🎨 LVGL\n        v9.2",
+        "activeCards": 1,
+        "tabbableCards": 1,
+        "activeRole": "option"
+      }
+    },
+    {
+      "name": "Arrow keys move module selection and focus",
+      "passed": true,
+      "details": {
+        "before": "LVGL, 79 options, disabled",
+        "after": "Bluetooth, 34 options, disabled"
+      }
+    },
+    {
+      "name": "Module controls have accessible names",
+      "passed": true,
+      "details": 0
+    },
+    {
+      "name": "Workspace context follows section selection",
+      "passed": true,
+      "details": "Board Editor"
+    },
+    {
+      "name": "Board editor remains side-by-side at 1280 px",
+      "passed": true,
+      "details": {
+        "columns": "300px 980px",
+        "sideTop": 98,
+        "mainTop": 98,
+        "sideRight": 300,
+        "mainLeft": 300,
+        "scrollHeight": 702,
+        "clientHeight": 702
+      }
+    },
+    {
+      "name": "Board editor controls have accessible names",
+      "passed": true,
+      "details": 0
+    },
+    {
+      "name": "Protocol editor preserves readable side panels",
+      "passed": true,
+      "details": {
+        "columns": "220px 800px 260px",
+        "sideWidth": 220,
+        "panelWidth": 260,
+        "formColumns": "227px"
+      }
+    },
+    {
+      "name": "Protocol controls have accessible names",
+      "passed": true,
+      "details": 0
+    },
+    {
+      "name": "Empty pin summary does not obscure the chip",
+      "passed": true,
+      "details": {
+        "collapsed": true,
+        "width": 220,
+        "bodyDisplay": "none"
+      }
+    },
+    {
+      "name": "Pin summary can be expanded on demand",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "Pin configurator controls have accessible names",
+      "passed": true,
+      "details": 0
+    },
+    {
+      "name": "Dialogs expose semantics and move focus inside",
+      "passed": true,
+      "details": {
+        "open": true,
+        "role": "dialog",
+        "modal": "true",
+        "focusId": "loadProjectFilePath"
+      }
+    },
+    {
+      "name": "Escape closes dialogs and restores focus",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "LVGL screen fits inside the canvas",
+      "passed": true,
+      "details": {
+        "zoom": "62%",
+        "fitButton": true,
+        "wrap": {
+          "left": 276,
+          "right": 1050,
+          "top": 421,
+          "bottom": 866
+        },
+        "stage": {
+          "left": 552,
+          "right": 774,
+          "top": 446,
+          "bottom": 841
+        }
+      }
+    },
+    {
+      "name": "LVGL controls have accessible names",
+      "passed": true,
+      "details": 0
+    },
+    {
+      "name": "Keyboard focus is visibly indicated",
+      "passed": true,
+      "details": {
+        "style": "solid",
+        "width": "2px",
+        "color": "rgb(249, 226, 175)"
+      }
+    },
+    {
+      "name": "No page-level horizontal overflow",
+      "passed": true,
+      "details": {
+        "scrollWidth": 1366,
+        "clientWidth": 1366
+      }
+    },
+    {
+      "name": "No browser console or page errors",
+      "passed": true,
+      "details": []
+    }
+  ],
+  "console_events": []
+}

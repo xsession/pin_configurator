@@ -1,0 +1,77 @@
+{
+  "screens": {
+    "modules-list": {
+      "viewport": {
+        "width": 437,
+        "height": 1045
+      },
+      "body": {
+        "scrollWidth": 437,
+        "clientWidth": 437
+      },
+      "activeWorkspace": "modules",
+      "activeModule": "LVGL, 79 options, disabled",
+      "visiblePinPanes": 0,
+      "visibleUnlabeled": 0
+    },
+    "modules-detail": {
+      "viewport": {
+        "width": 437,
+        "height": 1045
+      },
+      "body": {
+        "scrollWidth": 437,
+        "clientWidth": 437
+      },
+      "activeWorkspace": "modules",
+      "activeModule": "LVGL, 79 options, disabled",
+      "visiblePinPanes": 0,
+      "visibleUnlabeled": 0
+    },
+    "pin": {
+      "viewport": {
+        "width": 437,
+        "height": 1045
+      },
+      "body": {
+        "scrollWidth": 437,
+        "clientWidth": 437
+      },
+      "activeWorkspace": "configurator",
+      "activeModule": "LVGL, 79 options, disabled",
+      "visiblePinPanes": 1,
+      "visibleUnlabeled": 0
+    },
+    "board-editor": {
+      "viewport": {
+        "width": 437,
+        "height": 1045
+      },
+      "body": {
+        "scrollWidth": 437,
+        "clientWidth": 437
+      },
+      "activeWorkspace": "board-editor",
+      "activeModule": "LVGL, 79 options, disabled",
+      "visiblePinPanes": 0,
+      "visibleUnlabeled": 0
+    },
+    "lvgl-tablet": {
+      "viewport": {
+        "width": 944,
+        "height": 917
+      },
+      "body": {
+        "scrollWidth": 944,
+        "clientWidth": 944
+      },
+      "activeWorkspace": "lvgl-layout",
+      "activeModule": "LVGL, 79 options, disabled",
+      "visiblePinPanes": 0,
+      "visibleUnlabeled": 0
+    }
+  },
+  "console": [],
+  "errors": [],
+  "passed": true
+}

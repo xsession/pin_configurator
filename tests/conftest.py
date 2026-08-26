@@ -8,8 +8,11 @@ import pytest
 
 # Ensure the package root is importable
 _PKG_DIR = pathlib.Path(__file__).resolve().parent.parent
+_SRC_DIR = _PKG_DIR / "src"
 if str(_PKG_DIR) not in sys.path:
     sys.path.insert(0, str(_PKG_DIR))
+if str(_SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(_SRC_DIR))
 
 
 @pytest.fixture(scope="session")

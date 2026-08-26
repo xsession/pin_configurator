@@ -1,0 +1,7799 @@
+{
+  "pages": [
+    {
+      "name": "modules-1920x1080",
+      "tab": "modules",
+      "viewport": {
+        "w": 1920,
+        "h": 1080
+      },
+      "body": {
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "scrollHeight": 1080,
+        "clientHeight": 1080
+      },
+      "content": {
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "scrollHeight": 982,
+        "clientHeight": 982
+      },
+      "unnamed": [],
+      "unlabeled": [],
+      "tiny": [
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable LVGL in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Bluetooth in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Networking in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable USB in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Shell in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Logging in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Settings & NVS in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable File Systems in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Power Management in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Display Drivers in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Debug & Analysis in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Crypto & TLS in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable DFU & MCUboot in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Sensor in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Watchdog in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable CAN Bus in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable I²C in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable SPI in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable UART / Serial in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable ADC in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable PWM in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable GPIO in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Flash in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Timer & Counter in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable DMA in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Console in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Kernel in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LVGL. Enable LVGL library"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_FLUSH_THREAD. Use a dedicated flush th"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_FULL_REFRESH. Always redraw the whole "
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_DOUBLE_VDB. Use double display bufferi"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_VBD_CUSTOM_SECTION. Place VDB in custo"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_POINTER_INPUT. Enable pointer (touch) "
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_BUTTON_INPUT. Enable button input devi"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_ENCODER_INPUT. Enable rotary encoder i"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_KEYPAD_INPUT. Enable keypad input devi"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_8. Montserrat 8px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_10. Montserrat 10px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_12. Montserrat 12px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_14. Montserrat 14px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_16. Montserrat 16px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_18. Montserrat 18px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_20. Montserrat 20px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_22. Montserrat 22px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_24. Montserrat 24px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_28. Montserrat 28px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_32. Montserrat 32px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_36. Montserrat 36px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_48. Montserrat 48px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_DEFAULT_MONTSERRAT_14. Use Montserr"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_THEME_DEFAULT. Enable default theme"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_THEME_DEFAULT_DARK. Use dark variant of "
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_THEME_BASIC. Enable basic minimal th"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_THEME_MONO. Enable monochrome theme"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_ARC. Arc / circular gauge widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_BAR. Progress bar widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_BTN. Button widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_BTNMATRIX. Button matrix widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_CALENDAR. Calendar widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_CANVAS. Canvas / draw widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_CHART. Chart widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_CHECKBOX. Checkbox widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_DROPDOWN. Dropdown list widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_IMG. Image widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_IMGBTN. Image button widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_KEYBOARD. Virtual keyboard widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_LABEL. Label / text widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_LED. LED indicator widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_LINE. Line drawing widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_LIST. List widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_MENU. Menu widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_METER. Meter / gauge widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_MSGBOX. Message box widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_ROLLER. Roller (scrollable list) wid"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_SLIDER. Slider widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_SPAN. Rich text span widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_SPINBOX. Spinbox / number input widg"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_SPINNER. Spinner / loading widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_SWITCH. Toggle switch widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_TABLE. Table widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_TABVIEW. Tab view container widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_TEXTAREA. Text area / input widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_TILEVIEW. Tile view (swipeable pages"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_WIN. Window widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_MEM_CUSTOM. Use custom memory allocator"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_GPU. Enable GPU accelerated renderin"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_LOG. Enable LVGL internal logging"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_LOG_LEVEL_TRACE. Trace-level logging (mo"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_LOG_LEVEL_INFO. Info-level logging"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_LOG_LEVEL_WARN. Warning-level logging"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_LOG_LEVEL_ERROR. Error-only logging"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_ASSERT_NULL. Assert on NULL pointer "
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_ASSERT_MEM_INTEGRITY. Assert on memo"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_ASSERT_STYLE. Assert on invalid styl"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_PERF_MONITOR. Show FPS & CPU usage o"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_MEM_MONITOR. Show memory usage overl"
+        },
+        {
+          "tag": "INPUT",
+          "id": "modFullOverlay",
+          "cls": "",
+          "w": 18,
+          "h": 18,
+          "text": ""
+        }
+      ],
+      "clickDivs": [
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item active ",
+          "role": "option",
+          "tabindex": "0",
+          "text": "🎨\n        \n          LVGL\n          \n        \n        79"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "📶\n        \n          Bluetooth\n          \n        \n        34"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🌐\n        \n          Networking\n          \n        \n        31"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🔌\n        \n          USB\n          \n        \n        18"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🖥️\n        \n          Shell\n          \n        \n        20"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "📝\n        \n          Logging\n          \n        \n        19"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "💾\n        \n          Settings & NVS\n          \n        \n        11"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "📁\n        \n          File Systems\n          \n        \n        16"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🔋\n        \n          Power Management\n          \n        \n        8"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "📺\n        \n          Display Drivers\n          \n        \n        11"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🐛\n        \n          Debug & Analysis\n          \n        \n        16"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🔐\n        \n          Crypto & TLS\n          \n        \n        15"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "⬆️\n        \n          DFU & MCUboot\n          \n        \n        16"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🌡️\n        \n          Sensor\n          \n        \n        5"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🐕\n        \n          Watchdog\n          \n        \n        6"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🚗\n        \n          CAN Bus\n          \n        \n        14"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🔗\n        \n          I²C\n          \n        \n        7"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🔄\n        \n          SPI\n          \n        \n        7"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "📡\n        \n          UART / Serial\n          \n        \n        7"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "📊\n        \n          ADC\n          \n        \n        5"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "〰️\n        \n          PWM\n          \n        \n        4"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "📌\n        \n          GPIO\n          \n        \n        6"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "💿\n        \n          Flash\n          \n        \n        10"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "⏱️\n        \n          Timer & Counter\n          \n        \n        6"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🔀\n        \n          DMA\n          \n        \n        4"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🖨️\n        \n          Console\n          \n        \n        8"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "⚙️\n        \n          Kernel\n          \n        \n        16"
+        }
+      ],
+      "clipped": [
+        {
+          "tag": "DIV",
+          "id": "modModuleList",
+          "cls": "modcfg-module-list",
+          "left": 0,
+          "right": 259,
+          "top": 175,
+          "bottom": 1579
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1059,
+          "bottom": 1109
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1072,
+          "bottom": 1096
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1075,
+          "bottom": 1093
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1076,
+          "bottom": 1092
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1068,
+          "bottom": 1100
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1075,
+          "bottom": 1093
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1111,
+          "bottom": 1161
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1124,
+          "bottom": 1148
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1127,
+          "bottom": 1145
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1128,
+          "bottom": 1144
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1120,
+          "bottom": 1152
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1127,
+          "bottom": 1145
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1163,
+          "bottom": 1213
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1176,
+          "bottom": 1200
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1179,
+          "bottom": 1197
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1180,
+          "bottom": 1196
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1172,
+          "bottom": 1204
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1179,
+          "bottom": 1197
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1215,
+          "bottom": 1265
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1228,
+          "bottom": 1252
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1231,
+          "bottom": 1249
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1232,
+          "bottom": 1248
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1224,
+          "bottom": 1256
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1231,
+          "bottom": 1249
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1267,
+          "bottom": 1317
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1280,
+          "bottom": 1304
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1283,
+          "bottom": 1301
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1284,
+          "bottom": 1300
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1276,
+          "bottom": 1308
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1283,
+          "bottom": 1301
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1319,
+          "bottom": 1369
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1332,
+          "bottom": 1356
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 167,
+          "top": 1335,
+          "bottom": 1353
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 175,
+          "right": 198,
+          "top": 1336,
+          "bottom": 1352
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1328,
+          "bottom": 1360
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1335,
+          "bottom": 1353
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1371,
+          "bottom": 1421
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1384,
+          "bottom": 1408
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1387,
+          "bottom": 1405
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1388,
+          "bottom": 1404
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1380,
+          "bottom": 1412
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1387,
+          "bottom": 1405
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1423,
+          "bottom": 1473
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1436,
+          "bottom": 1460
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1439,
+          "bottom": 1457
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1440,
+          "bottom": 1456
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1432,
+          "bottom": 1464
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1439,
+          "bottom": 1457
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1475,
+          "bottom": 1525
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1488,
+          "bottom": 1512
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1491,
+          "bottom": 1509
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1492,
+          "bottom": 1508
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1484,
+          "bottom": 1516
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1491,
+          "bottom": 1509
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1527,
+          "bottom": 1577
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1540,
+          "bottom": 1564
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 167,
+          "top": 1543,
+          "bottom": 1561
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 175,
+          "right": 198,
+          "top": 1544,
+          "bottom": 1560
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1536,
+          "bottom": 1568
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1543,
+          "bottom": 1561
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-group",
+          "left": 284,
+          "right": 1896,
+          "top": 837,
+          "bottom": 1114
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-group-body",
+          "left": 285,
+          "right": 1895,
+          "top": 876,
+          "bottom": 1113
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-row ",
+          "left": 285,
+          "right": 1895,
+          "top": 1062,
+          "bottom": 1107
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-label",
+          "left": 299,
+          "right": 1819,
+          "top": 1068,
+          "bottom": 1101
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "cfg-name",
+          "left": 299,
+          "right": 1819,
+          "top": 1068,
+          "bottom": 1086
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "cfg-help",
+          "left": 299,
+          "right": 1819,
+          "top": 1086,
+          "bottom": 1101
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-value",
+          "left": 1831,
+          "right": 1881,
+          "top": 1069,
+          "bottom": 1101
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target",
+          "left": 1831,
+          "right": 1863,
+          "top": 1069,
+          "bottom": 1101
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "left": 1839,
+          "right": 1855,
+          "top": 1077,
+          "bottom": 1093
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "cfg-default",
+          "left": 1869,
+          "right": 1881,
+          "top": 1078,
+          "bottom": 1092
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-group",
+          "left": 284,
+          "right": 1896,
+          "top": 1134,
+          "bottom": 1817
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-group-header",
+          "left": 285,
+          "right": 1895,
+          "top": 1135,
+          "bottom": 1173
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "chevron",
+          "left": 299,
+          "right": 309,
+          "top": 1147,
+          "bottom": 1161
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "group-count",
+          "left": 1832,
+          "right": 1881,
+          "top": 1147,
+          "bottom": 1161
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-group-body",
+          "left": 285,
+          "right": 1895,
+          "top": 1173,
+          "bottom": 1816
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-row ",
+          "left": 285,
+          "right": 1895,
+          "top": 1179,
+          "bottom": 1224
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-label",
+          "left": 299,
+          "right": 1819,
+          "top": 1185,
+          "bottom": 1218
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "cfg-name",
+          "left": 299,
+          "right": 1819,
+          "top": 1185,
+          "bottom": 1203
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "cfg-help",
+          "left": 299,
+          "right": 1819,
+          "top": 1203,
+          "bottom": 1218
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-value",
+          "left": 1831,
+          "right": 1881,
+          "top": 1186,
+          "bottom": 1218
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target",
+          "left": 1831,
+          "right": 1863,
+          "top": 1186,
+          "bottom": 1218
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "left": 1839,
+          "right": 1855,
+          "top": 1194,
+          "bottom": 1210
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "cfg-default",
+          "left": 1869,
+          "right": 1881,
+          "top": 1195,
+          "bottom": 1209
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-row ",
+          "left": 285,
+          "right": 1895,
+          "top": 1224,
+          "bottom": 1269
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-label",
+          "left": 299,
+          "right": 1819,
+          "top": 1230,
+          "bottom": 1263
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "cfg-name",
+          "left": 299,
+          "right": 1819,
+          "top": 1230,
+          "bottom": 1248
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "cfg-help",
+          "left": 299,
+          "right": 1819,
+          "top": 1248,
+          "bottom": 1263
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-value",
+          "left": 1831,
+          "right": 1881,
+          "top": 1231,
+          "bottom": 1263
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target",
+          "left": 1831,
+          "right": 1863,
+          "top": 1231,
+          "bottom": 1263
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "left": 1839,
+          "right": 1855,
+          "top": 1239,
+          "bottom": 1255
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "cfg-default",
+          "left": 1869,
+          "right": 1881,
+          "top": 1240,
+          "bottom": 1254
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-row ",
+          "left": 285,
+          "right": 1895,
+          "top": 1269,
+          "bottom": 1314
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-label",
+          "left": 299,
+          "right": 1819,
+          "top": 1275,
+          "bottom": 1308
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "cfg-name",
+          "left": 299,
+          "right": 1819,
+          "top": 1275,
+          "bottom": 1293
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "cfg-help",
+          "left": 299,
+          "right": 1819,
+          "top": 1293,
+          "bottom": 1308
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-value",
+          "left": 1831,
+          "right": 1881,
+          "top": 1276,
+          "bottom": 1308
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target",
+          "left": 1831,
+          "right": 1863,
+          "top": 1276,
+          "bottom": 1308
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "left": 1839,
+          "right": 1855,
+          "top": 1284,
+          "bottom": 1300
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "cfg-default",
+          "left": 1869,
+          "right": 1881,
+          "top": 1285,
+          "bottom": 1299
+        }
+      ],
+      "activeElement": "<body>\n\n<!-- ─── Header ──────────────────────────────────────────────── -->\n<header class=\"header app-brand-header\">\n  <h1>Zephyr Pin Configurator</h1>\n  <span class=\"spacer\"></sp"
+    },
+    {
+      "name": "modules-1366x768",
+      "tab": "modules",
+      "viewport": {
+        "w": 1366,
+        "h": 768
+      },
+      "body": {
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "scrollHeight": 768,
+        "clientHeight": 768
+      },
+      "content": {
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "scrollHeight": 670,
+        "clientHeight": 670
+      },
+      "unnamed": [],
+      "unlabeled": [],
+      "tiny": [
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable LVGL in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Bluetooth in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Networking in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable USB in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Shell in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Logging in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Settings & NVS in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable File Systems in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Power Management in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Display Drivers in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Debug & Analysis in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Crypto & TLS in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable DFU & MCUboot in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Sensor in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Watchdog in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable CAN Bus in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable I²C in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable SPI in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable UART / Serial in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable ADC in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable PWM in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable GPIO in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Flash in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Timer & Counter in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable DMA in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Console in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "w": 18,
+          "h": 18,
+          "text": "Enable Kernel in generated output"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LVGL. Enable LVGL library"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_FLUSH_THREAD. Use a dedicated flush th"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_FULL_REFRESH. Always redraw the whole "
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_DOUBLE_VDB. Use double display bufferi"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_VBD_CUSTOM_SECTION. Place VDB in custo"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_POINTER_INPUT. Enable pointer (touch) "
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_BUTTON_INPUT. Enable button input devi"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_ENCODER_INPUT. Enable rotary encoder i"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_Z_KEYPAD_INPUT. Enable keypad input devi"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_8. Montserrat 8px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_10. Montserrat 10px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_12. Montserrat 12px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_14. Montserrat 14px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_16. Montserrat 16px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_18. Montserrat 18px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_20. Montserrat 20px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_22. Montserrat 22px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_24. Montserrat 24px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_28. Montserrat 28px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_32. Montserrat 32px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_36. Montserrat 36px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_MONTSERRAT_48. Montserrat 48px font"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_FONT_DEFAULT_MONTSERRAT_14. Use Montserr"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_THEME_DEFAULT. Enable default theme"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_THEME_DEFAULT_DARK. Use dark variant of "
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_THEME_BASIC. Enable basic minimal th"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_THEME_MONO. Enable monochrome theme"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_ARC. Arc / circular gauge widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_BAR. Progress bar widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_BTN. Button widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_BTNMATRIX. Button matrix widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_CALENDAR. Calendar widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_CANVAS. Canvas / draw widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_CHART. Chart widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_CHECKBOX. Checkbox widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_DROPDOWN. Dropdown list widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_IMG. Image widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_IMGBTN. Image button widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_KEYBOARD. Virtual keyboard widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_LABEL. Label / text widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_LED. LED indicator widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_LINE. Line drawing widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_LIST. List widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_MENU. Menu widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_METER. Meter / gauge widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_MSGBOX. Message box widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_ROLLER. Roller (scrollable list) wid"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_SLIDER. Slider widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_SPAN. Rich text span widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_SPINBOX. Spinbox / number input widg"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_SPINNER. Spinner / loading widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_SWITCH. Toggle switch widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_TABLE. Table widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_TABVIEW. Tab view container widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_TEXTAREA. Text area / input widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_TILEVIEW. Tile view (swipeable pages"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_WIN. Window widget"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_MEM_CUSTOM. Use custom memory allocator"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_GPU. Enable GPU accelerated renderin"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_LOG. Enable LVGL internal logging"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_LOG_LEVEL_TRACE. Trace-level logging (mo"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_LOG_LEVEL_INFO. Info-level logging"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_LOG_LEVEL_WARN. Warning-level logging"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_LOG_LEVEL_ERROR. Error-only logging"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_ASSERT_NULL. Assert on NULL pointer "
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_ASSERT_MEM_INTEGRITY. Assert on memo"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_ASSERT_STYLE. Assert on invalid styl"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_PERF_MONITOR. Show FPS & CPU usage o"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 16,
+          "h": 16,
+          "text": "CONFIG_LV_USE_MEM_MONITOR. Show memory usage overl"
+        },
+        {
+          "tag": "INPUT",
+          "id": "modFullOverlay",
+          "cls": "",
+          "w": 18,
+          "h": 18,
+          "text": ""
+        }
+      ],
+      "clickDivs": [
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item active ",
+          "role": "option",
+          "tabindex": "0",
+          "text": "🎨\n        \n          LVGL\n          \n        \n        79"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "📶\n        \n          Bluetooth\n          \n        \n        34"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🌐\n        \n          Networking\n          \n        \n        31"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🔌\n        \n          USB\n          \n        \n        18"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🖥️\n        \n          Shell\n          \n        \n        20"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "📝\n        \n          Logging\n          \n        \n        19"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "💾\n        \n          Settings & NVS\n          \n        \n        11"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "📁\n        \n          File Systems\n          \n        \n        16"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🔋\n        \n          Power Management\n          \n        \n        8"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "📺\n        \n          Display Drivers\n          \n        \n        11"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🐛\n        \n          Debug & Analysis\n          \n        \n        16"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🔐\n        \n          Crypto & TLS\n          \n        \n        15"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "⬆️\n        \n          DFU & MCUboot\n          \n        \n        16"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🌡️\n        \n          Sensor\n          \n        \n        5"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🐕\n        \n          Watchdog\n          \n        \n        6"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🚗\n        \n          CAN Bus\n          \n        \n        14"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🔗\n        \n          I²C\n          \n        \n        7"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🔄\n        \n          SPI\n          \n        \n        7"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "📡\n        \n          UART / Serial\n          \n        \n        7"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "📊\n        \n          ADC\n          \n        \n        5"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "〰️\n        \n          PWM\n          \n        \n        4"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "📌\n        \n          GPIO\n          \n        \n        6"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "💿\n        \n          Flash\n          \n        \n        10"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "⏱️\n        \n          Timer & Counter\n          \n        \n        6"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🔀\n        \n          DMA\n          \n        \n        4"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "🖨️\n        \n          Console\n          \n        \n        8"
+        },
+        {
+          "tag": "DIV",
+          "cls": "modcfg-module-item  ",
+          "role": "option",
+          "tabindex": "-1",
+          "text": "⚙️\n        \n          Kernel\n          \n        \n        16"
+        }
+      ],
+      "clipped": [
+        {
+          "tag": "DIV",
+          "id": "modModuleList",
+          "cls": "modcfg-module-list",
+          "left": 0,
+          "right": 259,
+          "top": 175,
+          "bottom": 1579
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 747,
+          "bottom": 797
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 760,
+          "bottom": 784
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 167,
+          "top": 763,
+          "bottom": 781
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 175,
+          "right": 198,
+          "top": 764,
+          "bottom": 780
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 756,
+          "bottom": 788
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 763,
+          "bottom": 781
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 799,
+          "bottom": 849
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 812,
+          "bottom": 836
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 167,
+          "top": 815,
+          "bottom": 833
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 175,
+          "right": 198,
+          "top": 816,
+          "bottom": 832
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 808,
+          "bottom": 840
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 815,
+          "bottom": 833
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 851,
+          "bottom": 901
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 864,
+          "bottom": 888
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 867,
+          "bottom": 885
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 868,
+          "bottom": 884
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 860,
+          "bottom": 892
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 867,
+          "bottom": 885
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 903,
+          "bottom": 953
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 916,
+          "bottom": 940
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 919,
+          "bottom": 937
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 920,
+          "bottom": 936
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 912,
+          "bottom": 944
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 919,
+          "bottom": 937
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 955,
+          "bottom": 1005
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 968,
+          "bottom": 992
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 167,
+          "top": 971,
+          "bottom": 989
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 175,
+          "right": 198,
+          "top": 972,
+          "bottom": 988
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 964,
+          "bottom": 996
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 971,
+          "bottom": 989
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1007,
+          "bottom": 1057
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1020,
+          "bottom": 1044
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1023,
+          "bottom": 1041
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1024,
+          "bottom": 1040
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1016,
+          "bottom": 1048
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1023,
+          "bottom": 1041
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1059,
+          "bottom": 1109
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1072,
+          "bottom": 1096
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1075,
+          "bottom": 1093
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1076,
+          "bottom": 1092
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1068,
+          "bottom": 1100
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1075,
+          "bottom": 1093
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1111,
+          "bottom": 1161
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1124,
+          "bottom": 1148
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1127,
+          "bottom": 1145
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1128,
+          "bottom": 1144
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1120,
+          "bottom": 1152
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1127,
+          "bottom": 1145
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1163,
+          "bottom": 1213
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1176,
+          "bottom": 1200
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1179,
+          "bottom": 1197
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1180,
+          "bottom": 1196
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1172,
+          "bottom": 1204
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1179,
+          "bottom": 1197
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1215,
+          "bottom": 1265
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1228,
+          "bottom": 1252
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1231,
+          "bottom": 1249
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1232,
+          "bottom": 1248
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1224,
+          "bottom": 1256
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1231,
+          "bottom": 1249
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1267,
+          "bottom": 1317
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1280,
+          "bottom": 1304
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1283,
+          "bottom": 1301
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1284,
+          "bottom": 1300
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1276,
+          "bottom": 1308
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1283,
+          "bottom": 1301
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1319,
+          "bottom": 1369
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1332,
+          "bottom": 1356
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 167,
+          "top": 1335,
+          "bottom": 1353
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 175,
+          "right": 198,
+          "top": 1336,
+          "bottom": 1352
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1328,
+          "bottom": 1360
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1335,
+          "bottom": 1353
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1371,
+          "bottom": 1421
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1384,
+          "bottom": 1408
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1387,
+          "bottom": 1405
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1388,
+          "bottom": 1404
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1380,
+          "bottom": 1412
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1387,
+          "bottom": 1405
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1423,
+          "bottom": 1473
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1436,
+          "bottom": 1460
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1439,
+          "bottom": 1457
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1440,
+          "bottom": 1456
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1432,
+          "bottom": 1464
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1439,
+          "bottom": 1457
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1475,
+          "bottom": 1525
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1488,
+          "bottom": 1512
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 172,
+          "top": 1491,
+          "bottom": 1509
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 180,
+          "right": 198,
+          "top": 1492,
+          "bottom": 1508
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1484,
+          "bottom": 1516
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1491,
+          "bottom": 1509
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "modcfg-module-item  ",
+          "left": 10,
+          "right": 249,
+          "top": 1527,
+          "bottom": 1577
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-icon",
+          "left": 21,
+          "right": 45,
+          "top": 1540,
+          "bottom": 1564
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-label",
+          "left": 53,
+          "right": 167,
+          "top": 1543,
+          "bottom": 1561
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "mod-badge",
+          "left": 175,
+          "right": 198,
+          "top": 1544,
+          "bottom": 1560
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "checkbox-hit-target mod-enable-target",
+          "left": 206,
+          "right": 238,
+          "top": 1536,
+          "bottom": 1568
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "mod-enable-cb",
+          "left": 213,
+          "right": 231,
+          "top": 1543,
+          "bottom": 1561
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-group",
+          "left": 284,
+          "right": 1342,
+          "top": 449,
+          "bottom": 817
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-group-body",
+          "left": 285,
+          "right": 1341,
+          "top": 488,
+          "bottom": 816
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "cfg-row ",
+          "left": 285,
+          "right": 1341,
+          "top": 765,
+          "bottom": 810
+        }
+      ],
+      "activeElement": "<body>\n\n<!-- ─── Header ──────────────────────────────────────────────── -->\n<header class=\"header app-brand-header\">\n  <h1>Zephyr Pin Configurator</h1>\n  <span class=\"spacer\"></sp"
+    },
+    {
+      "name": "lvgl-1366x768",
+      "tab": "lvgl-layout",
+      "viewport": {
+        "w": 1366,
+        "h": 768
+      },
+      "body": {
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "scrollHeight": 768,
+        "clientHeight": 768
+      },
+      "content": {
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "scrollHeight": 670,
+        "clientHeight": 670
+      },
+      "unnamed": [],
+      "unlabeled": [],
+      "tiny": [
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 129,
+          "h": 27,
+          "text": "Background"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 129,
+          "h": 27,
+          "text": "Text Color"
+        }
+      ],
+      "clickDivs": [],
+      "clipped": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-canvas-wrap",
+          "left": 276,
+          "right": 1050,
+          "top": 421,
+          "bottom": 866
+        },
+        {
+          "tag": "DIV",
+          "id": "lvglStageViewport",
+          "cls": "lvgl-layout-stage-viewport",
+          "left": 552,
+          "right": 774,
+          "top": 446,
+          "bottom": 841
+        },
+        {
+          "tag": "DIV",
+          "id": "lvglStage",
+          "cls": "lvgl-layout-stage",
+          "left": 552,
+          "right": 774,
+          "top": 446,
+          "bottom": 841
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-stage-meta",
+          "left": 276,
+          "right": 1050,
+          "top": 882,
+          "bottom": 900
+        },
+        {
+          "tag": "SPAN",
+          "id": "lvglStageMeta",
+          "cls": "",
+          "left": 276,
+          "right": 525,
+          "top": 882,
+          "bottom": 900
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "lvgl-layout-stage-badge",
+          "left": 462,
+          "right": 525,
+          "top": 882,
+          "bottom": 900
+        },
+        {
+          "tag": "SPAN",
+          "id": "lvglSelectionMeta",
+          "cls": "",
+          "left": 867,
+          "right": 1050,
+          "top": 882,
+          "bottom": 900
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-simlog",
+          "left": 276,
+          "right": 1050,
+          "top": 916,
+          "bottom": 1004
+        },
+        {
+          "tag": "H3",
+          "id": "",
+          "cls": "",
+          "left": 289,
+          "right": 1037,
+          "top": 927,
+          "bottom": 953
+        },
+        {
+          "tag": "DIV",
+          "id": "lvglSimLog",
+          "cls": "lvgl-layout-simlog-list",
+          "left": 289,
+          "right": 1037,
+          "top": 961,
+          "bottom": 993
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-simlog-entry",
+          "left": 289,
+          "right": 1037,
+          "top": 961,
+          "bottom": 978
+        },
+        {
+          "tag": "DIV",
+          "id": "lvglValidationPanel",
+          "cls": "lvgl-layout-validation",
+          "left": 276,
+          "right": 1050,
+          "top": 1020,
+          "bottom": 1246
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-validation-head",
+          "left": 289,
+          "right": 1037,
+          "top": 1033,
+          "bottom": 1097
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-validation-copy",
+          "left": 289,
+          "right": 815,
+          "top": 1033,
+          "bottom": 1097
+        },
+        {
+          "tag": "H3",
+          "id": "",
+          "cls": "",
+          "left": 289,
+          "right": 815,
+          "top": 1033,
+          "bottom": 1060
+        },
+        {
+          "tag": "P",
+          "id": "",
+          "cls": "",
+          "left": 289,
+          "right": 815,
+          "top": 1064,
+          "bottom": 1097
+        },
+        {
+          "tag": "DIV",
+          "id": "lvglValidationSummary",
+          "cls": "lvgl-layout-validation-summary",
+          "left": 827,
+          "right": 1037,
+          "top": 1033,
+          "bottom": 1092
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "lvgl-layout-validation-badge sev-info",
+          "left": 827,
+          "right": 920,
+          "top": 1033,
+          "bottom": 1059
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "lvgl-layout-validation-badge sev-error",
+          "left": 928,
+          "right": 989,
+          "top": 1033,
+          "bottom": 1059
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "lvgl-layout-validation-badge sev-warning",
+          "left": 827,
+          "right": 904,
+          "top": 1067,
+          "bottom": 1092
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "lvgl-layout-validation-badge sev-info",
+          "left": 912,
+          "right": 961,
+          "top": 1067,
+          "bottom": 1092
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-validation-filters",
+          "left": 289,
+          "right": 1037,
+          "top": 1107,
+          "bottom": 1180
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "lvgl-layout-validation-filter-chip",
+          "left": 289,
+          "right": 318,
+          "top": 1116,
+          "bottom": 1131
+        },
+        {
+          "tag": "INPUT",
+          "id": "lvglValidationSearch",
+          "cls": "",
+          "left": 326,
+          "right": 597,
+          "top": 1108,
+          "bottom": 1140
+        },
+        {
+          "tag": "SELECT",
+          "id": "lvglValidationSeverityFilter",
+          "cls": "",
+          "left": 605,
+          "right": 737,
+          "top": 1107,
+          "bottom": 1140
+        },
+        {
+          "tag": "SELECT",
+          "id": "lvglValidationScopeFilter",
+          "cls": "",
+          "left": 745,
+          "right": 877,
+          "top": 1107,
+          "bottom": 1140
+        },
+        {
+          "tag": "BUTTON",
+          "id": "lvglBtnApplyValidationRenames",
+          "cls": "btn",
+          "left": 885,
+          "right": 1037,
+          "top": 1108,
+          "bottom": 1140
+        },
+        {
+          "tag": "BUTTON",
+          "id": "lvglBtnResetValidationFilters",
+          "cls": "btn",
+          "left": 289,
+          "right": 391,
+          "top": 1148,
+          "bottom": 1180
+        },
+        {
+          "tag": "DIV",
+          "id": "lvglValidationList",
+          "cls": "lvgl-layout-validation-list",
+          "left": 289,
+          "right": 1037,
+          "top": 1190,
+          "bottom": 1233
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-empty compact",
+          "left": 289,
+          "right": 1037,
+          "top": 1190,
+          "bottom": 1233
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-output",
+          "left": 276,
+          "right": 1050,
+          "top": 1262,
+          "bottom": 1610
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "reviewable-generated-code",
+          "left": 289,
+          "right": 1037,
+          "top": 1275,
+          "bottom": 1597
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "output-files-view",
+          "left": 290,
+          "right": 1036,
+          "top": 1276,
+          "bottom": 1596
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "output-files-sidebar",
+          "left": 290,
+          "right": 530,
+          "top": 1276,
+          "bottom": 1596
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "output-files-search",
+          "left": 298,
+          "right": 521,
+          "top": 1284,
+          "bottom": 1317
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "",
+          "left": 298,
+          "right": 521,
+          "top": 1325,
+          "bottom": 1806
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "generated-file-group",
+          "left": 290,
+          "right": 529,
+          "top": 1325,
+          "bottom": 1355
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "generated-file-item",
+          "left": 298,
+          "right": 521,
+          "top": 1359,
+          "bottom": 1410
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-name",
+          "left": 309,
+          "right": 510,
+          "top": 1368,
+          "bottom": 1384
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-meta",
+          "left": 309,
+          "right": 510,
+          "top": 1387,
+          "bottom": 1401
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "generated-file-item active",
+          "left": 298,
+          "right": 521,
+          "top": 1416,
+          "bottom": 1466
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-name",
+          "left": 309,
+          "right": 510,
+          "top": 1425,
+          "bottom": 1440
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-meta",
+          "left": 309,
+          "right": 510,
+          "top": 1443,
+          "bottom": 1457
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "generated-file-item",
+          "left": 298,
+          "right": 521,
+          "top": 1472,
+          "bottom": 1523
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-name",
+          "left": 309,
+          "right": 510,
+          "top": 1481,
+          "bottom": 1497
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-meta",
+          "left": 309,
+          "right": 510,
+          "top": 1500,
+          "bottom": 1514
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "generated-file-item",
+          "left": 298,
+          "right": 521,
+          "top": 1529,
+          "bottom": 1579
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-name",
+          "left": 309,
+          "right": 510,
+          "top": 1538,
+          "bottom": 1553
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-meta",
+          "left": 309,
+          "right": 510,
+          "top": 1556,
+          "bottom": 1570
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "generated-file-item",
+          "left": 298,
+          "right": 521,
+          "top": 1585,
+          "bottom": 1636
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-name",
+          "left": 309,
+          "right": 510,
+          "top": 1594,
+          "bottom": 1610
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-meta",
+          "left": 309,
+          "right": 510,
+          "top": 1613,
+          "bottom": 1627
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "generated-file-item",
+          "left": 298,
+          "right": 521,
+          "top": 1642,
+          "bottom": 1693
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-name",
+          "left": 309,
+          "right": 510,
+          "top": 1651,
+          "bottom": 1667
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-meta",
+          "left": 309,
+          "right": 510,
+          "top": 1670,
+          "bottom": 1684
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "generated-file-item",
+          "left": 298,
+          "right": 521,
+          "top": 1699,
+          "bottom": 1749
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-name",
+          "left": 309,
+          "right": 510,
+          "top": 1708,
+          "bottom": 1723
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-meta",
+          "left": 309,
+          "right": 510,
+          "top": 1726,
+          "bottom": 1740
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "generated-file-item",
+          "left": 298,
+          "right": 521,
+          "top": 1755,
+          "bottom": 1806
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-name",
+          "left": 309,
+          "right": 510,
+          "top": 1764,
+          "bottom": 1780
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "generated-file-meta",
+          "left": 309,
+          "right": 510,
+          "top": 1783,
+          "bottom": 1797
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "output-files-editor-shell",
+          "left": 530,
+          "right": 1036,
+          "top": 1276,
+          "bottom": 1596
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "output-files-current-path",
+          "left": 530,
+          "right": 1036,
+          "top": 1276,
+          "bottom": 1310
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "output-files-current-path-text",
+          "left": 542,
+          "right": 896,
+          "top": 1285,
+          "bottom": 1300
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "output-files-current-actions",
+          "left": 906,
+          "right": 1026,
+          "top": 1277,
+          "bottom": 1309
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "output-files-action",
+          "left": 906,
+          "right": 950,
+          "top": 1277,
+          "bottom": 1309
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "output-files-action",
+          "left": 956,
+          "right": 1026,
+          "top": 1277,
+          "bottom": 1309
+        },
+        {
+          "tag": "PRE",
+          "id": "",
+          "cls": "output-files-fallback",
+          "left": 530,
+          "right": 1036,
+          "top": 1276,
+          "bottom": 1562
+        },
+        {
+          "tag": "DIV",
+          "id": "lvglPropsPanel",
+          "cls": "",
+          "left": 1083,
+          "right": 1350,
+          "top": 141,
+          "bottom": 1308
+        },
+        {
+          "tag": "SECTION",
+          "id": "",
+          "cls": "lvgl-layout-section",
+          "left": 1083,
+          "right": 1350,
+          "top": 141,
+          "bottom": 812
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-form",
+          "left": 1083,
+          "right": 1350,
+          "top": 168,
+          "bottom": 812
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-field full",
+          "left": 1083,
+          "right": 1350,
+          "top": 749,
+          "bottom": 812
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-style-checks",
+          "left": 1083,
+          "right": 1350,
+          "top": 770,
+          "bottom": 812
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-empty compact",
+          "left": 1083,
+          "right": 1350,
+          "top": 770,
+          "bottom": 812
+        },
+        {
+          "tag": "SECTION",
+          "id": "",
+          "cls": "lvgl-layout-section",
+          "left": 1083,
+          "right": 1350,
+          "top": 832,
+          "bottom": 1218
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-section-title",
+          "left": 1083,
+          "right": 1350,
+          "top": 832,
+          "bottom": 848
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-symbol-preview",
+          "left": 1083,
+          "right": 1350,
+          "top": 860,
+          "bottom": 1218
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-symbol-preview-copy",
+          "left": 1096,
+          "right": 1337,
+          "top": 871,
+          "bottom": 903
+        },
+        {
+          "tag": "P",
+          "id": "",
+          "cls": "",
+          "left": 1096,
+          "right": 1337,
+          "top": 871,
+          "bottom": 903
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-symbol-preview-grid",
+          "left": 1096,
+          "right": 1337,
+          "top": 911,
+          "bottom": 1207
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-symbol-preview-item",
+          "left": 1096,
+          "right": 1337,
+          "top": 911,
+          "bottom": 964
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "",
+          "left": 1107,
+          "right": 1326,
+          "top": 920,
+          "bottom": 934
+        },
+        {
+          "tag": "CODE",
+          "id": "",
+          "cls": "",
+          "left": 1107,
+          "right": 1326,
+          "top": 938,
+          "bottom": 955
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-symbol-preview-item",
+          "left": 1096,
+          "right": 1337,
+          "top": 972,
+          "bottom": 1024
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "",
+          "left": 1107,
+          "right": 1326,
+          "top": 981,
+          "bottom": 995
+        },
+        {
+          "tag": "CODE",
+          "id": "",
+          "cls": "",
+          "left": 1107,
+          "right": 1326,
+          "top": 999,
+          "bottom": 1015
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-symbol-preview-item",
+          "left": 1096,
+          "right": 1337,
+          "top": 1032,
+          "bottom": 1085
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "",
+          "left": 1107,
+          "right": 1326,
+          "top": 1041,
+          "bottom": 1055
+        },
+        {
+          "tag": "CODE",
+          "id": "",
+          "cls": "",
+          "left": 1107,
+          "right": 1326,
+          "top": 1059,
+          "bottom": 1076
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-symbol-preview-item",
+          "left": 1096,
+          "right": 1337,
+          "top": 1093,
+          "bottom": 1146
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "",
+          "left": 1107,
+          "right": 1326,
+          "top": 1102,
+          "bottom": 1116
+        },
+        {
+          "tag": "CODE",
+          "id": "",
+          "cls": "",
+          "left": 1107,
+          "right": 1326,
+          "top": 1120,
+          "bottom": 1137
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-symbol-preview-item",
+          "left": 1096,
+          "right": 1337,
+          "top": 1154,
+          "bottom": 1207
+        },
+        {
+          "tag": "LABEL",
+          "id": "",
+          "cls": "",
+          "left": 1107,
+          "right": 1326,
+          "top": 1163,
+          "bottom": 1177
+        },
+        {
+          "tag": "CODE",
+          "id": "",
+          "cls": "",
+          "left": 1107,
+          "right": 1326,
+          "top": 1181,
+          "bottom": 1198
+        },
+        {
+          "tag": "SECTION",
+          "id": "",
+          "cls": "lvgl-layout-section",
+          "left": 1083,
+          "right": 1350,
+          "top": 1238,
+          "bottom": 1308
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-section-title",
+          "left": 1083,
+          "right": 1350,
+          "top": 1238,
+          "bottom": 1253
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "lvgl-layout-empty compact",
+          "left": 1083,
+          "right": 1350,
+          "top": 1265,
+          "bottom": 1308
+        }
+      ],
+      "activeElement": "<body>\n\n<!-- ─── Header ──────────────────────────────────────────────── -->\n<header class=\"header app-brand-header\">\n  <h1>Zephyr Pin Configurator</h1>\n  <span class=\"spacer\"></sp"
+    },
+    {
+      "name": "pin-1366x768",
+      "tab": "configurator",
+      "viewport": {
+        "w": 1366,
+        "h": 768
+      },
+      "body": {
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "scrollHeight": 768,
+        "clientHeight": 768
+      },
+      "content": {
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "scrollHeight": 671,
+        "clientHeight": 670
+      },
+      "unnamed": [],
+      "unlabeled": [],
+      "tiny": [
+        {
+          "tag": "BUTTON",
+          "id": "periphPanelToggle",
+          "cls": "side-panel-toggle",
+          "w": 18,
+          "h": 32,
+          "text": "☰"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "pinSummaryToggle",
+          "cls": "pin-summary-toggle",
+          "w": 30,
+          "h": 32,
+          "text": "+"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "zoomIn",
+          "cls": "zoom-btn",
+          "w": 28,
+          "h": 32,
+          "text": "+"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "zoomOut",
+          "cls": "zoom-btn",
+          "w": 28,
+          "h": 32,
+          "text": "-"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "zoomReset",
+          "cls": "zoom-btn",
+          "w": 28,
+          "h": 32,
+          "text": "↺"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "zoomFit",
+          "cls": "zoom-btn",
+          "w": 28,
+          "h": 32,
+          "text": "[]"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "configPanelToggle",
+          "cls": "side-panel-toggle",
+          "w": 18,
+          "h": 32,
+          "text": "☰"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 18,
+          "h": 18,
+          "text": ""
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 18,
+          "h": 18,
+          "text": ""
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 18,
+          "h": 18,
+          "text": ""
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 18,
+          "h": 18,
+          "text": ""
+        }
+      ],
+      "clickDivs": [
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "GPIO A\n          0: PA0 | 1: PA1 | 10: PA10 | 11: PA11\n          \n            \n "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "GPIO B\n          0: PB0 | 16: PB16 | 2: PB2 | 22: PB22\n          \n            \n "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "UART 0\n          CTS: PA0 | RTS: PA1 | RX: PA11, PB0 | TX: PA2, PA10, PA31\n     "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "UART 1\n          CTS: PA5, PB6 | RTS: PA6, PB7 | RX: PA4, PB3 | TX: PA3, PB2\n   "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "UART 2\n          CTS: PA9 | RTS: PA10 | RX: PA8 | TX: PA7\n          \n           "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "UART 3\n          CTS: PA14 | RTS: PA15 | RX: PA13 | TX: PA12\n          \n        "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "SPI 0\n          CS0: PA3 | CS1: PA28 | CS2: PA0 | CS3: PA1\n          \n          "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "SPI 1\n          CS0: PA7, PA11 | CS1: PA12 | CS2: PA13 | CS3: PA14\n          \n  "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "I2C 0\n          SCL: PA10, PA25 | SDA: PA11, PA26\n          \n            \n      "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "I2C 1\n          SCL: PA3, PA12, PB2 | SDA: PA4, PA13, PB3\n          \n           "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "CAN 0\n          RX: PA24, PA27 | TX: PA22, PA26\n          \n            \n        "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Timer A0 (PWM)\n          CCP0: PA0, PA27, PB0 | CCP0_CMPL: PA1 | CCP1: PA2 | CCP"
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Timer A1 (PWM)\n          CCP0: PA18, PA28 | CCP0_CMPL: PA19 | CCP1: PA20, PA31 |"
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Timer G0\n          CCP0: PA16, PA23 | CCP1: PA17\n          \n            \n       "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Timer G6\n          CCP0: PA12, PA21, PB6 | CCP1: PA13, PA22, PB7\n          \n    "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Timer G7\n          CCP0: PA14, PA24, PB16 | CCP1: PA15, PA25, PB22\n          \n  "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Timer G8\n          CCP0: PA0, PA7 | CCP1: PA2, PA8 | IDX: PA1\n          \n       "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Timer G12\n          CCP0: PA8 | CCP1: PA9\n          \n            \n              "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "ADC 0\n          CH0: PA15 | CH1: PA16 | CH2: PA17 | CH3: PA18\n          \n       "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "DAC 0\n          OUT: PA20\n          \n            \n              \n               "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Comp 0\n          OUT: PA1, PA11\n          \n            \n              \n         "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Comp 1\n          OUT: PA16\n          \n            \n              \n              "
+        },
+        {
+          "tag": "DIV",
+          "cls": "output-tab active",
+          "role": "tab",
+          "tabindex": "0",
+          "text": "prj.conf"
+        },
+        {
+          "tag": "DIV",
+          "cls": "output-tab",
+          "role": "tab",
+          "tabindex": "0",
+          "text": "Files"
+        }
+      ],
+      "clipped": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 265,
+          "bottom": 876
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 270,
+          "bottom": 871
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 335,
+          "bottom": 871
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 767,
+          "bottom": 799
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 767,
+          "bottom": 799
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 803,
+          "bottom": 835
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 803,
+          "bottom": 835
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 839,
+          "bottom": 871
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 839,
+          "bottom": 871
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 876,
+          "bottom": 1092
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 980,
+          "bottom": 988
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 881,
+          "bottom": 1087
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-label",
+          "left": 34,
+          "right": 119,
+          "top": 881,
+          "bottom": 900
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signals",
+          "left": 34,
+          "right": 119,
+          "top": 902,
+          "bottom": 942
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 947,
+          "bottom": 1087
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 947,
+          "bottom": 979
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 947,
+          "bottom": 979
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 983,
+          "bottom": 1015
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 983,
+          "bottom": 1015
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 1019,
+          "bottom": 1051
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 1019,
+          "bottom": 1051
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 1055,
+          "bottom": 1087
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-toggle ",
+          "left": 127,
+          "right": 161,
+          "top": 975,
+          "bottom": 993
+        },
+        {
+          "tag": "H3",
+          "id": "",
+          "cls": "",
+          "left": 10,
+          "right": 169,
+          "top": 1102,
+          "bottom": 1119
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 1125,
+          "bottom": 1282
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 1200,
+          "bottom": 1208
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 1130,
+          "bottom": 1277
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-label",
+          "left": 34,
+          "right": 119,
+          "top": 1130,
+          "bottom": 1148
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signals",
+          "left": 34,
+          "right": 119,
+          "top": 1150,
+          "bottom": 1204
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 1209,
+          "bottom": 1277
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 67,
+          "top": 1209,
+          "bottom": 1241
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 71,
+          "right": 105,
+          "top": 1209,
+          "bottom": 1241
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 1245,
+          "bottom": 1277
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 1245,
+          "bottom": 1277
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-toggle ",
+          "left": 127,
+          "right": 161,
+          "top": 1195,
+          "bottom": 1213
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 1282,
+          "bottom": 1439
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 1357,
+          "bottom": 1365
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 1287,
+          "bottom": 1434
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-label",
+          "left": 34,
+          "right": 119,
+          "top": 1287,
+          "bottom": 1305
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signals",
+          "left": 34,
+          "right": 119,
+          "top": 1307,
+          "bottom": 1361
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 1366,
+          "bottom": 1434
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 67,
+          "top": 1366,
+          "bottom": 1398
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 71,
+          "right": 105,
+          "top": 1366,
+          "bottom": 1398
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 1402,
+          "bottom": 1434
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 1402,
+          "bottom": 1434
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-toggle ",
+          "left": 127,
+          "right": 161,
+          "top": 1352,
+          "bottom": 1370
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 1439,
+          "bottom": 1583
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 1507,
+          "bottom": 1515
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 1444,
+          "bottom": 1578
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-label",
+          "left": 34,
+          "right": 119,
+          "top": 1444,
+          "bottom": 1463
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signals",
+          "left": 34,
+          "right": 119,
+          "top": 1465,
+          "bottom": 1505
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 1510,
+          "bottom": 1578
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 67,
+          "top": 1510,
+          "bottom": 1542
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 71,
+          "right": 105,
+          "top": 1510,
+          "bottom": 1542
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 1546,
+          "bottom": 1578
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 1546,
+          "bottom": 1578
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-toggle ",
+          "left": 127,
+          "right": 161,
+          "top": 1502,
+          "bottom": 1520
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 1583,
+          "bottom": 1727
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 1651,
+          "bottom": 1659
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 1588,
+          "bottom": 1722
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-label",
+          "left": 34,
+          "right": 119,
+          "top": 1588,
+          "bottom": 1606
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signals",
+          "left": 34,
+          "right": 119,
+          "top": 1608,
+          "bottom": 1649
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 1654,
+          "bottom": 1722
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 67,
+          "top": 1654,
+          "bottom": 1686
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 71,
+          "right": 105,
+          "top": 1654,
+          "bottom": 1686
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 1690,
+          "bottom": 1722
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 1690,
+          "bottom": 1722
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-toggle ",
+          "left": 127,
+          "right": 161,
+          "top": 1646,
+          "bottom": 1664
+        },
+        {
+          "tag": "H3",
+          "id": "",
+          "cls": "",
+          "left": 10,
+          "right": 169,
+          "top": 1737,
+          "bottom": 1754
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 1760,
+          "bottom": 1975
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 1863,
+          "bottom": 1871
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 1765,
+          "bottom": 1970
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-label",
+          "left": 34,
+          "right": 119,
+          "top": 1765,
+          "bottom": 1783
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signals",
+          "left": 34,
+          "right": 119,
+          "top": 1785,
+          "bottom": 1825
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 1830,
+          "bottom": 1970
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 68,
+          "top": 1830,
+          "bottom": 1862
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 72,
+          "right": 105,
+          "top": 1830,
+          "bottom": 1862
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 68,
+          "top": 1866,
+          "bottom": 1898
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 72,
+          "right": 105,
+          "top": 1866,
+          "bottom": 1898
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 73,
+          "top": 1902,
+          "bottom": 1934
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 77,
+          "right": 117,
+          "top": 1902,
+          "bottom": 1934
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 73,
+          "top": 1938,
+          "bottom": 1970
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-toggle ",
+          "left": 127,
+          "right": 161,
+          "top": 1858,
+          "bottom": 1876
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 1975,
+          "bottom": 2191
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 2079,
+          "bottom": 2087
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 1980,
+          "bottom": 2186
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-label",
+          "left": 34,
+          "right": 119,
+          "top": 1980,
+          "bottom": 1998
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signals",
+          "left": 34,
+          "right": 119,
+          "top": 2000,
+          "bottom": 2041
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 2046,
+          "bottom": 2186
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 68,
+          "top": 2046,
+          "bottom": 2078
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 72,
+          "right": 105,
+          "top": 2046,
+          "bottom": 2078
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 68,
+          "top": 2082,
+          "bottom": 2114
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 72,
+          "right": 105,
+          "top": 2082,
+          "bottom": 2114
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 73,
+          "top": 2118,
+          "bottom": 2150
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 77,
+          "right": 117,
+          "top": 2118,
+          "bottom": 2150
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 73,
+          "top": 2154,
+          "bottom": 2186
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-toggle ",
+          "left": 127,
+          "right": 161,
+          "top": 2074,
+          "bottom": 2092
+        },
+        {
+          "tag": "H3",
+          "id": "",
+          "cls": "",
+          "left": 10,
+          "right": 169,
+          "top": 2201,
+          "bottom": 2218
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 2224,
+          "bottom": 2318
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 2267,
+          "bottom": 2275
+        }
+      ],
+      "activeElement": "<body>\n\n<!-- ─── Header ──────────────────────────────────────────────── -->\n<header class=\"header app-brand-header\">\n  <h1>Zephyr Pin Configurator</h1>\n  <span class=\"spacer\"></sp"
+    },
+    {
+      "name": "pin-1024x768",
+      "tab": "configurator",
+      "viewport": {
+        "w": 1024,
+        "h": 768
+      },
+      "body": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "scrollHeight": 768,
+        "clientHeight": 768
+      },
+      "content": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "scrollHeight": 671,
+        "clientHeight": 670
+      },
+      "unnamed": [],
+      "unlabeled": [],
+      "tiny": [
+        {
+          "tag": "BUTTON",
+          "id": "periphPanelToggle",
+          "cls": "side-panel-toggle",
+          "w": 18,
+          "h": 32,
+          "text": "☰"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "pinSummaryToggle",
+          "cls": "pin-summary-toggle",
+          "w": 30,
+          "h": 32,
+          "text": "+"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "zoomIn",
+          "cls": "zoom-btn",
+          "w": 28,
+          "h": 32,
+          "text": "+"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "zoomOut",
+          "cls": "zoom-btn",
+          "w": 28,
+          "h": 32,
+          "text": "-"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "zoomReset",
+          "cls": "zoom-btn",
+          "w": 28,
+          "h": 32,
+          "text": "↺"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "zoomFit",
+          "cls": "zoom-btn",
+          "w": 28,
+          "h": 32,
+          "text": "[]"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "configPanelToggle",
+          "cls": "side-panel-toggle",
+          "w": 18,
+          "h": 32,
+          "text": "☰"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 18,
+          "h": 18,
+          "text": ""
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 18,
+          "h": 18,
+          "text": ""
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 18,
+          "h": 18,
+          "text": ""
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 18,
+          "h": 18,
+          "text": ""
+        }
+      ],
+      "clickDivs": [
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "GPIO A\n          0: PA0 | 1: PA1 | 10: PA10 | 11: PA11\n          \n            \n "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "GPIO B\n          0: PB0 | 16: PB16 | 2: PB2 | 22: PB22\n          \n            \n "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "UART 0\n          CTS: PA0 | RTS: PA1 | RX: PA11, PB0 | TX: PA2, PA10, PA31\n     "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "UART 1\n          CTS: PA5, PB6 | RTS: PA6, PB7 | RX: PA4, PB3 | TX: PA3, PB2\n   "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "UART 2\n          CTS: PA9 | RTS: PA10 | RX: PA8 | TX: PA7\n          \n           "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "UART 3\n          CTS: PA14 | RTS: PA15 | RX: PA13 | TX: PA12\n          \n        "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "SPI 0\n          CS0: PA3 | CS1: PA28 | CS2: PA0 | CS3: PA1\n          \n          "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "SPI 1\n          CS0: PA7, PA11 | CS1: PA12 | CS2: PA13 | CS3: PA14\n          \n  "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "I2C 0\n          SCL: PA10, PA25 | SDA: PA11, PA26\n          \n            \n      "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "I2C 1\n          SCL: PA3, PA12, PB2 | SDA: PA4, PA13, PB3\n          \n           "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "CAN 0\n          RX: PA24, PA27 | TX: PA22, PA26\n          \n            \n        "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Timer A0 (PWM)\n          CCP0: PA0, PA27, PB0 | CCP0_CMPL: PA1 | CCP1: PA2 | CCP"
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Timer A1 (PWM)\n          CCP0: PA18, PA28 | CCP0_CMPL: PA19 | CCP1: PA20, PA31 |"
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Timer G0\n          CCP0: PA16, PA23 | CCP1: PA17\n          \n            \n       "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Timer G6\n          CCP0: PA12, PA21, PB6 | CCP1: PA13, PA22, PB7\n          \n    "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Timer G7\n          CCP0: PA14, PA24, PB16 | CCP1: PA15, PA25, PB22\n          \n  "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Timer G8\n          CCP0: PA0, PA7 | CCP1: PA2, PA8 | IDX: PA1\n          \n       "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Timer G12\n          CCP0: PA8 | CCP1: PA9\n          \n            \n              "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "ADC 0\n          CH0: PA15 | CH1: PA16 | CH2: PA17 | CH3: PA18\n          \n       "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "DAC 0\n          OUT: PA20\n          \n            \n              \n               "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Comp 0\n          OUT: PA1, PA11\n          \n            \n              \n         "
+        },
+        {
+          "tag": "DIV",
+          "cls": "periph-item",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Comp 1\n          OUT: PA16\n          \n            \n              \n              "
+        },
+        {
+          "tag": "DIV",
+          "cls": "output-tab active",
+          "role": "tab",
+          "tabindex": "0",
+          "text": "prj.conf"
+        },
+        {
+          "tag": "DIV",
+          "cls": "output-tab",
+          "role": "tab",
+          "tabindex": "0",
+          "text": "Files"
+        }
+      ],
+      "clipped": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 305,
+          "bottom": 916
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 310,
+          "bottom": 911
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 375,
+          "bottom": 911
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 771,
+          "bottom": 803
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 771,
+          "bottom": 803
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 807,
+          "bottom": 839
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 807,
+          "bottom": 839
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 843,
+          "bottom": 875
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 843,
+          "bottom": 875
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 879,
+          "bottom": 911
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 879,
+          "bottom": 911
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 916,
+          "bottom": 1132
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 1020,
+          "bottom": 1028
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 921,
+          "bottom": 1127
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-label",
+          "left": 34,
+          "right": 119,
+          "top": 921,
+          "bottom": 940
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signals",
+          "left": 34,
+          "right": 119,
+          "top": 942,
+          "bottom": 982
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 987,
+          "bottom": 1127
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 987,
+          "bottom": 1019
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 987,
+          "bottom": 1019
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 1023,
+          "bottom": 1055
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 1023,
+          "bottom": 1055
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 1059,
+          "bottom": 1091
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 1059,
+          "bottom": 1091
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 1095,
+          "bottom": 1127
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-toggle ",
+          "left": 127,
+          "right": 161,
+          "top": 1015,
+          "bottom": 1033
+        },
+        {
+          "tag": "H3",
+          "id": "",
+          "cls": "",
+          "left": 10,
+          "right": 169,
+          "top": 1142,
+          "bottom": 1159
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 1165,
+          "bottom": 1322
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 1240,
+          "bottom": 1248
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 1170,
+          "bottom": 1317
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-label",
+          "left": 34,
+          "right": 119,
+          "top": 1170,
+          "bottom": 1188
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signals",
+          "left": 34,
+          "right": 119,
+          "top": 1190,
+          "bottom": 1244
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 1249,
+          "bottom": 1317
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 67,
+          "top": 1249,
+          "bottom": 1281
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 71,
+          "right": 105,
+          "top": 1249,
+          "bottom": 1281
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 1285,
+          "bottom": 1317
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 1285,
+          "bottom": 1317
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-toggle ",
+          "left": 127,
+          "right": 161,
+          "top": 1235,
+          "bottom": 1253
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 1322,
+          "bottom": 1479
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 1397,
+          "bottom": 1405
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 1327,
+          "bottom": 1474
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-label",
+          "left": 34,
+          "right": 119,
+          "top": 1327,
+          "bottom": 1345
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signals",
+          "left": 34,
+          "right": 119,
+          "top": 1347,
+          "bottom": 1401
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 1406,
+          "bottom": 1474
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 67,
+          "top": 1406,
+          "bottom": 1438
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 71,
+          "right": 105,
+          "top": 1406,
+          "bottom": 1438
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 1442,
+          "bottom": 1474
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 1442,
+          "bottom": 1474
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-toggle ",
+          "left": 127,
+          "right": 161,
+          "top": 1392,
+          "bottom": 1410
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 1479,
+          "bottom": 1623
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 1547,
+          "bottom": 1555
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 1484,
+          "bottom": 1618
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-label",
+          "left": 34,
+          "right": 119,
+          "top": 1484,
+          "bottom": 1503
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signals",
+          "left": 34,
+          "right": 119,
+          "top": 1505,
+          "bottom": 1545
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 1550,
+          "bottom": 1618
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 67,
+          "top": 1550,
+          "bottom": 1582
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 71,
+          "right": 105,
+          "top": 1550,
+          "bottom": 1582
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 1586,
+          "bottom": 1618
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 1586,
+          "bottom": 1618
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-toggle ",
+          "left": 127,
+          "right": 161,
+          "top": 1542,
+          "bottom": 1560
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 1623,
+          "bottom": 1767
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 1691,
+          "bottom": 1699
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 1628,
+          "bottom": 1762
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-label",
+          "left": 34,
+          "right": 119,
+          "top": 1628,
+          "bottom": 1646
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signals",
+          "left": 34,
+          "right": 119,
+          "top": 1648,
+          "bottom": 1689
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 1694,
+          "bottom": 1762
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 67,
+          "top": 1694,
+          "bottom": 1726
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 71,
+          "right": 105,
+          "top": 1694,
+          "bottom": 1726
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 66,
+          "top": 1730,
+          "bottom": 1762
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 70,
+          "right": 102,
+          "top": 1730,
+          "bottom": 1762
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-toggle ",
+          "left": 127,
+          "right": 161,
+          "top": 1686,
+          "bottom": 1704
+        },
+        {
+          "tag": "H3",
+          "id": "",
+          "cls": "",
+          "left": 10,
+          "right": 169,
+          "top": 1777,
+          "bottom": 1794
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 1800,
+          "bottom": 2015
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 1903,
+          "bottom": 1911
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 1805,
+          "bottom": 2010
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-label",
+          "left": 34,
+          "right": 119,
+          "top": 1805,
+          "bottom": 1823
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signals",
+          "left": 34,
+          "right": 119,
+          "top": 1825,
+          "bottom": 1865
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 1870,
+          "bottom": 2010
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 68,
+          "top": 1870,
+          "bottom": 1902
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 72,
+          "right": 105,
+          "top": 1870,
+          "bottom": 1902
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 68,
+          "top": 1906,
+          "bottom": 1938
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 72,
+          "right": 105,
+          "top": 1906,
+          "bottom": 1938
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 73,
+          "top": 1942,
+          "bottom": 1974
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 77,
+          "right": 117,
+          "top": 1942,
+          "bottom": 1974
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 73,
+          "top": 1978,
+          "bottom": 2010
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-toggle ",
+          "left": 127,
+          "right": 161,
+          "top": 1898,
+          "bottom": 1916
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-item",
+          "left": 10,
+          "right": 169,
+          "top": 2015,
+          "bottom": 2231
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "dot",
+          "left": 18,
+          "right": 26,
+          "top": 2119,
+          "bottom": 2127
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-copy",
+          "left": 34,
+          "right": 119,
+          "top": 2020,
+          "bottom": 2226
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-label",
+          "left": 34,
+          "right": 119,
+          "top": 2020,
+          "bottom": 2038
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signals",
+          "left": 34,
+          "right": 119,
+          "top": 2040,
+          "bottom": 2081
+        },
+        {
+          "tag": "SPAN",
+          "id": "",
+          "cls": "periph-signal-chips",
+          "left": 34,
+          "right": 119,
+          "top": 2086,
+          "bottom": 2226
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 68,
+          "top": 2086,
+          "bottom": 2118
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 72,
+          "right": 105,
+          "top": 2086,
+          "bottom": 2118
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 68,
+          "top": 2122,
+          "bottom": 2154
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 72,
+          "right": 105,
+          "top": 2122,
+          "bottom": 2154
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 73,
+          "top": 2158,
+          "bottom": 2190
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 77,
+          "right": 117,
+          "top": 2158,
+          "bottom": 2190
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "periph-signal-chip",
+          "left": 34,
+          "right": 73,
+          "top": 2194,
+          "bottom": 2226
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "periph-toggle ",
+          "left": 127,
+          "right": 161,
+          "top": 2114,
+          "bottom": 2132
+        },
+        {
+          "tag": "H3",
+          "id": "",
+          "cls": "",
+          "left": 10,
+          "right": 169,
+          "top": 2241,
+          "bottom": 2258
+        }
+      ],
+      "activeElement": "<body>\n\n<!-- ─── Header ──────────────────────────────────────────────── -->\n<header class=\"header app-brand-header\">\n  <h1>Zephyr Pin Configurator</h1>\n  <span class=\"spacer\"></sp"
+    },
+    {
+      "name": "board-editor-1280x800",
+      "tab": "board-editor",
+      "viewport": {
+        "w": 1280,
+        "h": 800
+      },
+      "body": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "scrollHeight": 800,
+        "clientHeight": 800
+      },
+      "content": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "scrollHeight": 702,
+        "clientHeight": 702
+      },
+      "unnamed": [],
+      "unlabeled": [],
+      "tiny": [
+        {
+          "tag": "BUTTON",
+          "id": "boardEditorZoomOut",
+          "cls": "zoom-btn",
+          "w": 28,
+          "h": 32,
+          "text": "-"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "boardEditorZoomIn",
+          "cls": "zoom-btn",
+          "w": 28,
+          "h": 32,
+          "text": "+"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "boardEditorZoomFit",
+          "cls": "zoom-btn",
+          "w": 28,
+          "h": 32,
+          "text": "[]"
+        }
+      ],
+      "clickDivs": [],
+      "clipped": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "board-editor-workbench",
+          "left": 320,
+          "right": 1260,
+          "top": 222,
+          "bottom": 921
+        },
+        {
+          "tag": "TEXTAREA",
+          "id": "boardEditorJson",
+          "cls": "board-editor-json",
+          "left": 320,
+          "right": 1260,
+          "top": 598,
+          "bottom": 921
+        }
+      ],
+      "activeElement": "<body>\n\n<!-- ─── Header ──────────────────────────────────────────────── -->\n<header class=\"header app-brand-header\">\n  <h1>Zephyr Pin Configurator</h1>\n  <span class=\"spacer\"></sp"
+    },
+    {
+      "name": "protocols-1280x800",
+      "tab": "protocols",
+      "viewport": {
+        "w": 1280,
+        "h": 800
+      },
+      "body": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "scrollHeight": 800,
+        "clientHeight": 800
+      },
+      "content": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "scrollHeight": 702,
+        "clientHeight": 702
+      },
+      "unnamed": [],
+      "unlabeled": [],
+      "tiny": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "btn proto-editor-card-btn",
+          "w": 44,
+          "h": 30,
+          "text": "Add"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "btn proto-editor-card-btn",
+          "w": 44,
+          "h": 30,
+          "text": "Add"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "btn proto-editor-card-btn",
+          "w": 44,
+          "h": 30,
+          "text": "Add"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "btn proto-editor-card-btn",
+          "w": 44,
+          "h": 30,
+          "text": "Add"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "btn proto-editor-card-btn",
+          "w": 44,
+          "h": 30,
+          "text": "Add"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "btn proto-editor-card-btn",
+          "w": 44,
+          "h": 30,
+          "text": "Add"
+        },
+        {
+          "tag": "INPUT",
+          "id": "",
+          "cls": "",
+          "w": 18,
+          "h": 18,
+          "text": ""
+        }
+      ],
+      "clickDivs": [],
+      "clipped": [
+        {
+          "tag": "DIV",
+          "id": "protoCatalog",
+          "cls": "proto-editor-catalog",
+          "left": 16,
+          "right": 203,
+          "top": 141,
+          "bottom": 1050
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "proto-editor-card",
+          "left": 16,
+          "right": 203,
+          "top": 753,
+          "bottom": 896
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "proto-editor-card-top",
+          "left": 29,
+          "right": 190,
+          "top": 766,
+          "bottom": 821
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "",
+          "left": 29,
+          "right": 136,
+          "top": 766,
+          "bottom": 821
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "proto-editor-card-title",
+          "left": 29,
+          "right": 136,
+          "top": 766,
+          "bottom": 805
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "proto-editor-card-meta",
+          "left": 29,
+          "right": 136,
+          "top": 805,
+          "bottom": 821
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "proto-editor-card-summary",
+          "left": 29,
+          "right": 190,
+          "top": 829,
+          "bottom": 883
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "proto-editor-card",
+          "left": 16,
+          "right": 203,
+          "top": 906,
+          "bottom": 1050
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "proto-editor-card-top",
+          "left": 29,
+          "right": 190,
+          "top": 919,
+          "bottom": 975
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "",
+          "left": 29,
+          "right": 136,
+          "top": 919,
+          "bottom": 975
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "proto-editor-card-title",
+          "left": 29,
+          "right": 136,
+          "top": 919,
+          "bottom": 959
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "proto-editor-card-meta",
+          "left": 29,
+          "right": 136,
+          "top": 959,
+          "bottom": 975
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "btn proto-editor-card-btn",
+          "left": 146,
+          "right": 190,
+          "top": 919,
+          "bottom": 949
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "proto-editor-card-summary",
+          "left": 29,
+          "right": 190,
+          "top": 983,
+          "bottom": 1037
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "proto-editor-note",
+          "left": 16,
+          "right": 203,
+          "top": 1050,
+          "bottom": 1129
+        }
+      ],
+      "activeElement": "<body>\n\n<!-- ─── Header ──────────────────────────────────────────────── -->\n<header class=\"header app-brand-header\">\n  <h1>Zephyr Pin Configurator</h1>\n  <span class=\"spacer\"></sp"
+    },
+    {
+      "name": "packages-1024x768",
+      "tab": "packages",
+      "viewport": {
+        "w": 1024,
+        "h": 768
+      },
+      "body": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "scrollHeight": 768,
+        "clientHeight": 768
+      },
+      "content": {
+        "scrollWidth": 1024,
+        "clientWidth": 1024,
+        "scrollHeight": 670,
+        "clientHeight": 670
+      },
+      "unnamed": [],
+      "unlabeled": [],
+      "tiny": [],
+      "clickDivs": [],
+      "clipped": [],
+      "activeElement": "<body>\n\n<!-- ─── Header ──────────────────────────────────────────────── -->\n<header class=\"header app-brand-header\">\n  <h1>Zephyr Pin Configurator</h1>\n  <span class=\"spacer\"></sp"
+    }
+  ],
+  "console": [],
+  "focus_trace": [
+    {
+      "tag": "SELECT",
+      "id": "appTabSelect",
+      "cls": "app-tab-select",
+      "text": "Module Configurator\n      Peripheral Configurator\n      Clock Configurator\n     ",
+      "x": 109,
+      "y": 50,
+      "w": 420,
+      "h": 38
+    },
+    {
+      "tag": "INPUT",
+      "id": "modSearch",
+      "cls": "modcfg-search",
+      "text": "Search Zephyr modules",
+      "x": 10,
+      "y": 135,
+      "w": 239,
+      "h": 32
+    },
+    {
+      "tag": "DIV",
+      "id": "",
+      "cls": "modcfg-module-item active ",
+      "text": "🎨\n        \n          LVGL\n          \n        \n        79",
+      "x": 10,
+      "y": 175,
+      "w": 239,
+      "h": 50
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "mod-enable-cb",
+      "text": "Enable LVGL in generated output",
+      "x": 213,
+      "y": 191,
+      "w": 18,
+      "h": 18
+    },
+    {
+      "tag": "DIV",
+      "id": "",
+      "cls": "cfg-group-header",
+      "text": "▼\n          General\n          4 options",
+      "x": 285,
+      "y": 198,
+      "w": 1056,
+      "h": 38
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LVGL. Enable LVGL library",
+      "x": 1286,
+      "y": 257,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_Z_MEM_POOL_SIZE. LVGL memory pool size in bytes",
+      "x": 1206,
+      "y": 294,
+      "w": 80,
+      "h": 32
+    },
+    {
+      "tag": "SELECT",
+      "id": "",
+      "cls": "",
+      "text": "181632",
+      "x": 1184,
+      "y": 339,
+      "w": 120,
+      "h": 32
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_DPI_DEF. Default display DPI",
+      "x": 1218,
+      "y": 384,
+      "w": 80,
+      "h": 32
+    },
+    {
+      "tag": "DIV",
+      "id": "",
+      "cls": "cfg-group-header",
+      "text": "▼\n          Display\n          7 options",
+      "x": 285,
+      "y": 450,
+      "w": 1056,
+      "h": 38
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_HOR_RES_MAX. Maximum horizontal resolution",
+      "x": 1218,
+      "y": 501,
+      "w": 80,
+      "h": 32
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_VER_RES_MAX. Maximum vertical resolution",
+      "x": 1218,
+      "y": 546,
+      "w": 80,
+      "h": 32
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_Z_FLUSH_THREAD. Use a dedicated flush thread for display",
+      "x": 1285,
+      "y": 599,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_Z_FULL_REFRESH. Always redraw the whole screen",
+      "x": 1285,
+      "y": 644,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_Z_VDB_SIZE. Display buffer size (% of screen)",
+      "x": 1218,
+      "y": 679,
+      "w": 80,
+      "h": 32
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_Z_DOUBLE_VDB. Use double display buffering",
+      "x": 1285,
+      "y": 436,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_Z_VBD_CUSTOM_SECTION. Place VDB in custom linker section",
+      "x": 1285,
+      "y": 481,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "tag": "DIV",
+      "id": "",
+      "cls": "cfg-group-header",
+      "text": "▼\n          Input Devices\n          5 options",
+      "x": 285,
+      "y": 540,
+      "w": 1056,
+      "h": 38
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_Z_POINTER_INPUT. Enable pointer (touch) input device",
+      "x": 1285,
+      "y": 598,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_Z_POINTER_INPUT_MSGQ_COUNT. Pointer input message queue depth",
+      "x": 1224,
+      "y": 635,
+      "w": 80,
+      "h": 32
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_Z_BUTTON_INPUT. Enable button input device",
+      "x": 1285,
+      "y": 688,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_Z_ENCODER_INPUT. Enable rotary encoder input device",
+      "x": 1285,
+      "y": 436,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_Z_KEYPAD_INPUT. Enable keypad input device",
+      "x": 1285,
+      "y": 481,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "tag": "DIV",
+      "id": "",
+      "cls": "cfg-group-header",
+      "text": "▼\n          Fonts\n          14 options",
+      "x": 285,
+      "y": 539,
+      "w": 1056,
+      "h": 38
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_FONT_MONTSERRAT_8. Montserrat 8px font",
+      "x": 1285,
+      "y": 598,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_FONT_MONTSERRAT_10. Montserrat 10px font",
+      "x": 1285,
+      "y": 643,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_FONT_MONTSERRAT_12. Montserrat 12px font",
+      "x": 1285,
+      "y": 688,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_FONT_MONTSERRAT_14. Montserrat 14px font (default)",
+      "x": 1286,
+      "y": 436,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_FONT_MONTSERRAT_16. Montserrat 16px font",
+      "x": 1285,
+      "y": 481,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "tag": "INPUT",
+      "id": "",
+      "cls": "",
+      "text": "CONFIG_LV_FONT_MONTSERRAT_18. Montserrat 18px font",
+      "x": 1285,
+      "y": 526,
+      "w": 16,
+      "h": 16
+    }
+  ],
+  "global": {
+    "tabSemantics": [
+      {
+        "text": "[MOD]Module Configurator",
+        "tag": "DIV",
+        "role": null,
+        "tabindex": null,
+        "ariaSelected": null
+      },
+      {
+        "text": "[GUI]LVGL Layout",
+        "tag": "DIV",
+        "role": null,
+        "tabindex": null,
+        "ariaSelected": null
+      },
+      {
+        "text": "[PRT]Protocol Editor",
+        "tag": "DIV",
+        "role": null,
+        "tabindex": null,
+        "ariaSelected": null
+      },
+      {
+        "text": "[INT]Interrupt Configurator",
+        "tag": "DIV",
+        "role": null,
+        "tabindex": null,
+        "ariaSelected": null
+      },
+      {
+        "text": "[PER]Peripheral Configurator",
+        "tag": "DIV",
+        "role": null,
+        "tabindex": null,
+        "ariaSelected": null
+      },
+      {
+        "text": "[CLK]Clock Configurator",
+        "tag": "DIV",
+        "role": null,
+        "tabindex": null,
+        "ariaSelected": null
+      },
+      {
+        "text": "[PIN]Pin Configurator",
+        "tag": "DIV",
+        "role": null,
+        "tabindex": null,
+        "ariaSelected": null
+      },
+      {
+        "text": "[ARD]Arduino Importer",
+        "tag": "DIV",
+        "role": null,
+        "tabindex": null,
+        "ariaSelected": null
+      },
+      {
+        "text": "[BRD]Board Editor",
+        "tag": "DIV",
+        "role": null,
+        "tabindex": null,
+        "ariaSelected": null
+      },
+      {
+        "text": "[PKG]Package Manager",
+        "tag": "DIV",
+        "role": null,
+        "tabindex": null,
+        "ariaSelected": null
+      },
+      {
+        "text": "[SNS]Sensor Parser",
+        "tag": "DIV",
+        "role": null,
+        "tabindex": null,
+        "ariaSelected": null
+      },
+      {
+        "text": "[CAT]Zephyr Catalog",
+        "tag": "DIV",
+        "role": null,
+        "tabindex": null,
+        "ariaSelected": null
+      }
+    ],
+    "appTabsRole": null,
+    "lang": "en",
+    "mainLandmarks": 1,
+    "navLandmarks": 1,
+    "btnOutline": "rgb(205, 214, 244) none 0px"
+  }
+}

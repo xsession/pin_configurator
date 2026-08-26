@@ -1,30 +1,48 @@
 from __future__ import annotations
 
 from pathlib import Path
+import subprocess
 import sys
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-SRC_ROOT = REPO_ROOT / "src"
-if str(SRC_ROOT) not in sys.path:
-    sys.path.insert(0, str(SRC_ROOT))
 
-from pyontrust.build_install import AppBuilder
+def _data_sep() -> str:
+    return ";" if sys.platform.startswith("win") else ":"
+
+
+def _build_command(app_root: Path) -> list[str]:
+    app_name = "Zephyr Pin Configurator"
+    build_dir = app_root / "build" / "pyinstaller"
+    dist_dir = app_root / "dist"
+    spec_dir = app_root / "build"
+    sep = _data_sep()
+    data_dirs = ["web", "boards", "testbench", "demo"]
+
+    cmd = [
+        sys.executable,
+        "-m",
+        "PyInstaller",
+        "--noconfirm",
+        "--clean",
+        "--name",
+        app_name,
+        "--distpath",
+        str(dist_dir),
+        "--workpath",
+        str(build_dir),
+        "--specpath",
+        str(spec_dir),
+    ]
+
+    for data_dir in data_dirs:
+        src = app_root / data_dir
+        cmd.extend(["--add-data", f"{src}{sep}{data_dir}"])
+
+    cmd.append(str(app_root / "run.py"))
+    return cmd
 
 
 if __name__ == "__main__":
-    app_root = Path(__file__).parent
-    app_builder = AppBuilder(
-        app_name="Zephyr Pin Configurator",
-        app_path=str(app_root),
-        build_folder=str(app_root / "build"),
-        dist_folder=str(app_root / "dist"),
-        main_script=str(app_root / "run.py"),
-        backend="pyinstaller",
-    )
-    app_builder.dependency_dirs = [
-        (str(app_root / "web"), "web"),
-        (str(app_root / "boards"), "boards"),
-        (str(app_root / "testbench"), "testbench"),
-        (str(app_root / "demo"), "demo"),
-    ]
-    app_builder.build_installer()
+    root = Path(__file__).resolve().parent
+    command = _build_command(root)
+    print("Running:", " ".join(command))
+    raise SystemExit(subprocess.call(command))

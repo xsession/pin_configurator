@@ -8,25 +8,25 @@ and generates Zephyr Pin Configurator board definition files.
 Usage
 -----
   # Auto-detect packages from the PDF and generate all of them:
-  python generate_package.py  path/to/MSPM0G3507.pdf
+    python scripts/python/generate_package.py  path/to/MSPM0G3507.pdf
 
   # Specify output directory:
-  python generate_package.py  path/to/MSPM0G3507.pdf  -o boards/
+    python scripts/python/generate_package.py  path/to/MSPM0G3507.pdf  -o boards/
 
   # Generate only a specific package (e.g. 48-pin QFP):
-  python generate_package.py  path/to/MSPM0G3507.pdf  --package QFP-48
+    python scripts/python/generate_package.py  path/to/MSPM0G3507.pdf  --package QFP-48
 
   # Override board name and DTS includes:
-  python generate_package.py  path/to/MSPM0G3507.pdf  \\
+    python scripts/python/generate_package.py  path/to/MSPM0G3507.pdf  \\
       --board lp_mspm0g3507 \\
       --dts-soc '<ti/mspm0/g/mspm0g3507.dtsi>' \\
       --dts-pinctrl '<ti/mspm0g1x0x_g3x0x/mspm0g350x-pinctrl.dtsi>'
 
   # Dry-run: parse and show what was found without writing files:
-  python generate_package.py  path/to/MSPM0G3507.pdf  --dry-run
+    python scripts/python/generate_package.py  path/to/MSPM0G3507.pdf  --dry-run
 
   # Verbose logging (show PDF parsing details):
-  python generate_package.py  path/to/MSPM0G3507.pdf  -v
+    python scripts/python/generate_package.py  path/to/MSPM0G3507.pdf  -v
 """
 
 from __future__ import annotations
@@ -38,8 +38,12 @@ import textwrap
 
 # Ensure package is importable when run directly
 _HERE = pathlib.Path(__file__).resolve().parent
-if str(_HERE) not in sys.path:
-    sys.path.insert(0, str(_HERE))
+_ROOT = _HERE.parent.parent
+_SRC = _ROOT / "src"
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+if str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
 
 from pdf_parser import parse_datasheet, DatasheetInfo
 from package_generator import generate_board_files, generate_board_file
@@ -115,9 +119,9 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=textwrap.dedent("""\
             Examples:
-              %(prog)s  MSPM0G3507.pdf
-              %(prog)s  MSPM0G3507.pdf  -o boards/  --package QFP-48
-              %(prog)s  MSPM0G3507.pdf  --dry-run  -v
+                            python scripts/python/generate_package.py MSPM0G3507.pdf
+                            python scripts/python/generate_package.py MSPM0G3507.pdf -o boards/ --package QFP-48
+                            python scripts/python/generate_package.py MSPM0G3507.pdf --dry-run -v
         """),
     )
     parser.add_argument("pdf", help="Path to the MCU manufacturer PDF datasheet")

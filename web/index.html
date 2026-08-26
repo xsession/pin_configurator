@@ -4726,35 +4726,430 @@ svg.chip-svg .bga-label {
   border-color: var(--accent);
   background: var(--bg3);
 }
+
+
+/* ─── UI/UX review remediation layer ────────────────────────── */
+:root {
+  --fg-dim: #a6adc8;
+  --focus-ring: #f9e2af;
+}
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.4;
+}
+pre, code, textarea, .cfg-row .cfg-value input, .cfg-row .cfg-value select,
+.board-editor-json, .sns-code-block, .proto-editor-preview pre {
+  font-family: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+}
+button, input, select, textarea { font: inherit; }
+button, .btn, input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select {
+  min-height: 32px;
+}
+input[type="checkbox"], input[type="radio"] {
+  width: 18px;
+  height: 18px;
+}
+.checkbox-hit-target {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.checkbox-hit-target-wide {
+  justify-content: flex-start;
+  gap: 6px;
+}
+.checkbox-hit-target > input { margin: 0; }
+.periph-signal-chip { min-width: 32px; }
+.pin-summary-mobile-toggle { min-height: 32px; }
+.pin-mobile-nav { display: none; }
+.prop-row.checkbox-row { min-height: 32px; cursor: pointer; }
+.device-toggle-row { min-height: 32px; cursor: pointer; }
+:where(button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(249, 226, 175, .16);
+}
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.app-brand-header {
+  min-height: 42px;
+  padding-block: 8px;
+}
+.app-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  flex-direction: column;
+}
+.app-tab-selector {
+  display: grid;
+  grid-template-columns: auto minmax(240px, 420px) minmax(220px, 1fr);
+  gap: 10px 14px;
+  padding-block: 8px;
+}
+.app-tab-selector-label { align-self: center; }
+.app-section-context {
+  min-width: 0;
+  align-self: center;
+  padding-left: 14px;
+  border-left: 1px solid var(--border);
+}
+.app-section-context strong {
+  display: block;
+  font-size: 13px;
+  color: var(--fg);
+}
+.app-section-context span {
+  display: block;
+  margin-top: 2px;
+  color: var(--fg-dim);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.modcfg-module-item {
+  min-height: 38px;
+  border: 1px solid transparent;
+}
+.modcfg-module-item:focus-visible { border-color: var(--focus-ring); }
+.modcfg-module-item .mod-enable-cb {
+  width: 18px;
+  height: 18px;
+}
+.cfg-group-header { min-height: 38px; }
+.cfg-row { min-height: 42px; }
+.cfg-row .cfg-help { white-space: normal; line-height: 1.35; }
+
+.lvgl-layout-stage-shell { padding: 14px 16px; }
+.lvgl-layout-header {
+  position: sticky;
+  top: -14px;
+  z-index: 8;
+  display: grid;
+  grid-template-columns: minmax(170px, 0.55fr) minmax(420px, 1.45fr);
+  align-items: start;
+  gap: 10px 14px;
+  margin: -14px -16px 4px;
+  padding: 12px 16px;
+  background: rgba(30, 30, 46, .96);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.lvgl-layout-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.lvgl-toolbar-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid rgba(69, 71, 90, .8);
+  border-radius: 10px;
+  background: rgba(15, 23, 42, .44);
+}
+.lvgl-toolbar-group .btn { padding: 5px 9px; }
+.lvgl-toolbar-group .icon-only {
+  min-width: 32px;
+  padding-inline: 7px;
+  font-weight: 700;
+}
+.lvgl-layout-quick-style {
+  grid-column: 1 / -1;
+  padding: 7px 10px;
+}
+.lvgl-layout-quick-style-field input[type="color"] { min-height: 32px; }
+.lvgl-layout-canvas-wrap {
+  min-height: clamp(340px, 58vh, 620px);
+}
+
+.configurator-toolbar {
+  display: grid;
+  grid-template-columns: minmax(330px, 1fr) auto;
+  align-items: center;
+  gap: 8px 14px;
+  padding-block: 8px;
+}
+.configurator-context,
+.configurator-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.configurator-actions { justify-content: flex-end; }
+.configurator-context-label {
+  color: var(--fg-dim);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.configurator-toolbar .info {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.config-health-panel:empty { display: none; }
+.config-health-panel { padding: 6px 12px; }
+.config-health-card.ok { padding: 6px 10px; }
+.config-health-card.ok .config-health-head { align-items: center; }
+.config-health-card.ok .config-health-copy { display: none; }
+.config-health-card.ok .config-health-title { font-size: 11px; }
+.pin-summary-toggle {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--fg);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.pin-summary-overlay.is-collapsed {
+  width: min(220px, calc(100% - 24px)) !important;
+  min-width: 0;
+  height: auto !important;
+  min-height: 0;
+}
+.pin-summary-overlay.is-collapsed .pin-summary-header {
+  border-bottom: 0;
+  cursor: default;
+  padding: 7px 8px;
+}
+.pin-summary-overlay.is-collapsed .pin-summary-body,
+.pin-summary-overlay.is-collapsed .pin-summary-export,
+.pin-summary-overlay.is-collapsed .pin-summary-resize-handle {
+  display: none;
+}
+.pin-summary-overlay.is-collapsed .pin-summary-title,
+.pin-summary-overlay.is-collapsed .pin-summary-count {
+  display: inline;
+}
+.pin-summary-overlay.is-collapsed .pin-summary-count::before { content: " - "; }
+.pin-summary-overlay.is-collapsed .pin-summary-header > div:first-child { min-width: 0; }
+
+.proto-editor-card-summary,
+.proto-editor-instance-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.proto-editor-card-btn { min-height: 30px; }
+.board-editor-sidebar { overflow: auto; }
+.board-editor-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.board-editor-actions .btn {
+  text-align: center;
+  min-width: 0;
+}
+.board-editor-actions .btn.btn-accent,
+#boardEditorBtnLoad,
+#boardEditorBtnImportFolder {
+  grid-column: 1 / -1;
+}
+.pkg-upload-area, .sns-upload-area, .imp-drop-zone {
+  min-height: 96px;
+}
+.toast { pointer-events: none; }
+.modal-backdrop[aria-hidden="true"] { visibility: hidden; }
+
+@media (min-width: 1041px) and (max-width: 1400px) {
+  .proto-editor {
+    grid-template-columns: 220px minmax(0, 1fr) 260px;
+  }
+  .proto-editor-form { grid-template-columns: 1fr; }
+}
+@media (min-width: 901px) and (max-width: 1280px) {
+  .board-editor {
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .board-editor-sidebar {
+    border-right: 1px solid var(--border);
+    border-bottom: 0;
+  }
+  .board-editor-main,
+  .board-editor-workbench {
+    min-height: 0;
+  }
+}
+@media (max-width: 1180px) {
+  .lvgl-layout-header { grid-template-columns: 1fr; }
+  .lvgl-layout-toolbar { justify-content: flex-start; }
+  .lvgl-layout-quick-style { grid-column: 1; }
+  .configurator-toolbar { grid-template-columns: 1fr; }
+  .configurator-actions { justify-content: flex-start; }
+}
+@media (max-width: 760px) {
+  .app-tab-selector { grid-template-columns: 1fr; }
+  .app-section-context { padding-left: 0; border-left: 0; }
+  .app-section-context span { white-space: normal; }
+  .configurator-context,
+  .configurator-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .configurator-context .info,
+  .configurator-context .chip-name { grid-column: 1 / -1; }
+  .pin-mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px 10px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+  }
+  .pin-mobile-nav button {
+    min-width: 0;
+    min-height: 38px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg3);
+    color: var(--fg-dim);
+    cursor: pointer;
+  }
+  .pin-mobile-nav button[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: rgba(137, 180, 250, .14);
+    color: var(--fg);
+  }
+  #mainLayout[data-mobile-pane] {
+    display: block;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #mainLayout[data-mobile-pane] > .side-panel-handle,
+  #mainLayout[data-mobile-pane] > .periph-panel,
+  #mainLayout[data-mobile-pane] > .chip-area,
+  #mainLayout[data-mobile-pane] > .config-panel {
+    display: none;
+  }
+  #mainLayout[data-mobile-pane="peripherals"] > .periph-panel {
+    display: block;
+    width: 100% !important;
+    height: 100%;
+    padding: 12px;
+    border: 0;
+    overflow: auto;
+  }
+  #mainLayout[data-mobile-pane="canvas"] > .chip-area {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+    padding: 12px;
+  }
+  #mainLayout[data-mobile-pane="inspector"] > .config-panel {
+    display: block;
+    width: 100% !important;
+    height: 100%;
+    padding: 14px;
+    border: 0;
+    overflow: auto;
+  }
+  .lvgl-toolbar-group { width: 100%; }
+  .board-editor-actions { grid-template-columns: 1fr; }
+  .board-editor-actions .btn.btn-accent,
+  #boardEditorBtnLoad,
+  #boardEditorBtnImportFolder { grid-column: 1; }
+  .modcfg {
+    display: block;
+    overflow-y: auto;
+  }
+  .modcfg-sidebar {
+    width: 100%;
+    max-height: 42vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .modcfg-main {
+    min-height: 58vh;
+    overflow: visible;
+  }
+  .modcfg-body {
+    overflow: visible;
+    padding: 14px 12px;
+  }
+  .modcfg-header,
+  .modcfg-actions { padding-inline: 12px; }
+  .modcfg-actions { flex-wrap: wrap; }
+  .cfg-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .cfg-row .cfg-label { flex-basis: min(100%, 300px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
 </style>
 </head>
 <body>
 
 <!-- ─── Header ──────────────────────────────────────────────── -->
-<div class="header">
+<header class="header app-brand-header">
   <h1>Zephyr Pin Configurator</h1>
   <span class="spacer"></span>
-</div>
+</header>
 
 <!-- ─── Tab Navigation ──────────────────────────────────────── -->
-<div class="app-tab-selector">
-  <label class="app-tab-selector-label" for="appTabSelect">Section</label>
-  <select id="appTabSelect" class="app-tab-select" aria-label="Select application section">
-    <option value="modules">Module Configurator</option>
-    <option value="lvgl-layout">LVGL Layout</option>
-    <option value="protocols">Protocol Editor</option>
-    <option value="interrupts">Interrupt Configurator</option>
-    <option value="peripherals">Peripheral Configurator</option>
-    <option value="clock">Clock Configurator</option>
-    <option value="configurator">Pin Configurator</option>
-    <option value="arduino-workspace">Arduino Importer</option>
-    <option value="board-editor">Board Editor</option>
-    <option value="packages">Package Manager</option>
-    <option value="sensors">Sensor Parser</option>
-    <option value="zephyr-catalog">Zephyr Catalog</option>
+<nav class="app-tab-selector" aria-label="Application sections">
+  <label class="app-tab-selector-label" for="appTabSelect">Workspace</label>
+  <select id="appTabSelect" class="app-tab-select" aria-describedby="appSectionDescription">
+    <optgroup label="Configure">
+      <option value="modules">Module Configurator</option>
+      <option value="peripherals">Peripheral Configurator</option>
+      <option value="clock">Clock Configurator</option>
+      <option value="interrupts">Interrupt Configurator</option>
+      <option value="protocols">Protocol Editor</option>
+    </optgroup>
+    <optgroup label="Design">
+      <option value="configurator">Pin Configurator</option>
+      <option value="board-editor">Board Editor</option>
+      <option value="lvgl-layout">LVGL Layout</option>
+    </optgroup>
+    <optgroup label="Import and assets">
+      <option value="arduino-workspace">Arduino Importer</option>
+      <option value="packages">Package Manager</option>
+      <option value="sensors">Sensor Parser</option>
+      <option value="zephyr-catalog">Zephyr Catalog</option>
+    </optgroup>
   </select>
-</div>
-<div class="app-tabs">
+  <div class="app-section-context" aria-live="polite">
+    <strong id="appSectionTitle">Module Configurator</strong>
+    <span id="appSectionDescription">Configure Zephyr modules and generate project-ready settings.</span>
+  </div>
+</nav>
+<div class="app-tabs" aria-hidden="true">
   <div class="app-tab active" data-app-tab="modules">
     <span class="tab-icon">[MOD]</span>Module Configurator
   </div>
@@ -4793,6 +5188,7 @@ svg.chip-svg .bga-label {
   </div>
 </div>
 
+<main id="appMain" class="app-main" tabindex="-1">
 <!-- ══════════════════════════════════════════════════════════════
      TAB 0: Module Configurator (LVGL)
      ══════════════════════════════════════════════════════════ -->
@@ -4802,8 +5198,8 @@ svg.chip-svg .bga-label {
   <!-- Sidebar: module list -->
   <div class="modcfg-sidebar">
     <h3>Zephyr Modules</h3>
-    <input class="modcfg-search" id="modSearch" type="text" placeholder="Search modules...">
-    <div class="modcfg-module-list" id="modModuleList"></div>
+    <input class="modcfg-search" id="modSearch" type="text" placeholder="Search modules..." aria-label="Search Zephyr modules">
+    <div class="modcfg-module-list" id="modModuleList" role="listbox" aria-label="Zephyr modules"></div>
   </div>
 
   <!-- Main config area -->
@@ -4838,14 +5234,14 @@ svg.chip-svg .bga-label {
     </div>
 
     <h3>Layout Tree</h3>
-    <input class="lvgl-layout-search" id="lvglTreeSearch" type="text" placeholder="Search layout tree..." hidden>
+    <input class="lvgl-layout-search" id="lvglTreeSearch" type="text" placeholder="Search layout tree..." aria-label="Search layout tree" hidden>
     <div class="lvgl-layout-tree" id="lvglTree"></div>
 
     <h3>Shared Styles</h3>
     <div class="lvgl-layout-sidebar-actions">
       <button class="btn" id="lvglBtnAddStyle">New Shared Style</button>
     </div>
-    <input class="lvgl-layout-search" id="lvglStyleSearch" type="text" placeholder="Search shared styles..." hidden>
+    <input class="lvgl-layout-search" id="lvglStyleSearch" type="text" placeholder="Search shared styles..." aria-label="Search shared styles" hidden>
     <div class="lvgl-layout-style-library" id="lvglStyleLibrary"></div>
   </div>
 
@@ -4855,31 +5251,42 @@ svg.chip-svg .bga-label {
         <h2>LVGL Layout Editor</h2>
         <p>Compose a screen visually, drag widgets into place, and generate starter LVGL code.</p>
       </div>
-      <div class="lvgl-layout-toolbar">
-        <button class="btn lvgl-layout-tool-btn active" id="lvglBtnSelectTool">Select</button>
-        <button class="btn lvgl-layout-tool-btn" id="lvglBtnHandTool">Hand</button>
-        <button class="btn lvgl-layout-snap-btn active" id="lvglBtnSnapToggle">Snap</button>
-        <button class="btn" id="lvglBtnZoomOut">-</button>
-        <span class="lvgl-layout-zoom-chip" id="lvglZoomLevel">100%</span>
-        <button class="btn" id="lvglBtnZoomIn">+</button>
-        <button class="btn" id="lvglBtnZoomReset">Reset View</button>
-        <select class="board-editor-canvas-input" id="lvglPresetSelect">
-          <option value="phone">Phone 360 x 640</option>
-          <option value="dashboard">Dashboard 480 x 272</option>
-          <option value="watch">Watch 240 x 240</option>
-          <option value="panel">Panel 800 x 480</option>
-        </select>
-        <button class="btn" id="lvglBtnAddScreen">New Screen</button>
-        <button class="btn" id="lvglBtnImportGui">Import GUI</button>
-        <button class="btn" id="lvglBtnSaveGui">Save GUI</button>
-        <button class="btn lvgl-history-btn" id="lvglBtnCopy" disabled>Copy Widget</button>
-        <button class="btn lvgl-history-btn" id="lvglBtnPaste" disabled>Paste Widget</button>
-        <button class="btn lvgl-history-btn" id="lvglBtnDuplicate" disabled>Duplicate Widget</button>
-        <button class="btn lvgl-history-btn" id="lvglBtnUndo" disabled>Undo</button>
-        <button class="btn lvgl-history-btn" id="lvglBtnRedo" disabled>Redo</button>
-        <button class="btn" id="lvglBtnSimulate">Start Simulation</button>
-        <button class="btn" id="lvglBtnReset">Reset Layout</button>
-        <button class="btn btn-accent" id="lvglBtnGenerate">Generate LVGL Code</button>
+      <div class="lvgl-layout-toolbar" aria-label="LVGL editor controls">
+        <div class="lvgl-toolbar-group" role="group" aria-label="Canvas tools">
+          <button class="btn lvgl-layout-tool-btn active" id="lvglBtnSelectTool">Select</button>
+          <button class="btn lvgl-layout-tool-btn" id="lvglBtnHandTool">Hand</button>
+          <button class="btn lvgl-layout-snap-btn active" id="lvglBtnSnapToggle">Snap On</button>
+        </div>
+        <div class="lvgl-toolbar-group" role="group" aria-label="Canvas zoom">
+          <button class="btn icon-only" id="lvglBtnZoomOut" aria-label="Zoom out" title="Zoom out">-</button>
+          <span class="lvgl-layout-zoom-chip" id="lvglZoomLevel" aria-live="polite">100%</span>
+          <button class="btn icon-only" id="lvglBtnZoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+          <button class="btn" id="lvglBtnZoomFit">Fit</button>
+          <button class="btn" id="lvglBtnZoomReset">100%</button>
+        </div>
+        <div class="lvgl-toolbar-group" role="group" aria-label="Screen and file controls">
+          <select class="board-editor-canvas-input" id="lvglPresetSelect" aria-label="Screen preset">
+            <option value="phone">Phone 360 x 640</option>
+            <option value="dashboard">Dashboard 480 x 272</option>
+            <option value="watch">Watch 240 x 240</option>
+            <option value="panel">Panel 800 x 480</option>
+          </select>
+          <button class="btn" id="lvglBtnAddScreen">New Screen</button>
+          <button class="btn" id="lvglBtnImportGui">Import</button>
+          <button class="btn" id="lvglBtnSaveGui">Save</button>
+        </div>
+        <div class="lvgl-toolbar-group" role="group" aria-label="Clipboard and history">
+          <button class="btn lvgl-history-btn" id="lvglBtnCopy" disabled>Copy</button>
+          <button class="btn lvgl-history-btn" id="lvglBtnPaste" disabled>Paste</button>
+          <button class="btn lvgl-history-btn" id="lvglBtnDuplicate" disabled>Duplicate</button>
+          <button class="btn lvgl-history-btn" id="lvglBtnUndo" disabled>Undo</button>
+          <button class="btn lvgl-history-btn" id="lvglBtnRedo" disabled>Redo</button>
+        </div>
+        <div class="lvgl-toolbar-group" role="group" aria-label="Preview and generation">
+          <button class="btn" id="lvglBtnSimulate">Simulate</button>
+          <button class="btn" id="lvglBtnReset">Reset Layout</button>
+          <button class="btn btn-accent" id="lvglBtnGenerate">Generate Code</button>
+        </div>
       </div>
       <div class="lvgl-layout-quick-style" id="lvglQuickStyleBar">
         <div class="lvgl-layout-quick-style-field">
@@ -5139,11 +5546,11 @@ svg.chip-svg .bga-label {
   <!-- Sidebar: board select + peripheral instance list -->
   <div class="pcfg-sidebar">
     <h3>Board</h3>
-    <select class="pcfg-board-select" id="pcfgBoardSelect">
+    <select class="pcfg-board-select" id="pcfgBoardSelect" aria-label="Peripheral configurator board">
       <option value="">Loading boards...</option>
     </select>
     <h3>Peripheral Instances</h3>
-    <input class="pcfg-search" id="pcfgSearch" type="text" placeholder="Search peripherals...">
+    <input class="pcfg-search" id="pcfgSearch" type="text" placeholder="Search peripherals..." aria-label="Search peripheral instances">
     <div class="pcfg-instance-list" id="pcfgInstanceList"></div>
   </div>
 
@@ -5169,13 +5576,13 @@ svg.chip-svg .bga-label {
   <!-- Sidebar: clock tree select + node list -->
   <div class="clkcfg-sidebar">
     <h3>Clock Tree</h3>
-    <select class="clkcfg-tree-select" id="clkTreeSelect">
+    <select class="clkcfg-tree-select" id="clkTreeSelect" aria-label="Clock tree">
       <option value="">Loading...</option>
     </select>
     <button class="clkcfg-mode-btn" id="clkAllSettingsBtn">All Settings</button>
 
     <h3>Clock Nodes</h3>
-    <input class="clkcfg-search" id="clkSearch" type="text" placeholder="Search clock nodes..." hidden>
+    <input class="clkcfg-search" id="clkSearch" type="text" placeholder="Search clock nodes..." aria-label="Search clock nodes" hidden>
     <div class="clkcfg-node-list" id="clkNodeList"></div>
   </div>
 
@@ -5198,19 +5605,29 @@ svg.chip-svg .bga-label {
 <div class="tab-content" data-app-content="configurator">
 
 <!-- Configurator sub-header -->
-<div class="header" style="border-top:none;">
-  <select id="boardSelect"></select>
-  <span class="chip-name" id="chipLabel">---</span>
-  <span class="spacer"></span>
-  <span class="info" id="statsLabel">Flash: - | SRAM: - | Clock: -</span>
-  <button class="btn" id="btnLoadProject" title="Load .zpinproj project file">&#128194; Load Project</button>
-  <button class="btn" id="btnImport" title="Import existing overlay &amp; conf files">&#128229; Import</button>
-  <button class="btn" id="btnGenerate">Generate</button>
-  <button class="btn" id="btnSaveProject" title="Save project file (.zpinproj)">&#128190; Save Project</button>
-  <button class="btn btn-accent" id="btnSave">Save to Project</button>
+<div class="header configurator-toolbar" style="border-top:none;">
+  <div class="configurator-context">
+    <label class="configurator-context-label" for="boardSelect">Board</label>
+    <select id="boardSelect" aria-label="Target board"></select>
+    <span class="chip-name" id="chipLabel">---</span>
+    <span class="info" id="statsLabel">Flash: - | SRAM: - | Clock: -</span>
+  </div>
+  <div class="configurator-actions" aria-label="Pin configurator file actions">
+    <button class="btn" id="btnLoadProject" title="Load a .zpinproj editor-state file">Load Project File</button>
+    <button class="btn" id="btnImport" title="Import existing overlay and prj.conf files">Import Config</button>
+    <button class="btn" id="btnGenerate" title="Generate Zephyr configuration files">Generate Files</button>
+    <button class="btn" id="btnSaveProject" title="Save editor state as a .zpinproj file">Save Project File</button>
+    <button class="btn btn-accent" id="btnSave" title="Write generated files into a Zephyr project directory">Write to Zephyr Project</button>
+  </div>
 </div>
 
 <div class="config-health-panel" id="configHealthPanel"></div>
+
+<div class="pin-mobile-nav" id="pinMobileNav" aria-label="Pin configurator panes">
+  <button type="button" data-pin-pane="peripherals" aria-controls="periphPanel" aria-pressed="false">Peripherals</button>
+  <button type="button" data-pin-pane="canvas" aria-controls="chipArea" aria-pressed="true">Chip</button>
+  <button type="button" data-pin-pane="inspector" aria-controls="configPanel" aria-pressed="false">Inspector</button>
+</div>
 
 <!-- ─── Main ────────────────────────────────────────────────── -->
 <div class="main" id="mainLayout">
@@ -5230,9 +5647,10 @@ svg.chip-svg .bga-label {
       <div class="pin-summary-header" id="pinSummaryHeader">
         <div>
           <div class="pin-summary-title">Used Pins</div>
-          <div class="pin-summary-count" id="pinSummaryCount">0 configured pin(s)</div>
+          <div class="pin-summary-count" id="pinSummaryCount" aria-live="polite">0 configured pins</div>
         </div>
         <div class="pin-summary-spacer"></div>
+        <button class="pin-summary-toggle" id="pinSummaryToggle" type="button" aria-expanded="false" aria-controls="pinSummaryBodyContainer" title="Expand used pins summary">+</button>
         <div class="pin-summary-export">
           <select id="pinSummaryExportFormat" aria-label="Pin summary export format">
             <option value="md">Markdown</option>
@@ -5245,7 +5663,7 @@ svg.chip-svg .bga-label {
           <button id="pinSummaryExportBtn" type="button">Export</button>
         </div>
       </div>
-      <div class="pin-summary-body">
+      <div class="pin-summary-body" id="pinSummaryBodyContainer">
         <table class="pin-summary-table">
           <thead>
             <tr>
@@ -5292,7 +5710,7 @@ svg.chip-svg .bga-label {
     <pre id="outputPre">Click "Generate" to see the DTS overlay.</pre>
     <div class="output-files-view" id="outputFilesView" hidden>
       <div class="output-files-sidebar">
-        <input class="output-files-search" id="outputFilesSearch" type="search" placeholder="Filter generated files">
+        <input class="output-files-search" id="outputFilesSearch" type="search" placeholder="Filter generated files" aria-label="Filter generated files">
         <div id="outputFilesList"></div>
       </div>
       <div class="output-files-editor-shell">
@@ -5445,7 +5863,7 @@ svg.chip-svg .bga-label {
 
     <div class="board-editor-drafts">
       <h3>Saved Drafts</h3>
-      <input class="board-editor-search" id="boardEditorDraftSearch" type="text" placeholder="Search saved drafts..." hidden>
+      <input class="board-editor-search" id="boardEditorDraftSearch" type="text" placeholder="Search saved drafts..." aria-label="Search saved board drafts" hidden>
       <div class="board-editor-draft-list" id="boardEditorDraftList">
         <div class="empty-state" style="padding: 18px 12px;">No saved board drafts yet.</div>
       </div>
@@ -5467,8 +5885,8 @@ svg.chip-svg .bga-label {
         <div class="board-editor-canvas-panel">
           <div class="board-editor-canvas-toolbar">
             <div class="board-editor-canvas-form">
-              <input class="board-editor-canvas-input" id="boardEditorDeviceLibrarySearch" type="text" placeholder="Search Zephyr catalog and parsed PDFs...">
-              <select class="board-editor-canvas-input" id="boardEditorDeviceLibraryFilter">
+              <input class="board-editor-canvas-input" id="boardEditorDeviceLibrarySearch" type="text" placeholder="Search Zephyr catalog and parsed PDFs..." aria-label="Search device library">
+              <select class="board-editor-canvas-input" id="boardEditorDeviceLibraryFilter" aria-label="Device library filter">
                 <option value="all">All Library Items</option>
                 <option value="zephyr">Zephyr Catalog</option>
                 <option value="sensor">Sensors</option>
@@ -5476,12 +5894,12 @@ svg.chip-svg .bga-label {
                 <option value="mcu">MCU Modules</option>
                 <option value="parsed">Parsed PDFs</option>
               </select>
-              <select class="board-editor-canvas-input" id="boardEditorDeviceLibrary">
+              <select class="board-editor-canvas-input" id="boardEditorDeviceLibrary" aria-label="Device library item">
                 <option value="">Zephyr catalog and parsed PDFs</option>
               </select>
               <button class="btn" id="boardEditorBtnAddLibrary">Add From Library</button>
-              <input class="board-editor-canvas-input" id="boardEditorDeviceName" type="text" placeholder="Device name, e.g. GPS module">
-              <input class="board-editor-canvas-input" id="boardEditorDevicePins" type="text" placeholder="Pins, comma separated: VCC, GND, TX, RX">
+              <input class="board-editor-canvas-input" id="boardEditorDeviceName" type="text" placeholder="Device name, e.g. GPS module" aria-label="External device name">
+              <input class="board-editor-canvas-input" id="boardEditorDevicePins" type="text" placeholder="Pins, comma separated: VCC, GND, TX, RX" aria-label="External device pins">
               <button class="btn" id="boardEditorBtnAddDevice">Add Device</button>
             </div>
             <div class="board-editor-canvas-actions">
@@ -5500,7 +5918,7 @@ svg.chip-svg .bga-label {
             <div class="board-editor-canvas-empty">The selected MCU package and external devices will appear here once the Board Editor JSON is valid.</div>
           </div>
         </div>
-        <textarea class="board-editor-json" id="boardEditorJson" spellcheck="false" placeholder="Board JSON will appear here..."></textarea>
+        <textarea class="board-editor-json" id="boardEditorJson" spellcheck="false" placeholder="Board JSON will appear here..." aria-label="Board definition JSON"></textarea>
       </div>
     </div>
   </div>
@@ -5516,7 +5934,7 @@ svg.chip-svg .bga-label {
   <!-- Left sidebar: upload + parsed jobs -->
   <div class="pkg-sidebar">
     <h3>Upload Datasheet</h3>
-    <div class="pkg-upload-area" id="pdfUploadArea">
+    <div class="pkg-upload-area" id="pdfUploadArea" role="button" tabindex="0" aria-label="Upload MCU datasheet PDF">
       <div class="upload-icon">&#128196;</div>
       <div>Drop PDF here or click to browse</div>
       <div class="upload-hint">Upload MCU PDFs here for package extraction and artifact generation.</div>
@@ -5526,7 +5944,7 @@ svg.chip-svg .bga-label {
     <h3>&#128270; MCU Lookup</h3>
     <div class="pkg-mcu-lookup">
       <div style="display:flex;gap:6px;margin-bottom:8px;">
-        <input type="text" id="mcuPartInput" placeholder="e.g. MSPM0G3507, STM32F401RE"
+        <input type="text" id="mcuPartInput" placeholder="e.g. MSPM0G3507, STM32F401RE" aria-label="MCU part number"
                style="flex:1;padding:6px 8px;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:var(--radius);font-size:12px;">
         <button class="btn" id="mcuBtnLookup" style="font-size:12px;padding:4px 10px;">Lookup</button>
       </div>
@@ -5568,7 +5986,7 @@ svg.chip-svg .bga-label {
   <!-- Left sidebar: upload + identify + parsed jobs -->
   <div class="sns-sidebar">
     <h3>Upload Sensor Datasheet</h3>
-    <div class="sns-upload-area" id="snsUploadArea">
+    <div class="sns-upload-area" id="snsUploadArea" role="button" tabindex="0" aria-label="Upload sensor datasheet PDF">
       <div class="upload-icon">&#128196;</div>
       <div>Drop PDF here or click to browse</div>
       <div class="upload-hint">Supports sensor &amp; IC datasheets</div>
@@ -5578,7 +5996,7 @@ svg.chip-svg .bga-label {
     <h3>&#128270; Sensor Identify</h3>
     <div class="sns-identify">
       <div class="sns-id-row">
-        <input type="text" id="snsPartInput" placeholder="e.g. BME280, LIS3DH, MAX31855">
+        <input type="text" id="snsPartInput" placeholder="e.g. BME280, LIS3DH, MAX31855" aria-label="Sensor or IC part number">
         <button class="btn" id="snsBtnIdentify" style="font-size:12px;padding:4px 10px;">Identify</button>
       </div>
       <div class="sns-id-result" id="snsIdResult"></div>
@@ -5616,7 +6034,7 @@ svg.chip-svg .bga-label {
     <h3>Catalog Source</h3>
     <div class="zcatalog-controls">
       <div class="path-input-row">
-        <input type="text" id="zephyrCatalogRoot" placeholder="Zephyr root, e.g. C:\GIT\WORK\codelayer\locator_base\zephyr">
+        <input type="text" id="zephyrCatalogRoot" aria-label="Zephyr source tree root" placeholder="Zephyr root, e.g. C:\GIT\WORK\codelayer\locator_base\zephyr">
         <button class="btn" type="button" id="btnBrowseZephyrCatalogRoot">Browse</button>
       </div>
       <div class="zcatalog-actions">
@@ -5625,13 +6043,13 @@ svg.chip-svg .bga-label {
     </div>
     <h3>Filters</h3>
     <div class="zcatalog-controls">
-      <select id="zephyrCatalogKind">
+      <select id="zephyrCatalogKind" aria-label="Catalog item type">
         <option value="all">All Items</option>
         <option value="mcu">MCUs</option>
         <option value="sensor">Sensors</option>
         <option value="display">Displays</option>
       </select>
-      <input type="text" id="zephyrCatalogSearch" placeholder="Search by name, compatible, vendor, or board...">
+      <input type="text" id="zephyrCatalogSearch" placeholder="Search by name, compatible, vendor, or board..." aria-label="Search Zephyr catalog">
     </div>
     <div class="zcatalog-summary" id="zephyrCatalogSummary">Load the local Zephyr tree to browse supported boards and sensor bindings.</div>
     <div class="zcatalog-list" id="zephyrCatalogList"></div>
@@ -5643,6 +6061,7 @@ svg.chip-svg .bga-label {
   </div>
 </div>
 </div><!-- /tab zephyr-catalog -->
+</main>
 
 <!-- ─── Save dialog ─────────────────────────────────────────── -->
 <div class="modal-backdrop" id="saveModal">
@@ -5719,13 +6138,13 @@ svg.chip-svg .bga-label {
 
     <!-- Upload files tab -->
     <div class="imp-panel active" data-imp-panel="files">
-      <div class="imp-drop-zone" id="impDropOverlay">
+      <div class="imp-drop-zone" id="impDropOverlay" role="button" tabindex="0" aria-label="Upload an overlay file">
         <div class="upload-icon">&#128196;</div>
         <div>Drop <b>.overlay</b> file or click to browse</div>
         <div class="upload-hint" id="impOverlayName">No file selected</div>
         <input type="file" id="impOverlayFile" accept=".overlay,.dts" style="display:none;">
       </div>
-      <div class="imp-drop-zone" id="impDropConf" style="margin-top:8px;">
+      <div class="imp-drop-zone" id="impDropConf" role="button" tabindex="0" aria-label="Upload a prj.conf file" style="margin-top:8px;">
         <div class="upload-icon">&#9881;</div>
         <div>Drop <b>.conf</b> / <b>prj.conf</b> or click to browse</div>
         <div class="upload-hint" id="impConfName">No file selected</div>
@@ -5768,7 +6187,7 @@ svg.chip-svg .bga-label {
 </div>
 
 <!-- ─── Toast ───────────────────────────────────────────────── -->
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script src="main.js?v=20260531x"></script>
   <script src="package-manager-live.js?v=20260531zb"></script>

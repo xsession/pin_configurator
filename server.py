@@ -35,8 +35,11 @@ from werkzeug.utils import secure_filename
 
 # Ensure package is importable when run directly
 _HERE = pathlib.Path(__file__).resolve().parent
+_SRC = _HERE / "src"
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
+if str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
 
 from board_schema import board_to_frontend
 from boards import BOARDS

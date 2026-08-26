@@ -815,6 +815,8 @@ let pinSummaryOverlayState = {
   width: null,
   height: null,
   initialized: false,
+  collapsed: true,
+  collapsePreference: null,
 };
 let pinSummaryOverlayPointerState = null;
 let pinSummarySortState = {
@@ -905,6 +907,7 @@ const pinSummaryBody = $("#pinSummaryBody");
 const pinSummaryEmpty = $("#pinSummaryEmpty");
 const pinSummaryExportFormat = $("#pinSummaryExportFormat");
 const pinSummaryExportBtn = $("#pinSummaryExportBtn");
+const pinSummaryToggle = $("#pinSummaryToggle");
 const pinSummaryResizeHandle = $("#pinSummaryResizeHandle");
 const outputBar    = $("#outputBar");
 const outputTabs   = $("#outputBar .output-tabs");
@@ -1737,7 +1740,7 @@ function buildExternalDeviceSection() {
 
     return `
       <div class="device-row ${state.selected ? "selected" : ""} ${disabled ? "disabled" : ""}">
-        <div class="device-toggle-row">
+        <label class="device-toggle-row">
           <input type="checkbox" data-device-toggle="${escapeHtml(device.id)}" ${state.selected ? "checked" : ""} ${disabled ? "disabled" : ""}>
           <div class="device-copy">
             <div class="device-title-row">
@@ -1748,7 +1751,7 @@ function buildExternalDeviceSection() {
             ${requiredSignals}
             ${notes}
           </div>
-        </div>
+        </label>
         <label class="device-bus-label">
           Bus
           <select data-device-bus="${escapeHtml(device.id)}" ${disabled ? "disabled" : ""}>
@@ -3167,6 +3170,22 @@ function zephyrCatalogRender() {
   zephyrCatalogRenderDetail();
 }
 
+
+const APP_SECTION_META = {
+  modules: ["Module Configurator", "Configure Zephyr modules and generate project-ready settings."],
+  peripherals: ["Peripheral Configurator", "Tune board peripheral instances and their runtime parameters."],
+  clock: ["Clock Configurator", "Inspect clock paths, sources, dividers, and derived frequencies."],
+  interrupts: ["Interrupt Configurator", "Review interrupt-sensitive paths, priorities, and latency risks."],
+  protocols: ["Protocol Editor", "Compose Bluetooth, USB, and serial interface building blocks."],
+  configurator: ["Pin Configurator", "Assign pin functions, inspect conflicts, and generate Zephyr files."],
+  "board-editor": ["Board Editor", "Edit, validate, preview, and reuse board definitions."],
+  "lvgl-layout": ["LVGL Layout", "Design embedded screens visually and generate starter LVGL code."],
+  "arduino-workspace": ["Arduino Importer", "Analyze Arduino projects and prepare a Zephyr migration workspace."],
+  packages: ["Package Manager", "Extract MCU package data and generate board and CAD artifacts."],
+  sensors: ["Sensor Parser", "Extract register maps and code scaffolding from sensor datasheets."],
+  "zephyr-catalog": ["Zephyr Catalog", "Browse local boards, sensors, displays, and binding metadata."],
+};
+
 function updateAppTabOverflowState() {
   const tabStrip = document.querySelector(".app-tabs");
   if (!tabStrip) return;
@@ -3181,6 +3200,11 @@ function activateAppTab(target) {
   $$(".tab-content").forEach((content) => content.classList.toggle("active", content.dataset.appContent === target));
   const selector = document.getElementById("appTabSelect");
   if (selector && selector.value !== target) selector.value = target;
+  const [sectionTitle, sectionDescription] = APP_SECTION_META[target] || [target, ""];
+  const titleEl = document.getElementById("appSectionTitle");
+  const descriptionEl = document.getElementById("appSectionDescription");
+  if (titleEl) titleEl.textContent = sectionTitle;
+  if (descriptionEl) descriptionEl.textContent = sectionDescription;
   const activeTabButton = document.querySelector(`.app-tab[data-app-tab="${target}"]`);
   activeTabButton?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   window.setTimeout(updateAppTabOverflowState, 220);
@@ -3205,6 +3229,7 @@ async function openAppTab(target) {
   }
   if (target === "lvgl-layout") {
     lvglRender();
+    window.requestAnimationFrame(() => window.LvglUi?.fitCanvasView?.());
   }
   if (target === "protocols") {
     protocolRender();
@@ -6636,10 +6661,34 @@ function togglePinSummarySort(key) {
   renderPinSummaryOverlay();
 }
 
+
+function setPinSummaryCollapsed(collapsed, remember = false) {
+  if (!pinSummaryOverlay) return;
+  pinSummaryOverlayState.collapsed = Boolean(collapsed);
+  if (remember) pinSummaryOverlayState.collapsePreference = pinSummaryOverlayState.collapsed;
+  pinSummaryOverlay.classList.toggle("is-collapsed", pinSummaryOverlayState.collapsed);
+  pinSummaryToggle?.setAttribute("aria-expanded", String(!pinSummaryOverlayState.collapsed));
+  if (pinSummaryToggle) {
+    pinSummaryToggle.textContent = pinSummaryOverlayState.collapsed ? "+" : "-";
+    pinSummaryToggle.title = pinSummaryOverlayState.collapsed ? "Expand used pins summary" : "Collapse used pins summary";
+    pinSummaryToggle.setAttribute("aria-label", pinSummaryToggle.title);
+  }
+  if (!pinSummaryOverlayState.collapsed) applyPinSummaryOverlayLayout();
+}
+
+function syncPinSummaryCollapsed(rowCount) {
+  const automaticState = rowCount === 0;
+  const nextState = pinSummaryOverlayState.collapsePreference === null
+    ? automaticState
+    : pinSummaryOverlayState.collapsePreference;
+  setPinSummaryCollapsed(nextState, false);
+}
+
 function renderPinSummaryOverlay() {
   if (!pinSummaryBody || !pinSummaryEmpty || !pinSummaryCount) return;
   const rows = pinSummaryRows();
-  pinSummaryCount.textContent = `${rows.length} configured pin(s)`;
+  pinSummaryCount.textContent = `${rows.length} configured ${rows.length === 1 ? "pin" : "pins"}`;
+  syncPinSummaryCollapsed(rows.length);
   pinSummaryBody.innerHTML = rows.map((row) => `
     <tr>
       <td>${escapeHtml(row.pinLabel)}</td>
@@ -7638,6 +7687,7 @@ function selectPin(pinNum) {
   selectedPin = pinNum;
   renderChip();
   renderConfigPanel();
+  if (pinMobileMedia.matches) pinActivateMobilePane("inspector");
 }
 
 function renderConfigPanel() {
@@ -7747,11 +7797,11 @@ function renderConfigPanel() {
 
   // Pin properties
   const props = state.props || {};
-  html += `<div class="config-section"><label>Pin Properties</label>
-    <div class="prop-row"><input type="checkbox" id="propPullUp" ${props.bias_pull_up ? 'checked' : ''}> <span>Pull-up</span></div>
-    <div class="prop-row"><input type="checkbox" id="propPullDown" ${props.bias_pull_down ? 'checked' : ''}> <span>Pull-down</span></div>
-    <div class="prop-row"><input type="checkbox" id="propOpenDrain" ${props.drive_open_drain ? 'checked' : ''}> <span>Open-drain</span></div>
-    <div class="prop-row"><input type="checkbox" id="propInputEn" ${props.input_enable ? 'checked' : ''}> <span>Input enable</span></div>
+  html += `<div class="config-section"><div class="config-section-title">Pin Properties</div>
+    <label class="prop-row checkbox-row"><input type="checkbox" id="propPullUp" ${props.bias_pull_up ? 'checked' : ''}> <span>Pull-up</span></label>
+    <label class="prop-row checkbox-row"><input type="checkbox" id="propPullDown" ${props.bias_pull_down ? 'checked' : ''}> <span>Pull-down</span></label>
+    <label class="prop-row checkbox-row"><input type="checkbox" id="propOpenDrain" ${props.drive_open_drain ? 'checked' : ''}> <span>Open-drain</span></label>
+    <label class="prop-row checkbox-row"><input type="checkbox" id="propInputEn" ${props.input_enable ? 'checked' : ''}> <span>Input enable</span></label>
   </div>`;
 
   // PINCM info
@@ -8276,9 +8326,171 @@ async function loadProjectFile(filePath) {
   toast(`Project loaded (${Object.keys(pinStates).length} pin(s))`);
 }
 
+
+const UX_INTERACTIVE_CARD_SELECTOR = [
+  ".output-tab", ".imp-tab", ".periph-item", ".af-list li", ".pcfg-instance-item",
+  ".clkcfg-node-item", ".pkg-job-item", ".sns-job-item", ".board-editor-draft-item",
+].join(",");
+
+function ensureControlAccessibleName(control) {
+  if (!(control instanceof HTMLElement)) return;
+  if (control.getAttribute("aria-label") || control.getAttribute("aria-labelledby") || control.getAttribute("title") || control.labels?.length) return;
+  const field = control.closest(".lvgl-layout-field, .proto-editor-field, .cfg-row, .path-input-row, .sns-id-row, .device-toggle-row");
+  const fieldLabel = field?.querySelector("label, .cfg-name, .device-title")?.textContent?.trim();
+  const fallback = fieldLabel || control.getAttribute("placeholder") || control.id?.replace(/([a-z])([A-Z])/g, "$1 $2");
+  if (fallback) control.setAttribute("aria-label", fallback);
+}
+
+function decorateInteractiveElement(element) {
+  if (!(element instanceof HTMLElement)) return;
+  if (!element.hasAttribute("tabindex")) element.tabIndex = 0;
+  if (!element.hasAttribute("role")) element.setAttribute("role", element.classList.contains("output-tab") || element.classList.contains("imp-tab") ? "tab" : "button");
+  const selected = element.classList.contains("active") || element.classList.contains("selected");
+  const role = element.getAttribute("role");
+  if (role === "tab" || role === "option") element.setAttribute("aria-selected", String(selected));
+  else element.setAttribute("aria-current", String(selected));
+}
+
+function decorateUxSubtree(root = document) {
+  if (root instanceof Element && root.matches(UX_INTERACTIVE_CARD_SELECTOR)) decorateInteractiveElement(root);
+  root.querySelectorAll?.(UX_INTERACTIVE_CARD_SELECTOR).forEach(decorateInteractiveElement);
+  if (root instanceof Element && root.matches("input, select, textarea")) ensureControlAccessibleName(root);
+  root.querySelectorAll?.("input, select, textarea").forEach(ensureControlAccessibleName);
+}
+
+function installDynamicKeyboardSupport() {
+  decorateUxSubtree(document);
+  document.addEventListener("keydown", (event) => {
+    const target = event.target instanceof Element ? event.target.closest(UX_INTERACTIVE_CARD_SELECTOR + ", .pkg-upload-area, .sns-upload-area, .imp-drop-zone") : null;
+    if (!target || event.target !== target || !["Enter", " "].includes(event.key)) return;
+    event.preventDefault();
+    target.click();
+  });
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      if (mutation.type === "attributes") {
+        if (mutation.target instanceof Element && mutation.target.matches(UX_INTERACTIVE_CARD_SELECTOR)) {
+          decorateInteractiveElement(mutation.target);
+        }
+        return;
+      }
+      mutation.addedNodes.forEach((node) => {
+        if (node instanceof Element) decorateUxSubtree(node);
+      });
+    });
+  });
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+}
+
+const pinMobileMedia = window.matchMedia("(max-width: 760px)");
+let pinMobilePane = "canvas";
+
+function pinActivateMobilePane(pane = "canvas", focusButton = false) {
+  if (!["peripherals", "canvas", "inspector"].includes(pane)) return;
+  pinMobilePane = pane;
+  const layout = document.getElementById("mainLayout");
+  if (layout) layout.dataset.mobilePane = pane;
+  document.querySelectorAll("[data-pin-pane]").forEach((button) => {
+    const active = button.dataset.pinPane === pane;
+    button.setAttribute("aria-pressed", String(active));
+    if (focusButton && active) button.focus();
+  });
+}
+
+function syncPinMobileLayout() {
+  const layout = document.getElementById("mainLayout");
+  if (!layout) return;
+  if (pinMobileMedia.matches) pinActivateMobilePane(pinMobilePane);
+  else delete layout.dataset.mobilePane;
+}
+
+function installPinMobileNavigation() {
+  document.querySelectorAll("[data-pin-pane]").forEach((button) => {
+    button.addEventListener("click", () => pinActivateMobilePane(button.dataset.pinPane));
+    button.addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      const buttons = [...document.querySelectorAll("[data-pin-pane]")];
+      const index = buttons.indexOf(button);
+      let next = index;
+      if (event.key === "ArrowLeft") next = Math.max(0, index - 1);
+      if (event.key === "ArrowRight") next = Math.min(buttons.length - 1, index + 1);
+      if (event.key === "Home") next = 0;
+      if (event.key === "End") next = buttons.length - 1;
+      event.preventDefault();
+      pinActivateMobilePane(buttons[next]?.dataset.pinPane, true);
+    });
+  });
+  pinMobileMedia.addEventListener?.("change", syncPinMobileLayout);
+  window.addEventListener("resize", syncPinMobileLayout, { passive: true });
+  syncPinMobileLayout();
+}
+
+window.pinUiuxActivatePane = pinActivateMobilePane;
+
+function installModalAccessibility() {
+  let lastFocused = null;
+  const syncModal = (backdrop) => {
+    const open = backdrop.classList.contains("show");
+    backdrop.setAttribute("aria-hidden", String(!open));
+    const dialog = backdrop.querySelector(".modal");
+    if (!dialog) return;
+    dialog.setAttribute("role", "dialog");
+    dialog.setAttribute("aria-modal", "true");
+    const title = dialog.querySelector("h1, h2, h3");
+    if (title) {
+      if (!title.id) title.id = `${backdrop.id || "modal"}Title`;
+      dialog.setAttribute("aria-labelledby", title.id);
+    }
+    if (open) {
+      lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      window.requestAnimationFrame(() => {
+        const initial = dialog.querySelector("input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex='-1'])");
+        initial?.focus();
+      });
+    } else if (lastFocused?.isConnected) {
+      lastFocused.focus();
+      lastFocused = null;
+    }
+  };
+
+  document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+    syncModal(backdrop);
+    new MutationObserver(() => syncModal(backdrop)).observe(backdrop, { attributes: true, attributeFilter: ["class"] });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const backdrop = [...document.querySelectorAll(".modal-backdrop.show")].pop();
+    if (!backdrop) return;
+    const dialog = backdrop.querySelector(".modal");
+    if (event.key === "Escape") {
+      const cancel = dialog?.querySelector("[id*='Cancel'], [data-modal-close]");
+      if (cancel instanceof HTMLElement) cancel.click();
+      else backdrop.classList.remove("show");
+      return;
+    }
+    if (event.key !== "Tab" || !dialog) return;
+    const focusable = [...dialog.querySelectorAll("button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])")]
+      .filter((element) => element.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+}
+
 // ── Event wiring ─────────────────────────────────────────────────────
 
 document.addEventListener("DOMContentLoaded", () => {
+  installDynamicKeyboardSupport();
+  installModalAccessibility();
+  installPinMobileNavigation();
+  activateAppTab(document.getElementById("appTabSelect")?.value || "modules");
   loadBoardList();
   initBoardEditor();
   lvglInit();
@@ -8525,6 +8737,10 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#zoomReset").addEventListener("click", zoomReset);
   $("#zoomFit").addEventListener("click", zoomFit);
   pinSummaryExportBtn?.addEventListener("click", exportPinSummary);
+  pinSummaryToggle?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setPinSummaryCollapsed(!pinSummaryOverlayState.collapsed, true);
+  });
   ensureChipAreaFitObserver();
   ensurePinSummaryOverlayInteractions();
   ensureSidePanelInteractions();
@@ -9371,7 +9587,9 @@ async function modInit() {
       }
     }
 
+    modActiveId = modModules[0]?.id || null;
     modRenderSidebar();
+    if (modActiveId) modSelectModule(modActiveId);
 
     // Search filter
     const search = document.getElementById("modSearch");
@@ -9399,15 +9617,21 @@ function modRenderSidebar(filter = "") {
     const changed = modCountChanged(m.id);
     return `
       <div class="modcfg-module-item ${m.id === modActiveId ? 'active' : ''} ${enabled ? 'enabled' : ''}"
-           data-mod-id="${m.id}">
+           data-mod-id="${m.id}" role="option" tabindex="${m.id === modActiveId ? '0' : '-1'}"
+           aria-selected="${m.id === modActiveId ? 'true' : 'false'}"
+           aria-label="${escapeHtml(m.name)}, ${optCount} options, ${enabled ? 'enabled' : 'disabled'}">
         <div class="mod-icon">${m.icon || '📦'}</div>
         <div class="mod-label">
           ${m.name}
           ${changed > 0 ? `<span class="mod-changed-dot" title="${changed} changed">●</span>` : ''}
         </div>
         <div class="mod-badge">${optCount}</div>
-        <input type="checkbox" class="mod-enable-cb" data-mod-enable="${m.id}"
-               ${enabled ? 'checked' : ''} title="Enable ${m.name} in output">
+        <label class="checkbox-hit-target mod-enable-target" title="Enable ${escapeHtml(m.name)} in output">
+          <input type="checkbox" class="mod-enable-cb" data-mod-enable="${m.id}"
+                 ${enabled ? 'checked' : ''}
+                 aria-label="Enable ${escapeHtml(m.name)} in generated output"
+                 tabindex="${m.id === modActiveId ? '0' : '-1'}">
+        </label>
       </div>`;
   }).join("");
 
@@ -9415,12 +9639,39 @@ function modRenderSidebar(filter = "") {
   list.querySelectorAll(".modcfg-module-item").forEach(el => {
     el.addEventListener("click", (e) => {
       // Don't select when clicking the checkbox itself
-      if (e.target.classList.contains("mod-enable-cb")) return;
+      if (e.target.closest(".mod-enable-target")) return;
       const id = el.dataset.modId;
       modActiveId = id;
       modSelectModule(id);
-      list.querySelectorAll(".modcfg-module-item").forEach(e2 =>
-        e2.classList.toggle("active", e2.dataset.modId === id));
+      list.querySelectorAll(".modcfg-module-item").forEach(e2 => {
+        const active = e2.dataset.modId === id;
+        e2.classList.toggle("active", active);
+        e2.setAttribute("aria-selected", String(active));
+        e2.tabIndex = active ? 0 : -1;
+        const checkbox = e2.querySelector(".mod-enable-cb");
+        if (checkbox) checkbox.tabIndex = active ? 0 : -1;
+      });
+    });
+  });
+
+  list.querySelectorAll(".modcfg-module-item").forEach(el => {
+    el.addEventListener("keydown", (event) => {
+      if (event.target !== el) return;
+      const items = [...list.querySelectorAll(".modcfg-module-item")];
+      const index = items.indexOf(el);
+      let nextIndex = index;
+      if (event.key === "ArrowDown") nextIndex = Math.min(items.length - 1, index + 1);
+      else if (event.key === "ArrowUp") nextIndex = Math.max(0, index - 1);
+      else if (event.key === "Home") nextIndex = 0;
+      else if (event.key === "End") nextIndex = items.length - 1;
+      else if (["Enter", " "].includes(event.key)) {
+        event.preventDefault();
+        el.click();
+        return;
+      } else return;
+      event.preventDefault();
+      items[nextIndex]?.click();
+      items[nextIndex]?.focus();
     });
   });
 
@@ -9471,7 +9722,7 @@ function modSelectModule(id) {
       <button class="btn" id="modResetBtn">⟲ Reset Module</button>
       <button class="btn" id="modEnableBtn">${modEnabled[id] ? '✓ Enabled' : '○ Enable'}</button>
       <span class="spacer"></span>
-      <label style="font-size:12px;display:flex;align-items:center;gap:6px;">
+      <label class="checkbox-hit-target checkbox-hit-target-wide" style="font-size:12px;">
         <input type="checkbox" id="modFullOverlay"> Full overlay
       </label>
       <button class="btn btn-primary" id="modGenerateAllBtn">⚡ Generate All (0)</button>
@@ -9518,7 +9769,7 @@ function modRenderBody(mod) {
     const rows = cat.options.map(opt => modRenderOption(opt, vals, defs)).join("");
     return `
       <div class="cfg-group" data-cat="${cat.id}">
-        <div class="cfg-group-header">
+        <div class="cfg-group-header" role="button" tabindex="0" aria-expanded="true">
           <span class="chevron">▼</span>
           ${cat.title}
           <span class="group-count">${cat.options.length} options</span>
@@ -9529,8 +9780,15 @@ function modRenderBody(mod) {
 
   // Collapsible groups
   body.querySelectorAll(".cfg-group-header").forEach(hdr => {
-    hdr.addEventListener("click", () => {
-      hdr.parentElement.classList.toggle("collapsed");
+    const toggleGroup = () => {
+      const collapsed = hdr.parentElement.classList.toggle("collapsed");
+      hdr.setAttribute("aria-expanded", String(!collapsed));
+    };
+    hdr.addEventListener("click", toggleGroup);
+    hdr.addEventListener("keydown", (event) => {
+      if (!["Enter", " "].includes(event.key)) return;
+      event.preventDefault();
+      toggleGroup();
     });
   });
 
@@ -9568,19 +9826,20 @@ function modRenderBody(mod) {
 function modRenderOption(opt, vals, defs) {
   const val = vals[opt.key] ?? opt.default;
   const changed = val !== defs[opt.key];
+  const controlLabel = escapeHtml(`${opt.key}${opt.help ? `. ${opt.help}` : ""}`);
   let inputHtml = "";
 
   if (opt.type === "bool") {
-    inputHtml = `<input type="checkbox" data-cfg-key="${opt.key}" ${val ? "checked" : ""}>`;
+    inputHtml = `<label class="checkbox-hit-target"><input type="checkbox" data-cfg-key="${opt.key}" aria-label="${controlLabel}" ${val ? "checked" : ""}></label>`;
   } else if (opt.type === "int") {
-    inputHtml = `<input type="number" data-cfg-key="${opt.key}" value="${val}">`;
+    inputHtml = `<input type="number" data-cfg-key="${opt.key}" value="${val}" aria-label="${controlLabel}">`;
   } else if (opt.type === "choice") {
     const opts = (opt.choices || []).map(c =>
       `<option value="${c}" ${c === String(val) ? 'selected' : ''}>${c}</option>`
     ).join("");
-    inputHtml = `<select data-cfg-key="${opt.key}">${opts}</select>`;
+    inputHtml = `<select data-cfg-key="${opt.key}" aria-label="${controlLabel}">${opts}</select>`;
   } else {
-    inputHtml = `<input type="text" data-cfg-key="${opt.key}" value="${val}">`;
+    inputHtml = `<input type="text" data-cfg-key="${opt.key}" value="${escapeHtml(String(val))}" aria-label="${controlLabel}">`;
   }
 
   return `
@@ -9904,7 +10163,7 @@ function pcfgRenderBody(inst) {
     const rows = grp.props.map(prop => pcfgRenderProp(prop, vals, defs)).join("");
     return `
       <div class="cfg-group" data-cat="${grp.id}">
-        <div class="cfg-group-header">
+        <div class="cfg-group-header" role="button" tabindex="0" aria-expanded="true">
           <span class="chevron">▼</span>
           ${grp.title}
           <span class="group-count">${grp.props.length} properties</span>
@@ -9915,8 +10174,15 @@ function pcfgRenderBody(inst) {
 
   // Collapsible groups
   body.querySelectorAll(".cfg-group-header").forEach(hdr => {
-    hdr.addEventListener("click", () => {
-      hdr.parentElement.classList.toggle("collapsed");
+    const toggleGroup = () => {
+      const collapsed = hdr.parentElement.classList.toggle("collapsed");
+      hdr.setAttribute("aria-expanded", String(!collapsed));
+    };
+    hdr.addEventListener("click", toggleGroup);
+    hdr.addEventListener("keydown", (event) => {
+      if (!["Enter", " "].includes(event.key)) return;
+      event.preventDefault();
+      toggleGroup();
     });
   });
 
@@ -9966,7 +10232,7 @@ function pcfgRenderProp(prop, vals, defs) {
     : '';
 
   if (prop.type === "bool") {
-    inputHtml = `<input type="checkbox" data-pcfg-key="${prop.key}" ${val ? "checked" : ""}>`;
+    inputHtml = `<label class="checkbox-hit-target"><input type="checkbox" data-pcfg-key="${prop.key}" aria-label="${escapeHtml(prop.label || prop.key)}" ${val ? "checked" : ""}></label>`;
   } else if (prop.type === "int") {
     inputHtml = `<input type="number" data-pcfg-key="${prop.key}" value="${val}">`;
   } else if (prop.type === "choice") {
@@ -10377,8 +10643,8 @@ function clkBuildPropertyRows(props) {
     html += `<div class="cfg-value">`;
 
     if (prop.type === "bool") {
-      html += `<label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-        <input type="checkbox" data-clk-key="${prop.key}" ${val ? "checked" : ""} style="accent-color:var(--accent);width:16px;height:16px;">
+      html += `<label class="checkbox-hit-target checkbox-hit-target-wide">
+        <input type="checkbox" data-clk-key="${prop.key}" aria-label="${escapeHtml(prop.label || prop.key)}" ${val ? "checked" : ""} style="accent-color:var(--accent);">
         <span style="font-size:13px;">${val ? "Enabled" : "Disabled"}</span>
       </label>`;
     } else if (prop.type === "choice") {

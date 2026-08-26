@@ -82,8 +82,8 @@ def test_lvgl_frontend_scripts_expose_new_contract_points():
     build_js = LVGL_BUILD_JS.read_text(encoding="utf-8")
     ui_js = LVGL_UI_JS.read_text(encoding="utf-8")
 
-    assert "lvgl:ui_layout_validation.md" in main_js
-    assert "lvgl:style_schema.json" in main_js
+    assert "lvgl/ui_layout_validation.md" in main_js
+    assert "lvgl/style_schema.json" in main_js
     assert "selectedStyleId" in model_js
     assert "resolveNodeVisual" in model_js
     assert "ui_init_shared_styles" in build_js

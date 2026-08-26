@@ -1552,6 +1552,18 @@
         canvasView.zoom = clampZoom(canvasView.zoom + delta);
         updateCanvasChrome();
     }
+    function fitCanvasView() {
+        const wrap = window.$(".lvgl-layout-canvas-wrap");
+        const screen = window.lvglCurrentDesignScreen();
+        if (!wrap || !screen || wrap.clientWidth <= 0 || wrap.clientHeight <= 0)
+            return;
+        const availableWidth = Math.max(120, wrap.clientWidth - 48);
+        const availableHeight = Math.max(120, wrap.clientHeight - 48);
+        canvasView.zoom = clampZoom(Math.min(1, availableWidth / Math.max(1, screen.w), availableHeight / Math.max(1, screen.h)));
+        canvasView.panX = 0;
+        canvasView.panY = 0;
+        updateCanvasChrome();
+    }
     function resetCanvasView() {
         canvasView.zoom = 1;
         canvasView.panX = 0;
@@ -1681,6 +1693,7 @@
         window.$("#lvglBtnZoomIn")?.addEventListener("click", () => adjustZoom(ZOOM_STEP));
         window.$("#lvglBtnZoomOut")?.addEventListener("click", () => adjustZoom(-ZOOM_STEP));
         window.$("#lvglBtnZoomReset")?.addEventListener("click", resetCanvasView);
+        window.$("#lvglBtnZoomFit")?.addEventListener("click", fitCanvasView);
         window.$("#lvglBtnSnapToggle")?.addEventListener("click", () => {
             canvasView.snap = !canvasView.snap;
             if (!canvasView.snap) {
@@ -1883,6 +1896,7 @@
         resetHistory();
         window.lvglSyncGeneratedOutputs(true);
         render();
+        window.requestAnimationFrame(fitCanvasView);
     }
     window.LvglUi = {
         addLog,
@@ -1903,5 +1917,6 @@
         duplicateSelectedWidget,
         undo,
         redo,
+        fitCanvasView,
     };
 })();

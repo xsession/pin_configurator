@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Pyontrust Pin Configurator - Python Dependencies
+# Zephyr Pin Configurator - Python Dependencies
 
 # Core web framework
 flask>=3.0.0

@@ -8,9 +8,12 @@ import sys
 def main() -> int:
     backend_dir = pathlib.Path(__file__).resolve().parent.parent
     root_dir = backend_dir.parent
+    src_dir = root_dir / "src"
 
     if str(root_dir) not in sys.path:
         sys.path.insert(0, str(root_dir))
+    if str(src_dir) not in sys.path:
+        sys.path.insert(0, str(src_dir))
 
     from board_schema import board_to_frontend
     from boards import BOARDS

@@ -72,6 +72,12 @@ start.bat
 start.bat --port 5100
 ```
 
+Build a packaged Windows application:
+
+```bat
+build_install.bat
+```
+
 ## Command-line entry point
 
 After installation, start the application with:
@@ -157,19 +163,33 @@ npm test --if-present
 
 Backend and extension checks should be run from their respective package directories using the scripts declared in their `package.json` files.
 
+## Python maintenance scripts
+
+Repository maintenance and refactor scripts are organized under `scripts/python/`.
+
+Examples:
+
+```bash
+python scripts/python/generate_package.py path/to/MSPM0G3507.pdf
+python scripts/python/check_independence.py
+python scripts/python/independence_refactor.py --root .
+```
+
 ## Repository layout
 
 ```text
 pin_configurator/
+├── src/                    Shared Python modules (parsers, generators, registries)
 ├── server.py              Flask API and application server
 ├── run.py                 Python launcher and CLI entry point
+├── build_install.bat       Windows packaging launcher
 ├── boards/                Board definitions and registry
 ├── backend_ts/            TypeScript backend
 ├── web/                   Browser frontend and TypeScript sources
 ├── vscode-extension/      VS Code integration
 ├── electron/              Desktop wrapper
 ├── docs/                  Project documentation and images
-├── scripts/               Release, west, and validation tooling
+├── scripts/               Release, west, Python maintenance, and validation tooling
 ├── testbench/             Renode and Robot Framework integration
 ├── tests/                 Python tests
 ├── pyproject.toml         Python package metadata

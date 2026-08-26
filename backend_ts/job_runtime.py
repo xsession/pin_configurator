@@ -11,8 +11,11 @@ import uuid
 from werkzeug.utils import secure_filename
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+SRC = ROOT / "src"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
 
 import server as server_module  # noqa: E402
 from pdf_parser import _detect_vendor, _extract_all_text, _stm32_find_af_tables, _stm32_find_pindef, _ti_find_packages, _ti_find_pincm  # noqa: E402
