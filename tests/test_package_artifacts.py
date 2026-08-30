@@ -8,7 +8,7 @@ _PKG_DIR = pathlib.Path(__file__).resolve().parent.parent
 if str(_PKG_DIR) not in sys.path:
     sys.path.insert(0, str(_PKG_DIR))
 
-from package_artifacts import generate_kicad_footprint
+from src.package_artifacts import generate_kicad_footprint
 
 
 def test_generate_kicad_footprint_emits_pinfunction_metadata():

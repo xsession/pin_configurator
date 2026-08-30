@@ -1,7 +1,18 @@
 "use strict";
 (() => {
+    const C_RESERVED_IDENTIFIERS = new Set([
+        "auto", "break", "case", "char", "const", "continue", "default", "do", "double", "else", "enum", "extern",
+        "float", "for", "goto", "if", "inline", "int", "long", "register", "restrict", "return", "short", "signed",
+        "sizeof", "static", "struct", "switch", "typedef", "union", "unsigned", "void", "volatile", "while",
+        "alignas", "alignof", "bool", "false", "nullptr", "thread_local", "true",
+    ]);
+    function safeCSymbol(symbol, fallback) {
+        const normalized = String(symbol || fallback || "node").trim() || String(fallback || "node");
+        return C_RESERVED_IDENTIFIERS.has(normalized.toLowerCase()) ? `${normalized}_obj` : normalized;
+    }
     function codeSymbol(name, fallback) {
-        return window.lvglCodeSymbol ? window.lvglCodeSymbol(name, fallback) : fallback;
+        const symbol = window.lvglCodeSymbol ? window.lvglCodeSymbol(name, fallback) : fallback;
+        return safeCSymbol(symbol, fallback);
     }
     function nodeHookName(screenSymbol, node) {
         return window.lvglNodeHookName

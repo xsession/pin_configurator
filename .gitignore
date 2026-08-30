@@ -1,10 +1,63 @@
-
+# Python
 .venv/
-
+venv/
 __pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
 
-dist/
+# Node / frontend / extension
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+backend_ts/dist/*.map
+vscode-extension/dist/
+electron/dist/
 
+# Local runtime data and uploads
+.uploads/
+*.log
+*.tmp
+*.bak
+
+# Generated archives and reports from local release/review runs
+*.zip
+*.tar.gz
+*.tgz
+SHA256SUMS.txt
+*-SHA256SUMS.txt
+
+# FPGA/vendor build products
+*.bit
+*.bin
+*.mcs
+*.svf
+*.sof
+*.pof
+*.jic
+*.fs
+*.jed
+*.rpt
+*.jou
+*.str
+*.dcp
+*.ltx
+*.xdc.tmp
+
+# Zephyr/build output
 build/
+west/.west/
+**/CMakeFiles/
+**/CMakeCache.txt
+**/zephyr/zephyr.*
 
-.vscode/settings.json
+# IDE / OS
+.vscode/*.log
+.idea/
+.DS_Store
+Thumbs.db

@@ -9,6 +9,7 @@ const extensionDir = path.resolve(__dirname, "..");
 const repoRoot = path.resolve(extensionDir, "..");
 const runtimeRoot = path.join(extensionDir, "runtime");
 const frontendDir = path.join(repoRoot, "frontend");
+const webDir = path.join(repoRoot, "web");
 const backendTsDir = path.join(repoRoot, "backend_ts");
 
 function npmExecutable() {
@@ -49,7 +50,9 @@ function copyFile(source, destination) {
   cpSync(source, destination);
 }
 
-runNpm(frontendDir, ["run", "build:extension"]);
+if (existsSync(frontendDir)) {
+  runNpm(frontendDir, ["run", "build:extension"]);
+}
 runNpm(backendTsDir, ["run", "build"]);
 
 rmSync(runtimeRoot, { recursive: true, force: true });
@@ -64,7 +67,10 @@ for (const entry of readdirSync(repoRoot, { withFileTypes: true })) {
 }
 
 copyDirectory(path.join(repoRoot, "boards"), path.join(runtimeRoot, "boards"));
-copyDirectory(path.join(frontendDir, "dist"), path.join(runtimeRoot, "frontend", "dist"));
+if (existsSync(path.join(frontendDir, "dist"))) {
+  copyDirectory(path.join(frontendDir, "dist"), path.join(runtimeRoot, "frontend", "dist"));
+}
+copyDirectory(webDir, path.join(runtimeRoot, "web"));
 copyDirectory(path.join(backendTsDir, "dist"), path.join(runtimeRoot, "backend_ts", "dist"));
 copyDirectory(path.join(backendTsDir, "scripts"), path.join(runtimeRoot, "backend_ts", "scripts"));
 copyDirectory(path.join(backendTsDir, "src", "generated"), path.join(runtimeRoot, "backend_ts", "src", "generated"));

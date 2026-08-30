@@ -100,10 +100,49 @@
     },
   ];
 
+  const TEXT_FIELD = { key: "text", label: "Text / Caption", type: "text", full: true };
+  const CHECKED_FIELD = { key: "checked", label: "Checked / Active", type: "checkbox", full: true };
+  const VALUE_FIELD = { key: "value", label: "Value", type: "number", min: 0, step: 1 };
+  const MIN_FIELD = { key: "min", label: "Minimum", type: "number", step: 1 };
+  const MAX_FIELD = { key: "max", label: "Maximum", type: "number", step: 1 };
+  const OPTIONS_FIELD = {
+    key: "options",
+    label: "Options",
+    type: "textarea",
+    full: true,
+    placeholder: "One\\nTwo\\nThree",
+  };
+  const PLACEHOLDER_FIELD = { key: "placeholder", label: "Placeholder", type: "text", full: true };
+
+  function clampNumber(value, min, max) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return min;
+    return Math.min(max, Math.max(min, number));
+  }
+
+  function optionLines(node) {
+    return String(node?.options || "Option A\nOption B\nOption C")
+      .split(/\r?\n/)
+      .map(entry => entry.trim())
+      .filter(Boolean);
+  }
+
+  function commonWidgetFields(extraFields = [], options = {}) {
+    return [
+      { key: "name", label: "Name", type: "text", full: true },
+      ...(options.includeText === false ? [] : [TEXT_FIELD]),
+      ...BASE_GEOMETRY_FIELDS,
+      ...extraFields,
+      ...BASE_APPEARANCE_FIELDS,
+      ...BASE_ACTION_FIELDS,
+    ];
+  }
+
   const widgetDefinitions = {
     screen: {
       type: "screen",
       label: "Screen",
+      category: "Screens",
       allowsAction: false,
       minWidth: 240,
       minHeight: 180,
@@ -150,6 +189,7 @@
     container: {
       type: "container",
       label: "Container",
+      category: "Layout",
       allowsAction: true,
       minWidth: 120,
       minHeight: 80,
@@ -165,6 +205,7 @@
     panel: {
       type: "panel",
       label: "Panel",
+      category: "Layout",
       allowsAction: true,
       minWidth: 140,
       minHeight: 96,
@@ -180,6 +221,7 @@
     label: {
       type: "label",
       label: "Label",
+      category: "Text",
       allowsAction: true,
       minWidth: 96,
       minHeight: 28,
@@ -199,9 +241,42 @@
         lines.push(`    lv_label_set_text(${variableName}, ${JSON.stringify(node.text || node.name)});`);
       },
     },
+    textarea: {
+      type: "textarea",
+      label: "Textarea",
+      category: "Text",
+      allowsAction: true,
+      minWidth: 120,
+      minHeight: 64,
+      defaults: {
+        w: 220,
+        h: 96,
+        text: "",
+        placeholder: "Enter text...",
+        bg: "#1e293b",
+        color: "#f8fafc",
+        radius: 12,
+      },
+      codegenCtor: "lv_textarea_create(screen)",
+      displayLabel(node) {
+        return String(node?.text || node?.placeholder || "Textarea");
+      },
+      eventType() {
+        return "LV_EVENT_VALUE_CHANGED";
+      },
+      propertyFields() {
+        return commonWidgetFields([PLACEHOLDER_FIELD], { includeText: true });
+      },
+      codegenSetup(lines, variableName, node) {
+        lines.push(`    lv_textarea_set_one_line(${variableName}, false);`);
+        lines.push(`    lv_textarea_set_placeholder_text(${variableName}, ${JSON.stringify(node.placeholder || "")});`);
+        lines.push(`    lv_textarea_set_text(${variableName}, ${JSON.stringify(node.text || "")});`);
+      },
+    },
     button: {
       type: "button",
       label: "Button",
+      category: "Controls",
       allowsAction: true,
       minWidth: 88,
       minHeight: 36,
@@ -225,9 +300,75 @@
         lines.push(`    lv_obj_center(${labelVar});`);
       },
     },
+    checkbox: {
+      type: "checkbox",
+      label: "Checkbox",
+      category: "Controls",
+      allowsAction: true,
+      minWidth: 112,
+      minHeight: 32,
+      defaults: {
+        w: 160,
+        h: 40,
+        text: "Enable option",
+        checked: false,
+        bg: "#0f172a",
+        color: "#f8fafc",
+        radius: 8,
+      },
+      codegenCtor: "lv_checkbox_create(screen)",
+      displayLabel(node) {
+        return `${node?.checked ? "☑" : "☐"} ${node?.text || "Checkbox"}`;
+      },
+      eventType() {
+        return "LV_EVENT_VALUE_CHANGED";
+      },
+      propertyFields() {
+        return commonWidgetFields([CHECKED_FIELD]);
+      },
+      codegenSetup(lines, variableName, node) {
+        lines.push(`    lv_checkbox_set_text(${variableName}, ${JSON.stringify(node.text || "Checkbox")});`);
+        if (node.checked) {
+          lines.push(`    lv_obj_add_state(${variableName}, LV_STATE_CHECKED);`);
+        }
+      },
+    },
+    switch: {
+      type: "switch",
+      label: "Switch",
+      category: "Controls",
+      allowsAction: true,
+      minWidth: 64,
+      minHeight: 32,
+      defaults: {
+        w: 88,
+        h: 42,
+        text: "Switch",
+        checked: false,
+        bg: "#334155",
+        color: "#f8fafc",
+        radius: 20,
+      },
+      codegenCtor: "lv_switch_create(screen)",
+      displayLabel(node) {
+        return `${node?.text || "Switch"}: ${node?.checked ? "On" : "Off"}`;
+      },
+      eventType() {
+        return "LV_EVENT_VALUE_CHANGED";
+      },
+      propertyFields() {
+        return commonWidgetFields([CHECKED_FIELD]);
+      },
+      codegenSetup(lines, variableName, node) {
+        if (node.checked) {
+          lines.push(`    lv_obj_add_state(${variableName}, LV_STATE_CHECKED);`);
+        }
+      },
+    },
     slider: {
       type: "slider",
       label: "Slider",
+      category: "Controls",
       allowsAction: true,
       minWidth: 120,
       minHeight: 24,
@@ -235,46 +376,139 @@
         w: 220,
         h: 32,
         text: "0%  -------  100%",
+        min: 0,
+        max: 100,
+        value: 40,
         bg: "#14532d",
         color: "#f8fafc",
         radius: 14,
       },
       codegenCtor: "lv_slider_create(screen)",
       displayLabel(node) {
-        return String(node?.text || "Slider");
+        return `${node?.text || "Slider"} ${Number(node?.value ?? 40)}`;
       },
       eventType() {
         return "LV_EVENT_VALUE_CHANGED";
       },
-      codegenSetup(lines, variableName) {
-        lines.push(`    lv_slider_set_value(${variableName}, 40, LV_ANIM_OFF);`);
+      propertyFields() {
+        return commonWidgetFields([MIN_FIELD, MAX_FIELD, VALUE_FIELD]);
+      },
+      codegenSetup(lines, variableName, node) {
+        const min = Number(node.min ?? 0) || 0;
+        const max = Number(node.max ?? 100) || 100;
+        const value = clampNumber(node.value ?? 40, Math.min(min, max), Math.max(min, max));
+        lines.push(`    lv_slider_set_range(${variableName}, ${min}, ${max});`);
+        lines.push(`    lv_slider_set_value(${variableName}, ${value}, LV_ANIM_OFF);`);
       },
     },
     bar: {
       type: "bar",
       label: "Bar",
+      category: "Indicators",
       allowsAction: true,
       minWidth: 120,
       minHeight: 20,
       defaults: {
         w: 220,
         h: 26,
-        text: "Progress 72%",
+        text: "Progress",
+        min: 0,
+        max: 100,
+        value: 72,
         bg: "#7c2d12",
         color: "#f8fafc",
         radius: 14,
       },
       codegenCtor: "lv_bar_create(screen)",
       displayLabel(node) {
-        return String(node?.text || "Bar");
+        return `${node?.text || "Bar"} ${Number(node?.value ?? 72)}`;
       },
-      codegenSetup(lines, variableName) {
-        lines.push(`    lv_bar_set_value(${variableName}, 72, LV_ANIM_OFF);`);
+      propertyFields() {
+        return commonWidgetFields([MIN_FIELD, MAX_FIELD, VALUE_FIELD]);
+      },
+      codegenSetup(lines, variableName, node) {
+        const min = Number(node.min ?? 0) || 0;
+        const max = Number(node.max ?? 100) || 100;
+        const value = clampNumber(node.value ?? 72, Math.min(min, max), Math.max(min, max));
+        lines.push(`    lv_bar_set_range(${variableName}, ${min}, ${max});`);
+        lines.push(`    lv_bar_set_value(${variableName}, ${value}, LV_ANIM_OFF);`);
+      },
+    },
+    dropdown: {
+      type: "dropdown",
+      label: "Dropdown",
+      category: "Controls",
+      allowsAction: true,
+      minWidth: 120,
+      minHeight: 36,
+      defaults: {
+        w: 190,
+        h: 44,
+        text: "Mode",
+        options: "Auto\nManual\nService",
+        value: 0,
+        bg: "#312e81",
+        color: "#f8fafc",
+        radius: 12,
+      },
+      codegenCtor: "lv_dropdown_create(screen)",
+      displayLabel(node) {
+        const options = optionLines(node);
+        return `${node?.text || "Dropdown"}: ${options[Number(node?.value ?? 0)] || options[0] || "Option"}`;
+      },
+      eventType() {
+        return "LV_EVENT_VALUE_CHANGED";
+      },
+      propertyFields() {
+        return commonWidgetFields([OPTIONS_FIELD, VALUE_FIELD]);
+      },
+      codegenSetup(lines, variableName, node) {
+        const options = optionLines(node).join("\n");
+        const selected = Math.max(0, Math.min(optionLines(node).length - 1, Number(node.value ?? 0) || 0));
+        lines.push(`    lv_dropdown_set_options(${variableName}, ${JSON.stringify(options)});`);
+        lines.push(`    lv_dropdown_set_selected(${variableName}, ${selected});`);
+      },
+    },
+    arc: {
+      type: "arc",
+      label: "Arc Gauge",
+      category: "Indicators",
+      allowsAction: true,
+      minWidth: 96,
+      minHeight: 96,
+      defaults: {
+        w: 132,
+        h: 132,
+        text: "Arc",
+        min: 0,
+        max: 100,
+        value: 65,
+        bg: "#0e7490",
+        color: "#f8fafc",
+        radius: 66,
+      },
+      codegenCtor: "lv_arc_create(screen)",
+      displayLabel(node) {
+        return `${node?.text || "Arc"} ${Number(node?.value ?? 65)}`;
+      },
+      eventType() {
+        return "LV_EVENT_VALUE_CHANGED";
+      },
+      propertyFields() {
+        return commonWidgetFields([MIN_FIELD, MAX_FIELD, VALUE_FIELD]);
+      },
+      codegenSetup(lines, variableName, node) {
+        const min = Number(node.min ?? 0) || 0;
+        const max = Number(node.max ?? 100) || 100;
+        const value = clampNumber(node.value ?? 65, Math.min(min, max), Math.max(min, max));
+        lines.push(`    lv_arc_set_range(${variableName}, ${min}, ${max});`);
+        lines.push(`    lv_arc_set_value(${variableName}, ${value});`);
       },
     },
     image: {
       type: "image",
       label: "Image",
+      category: "Media",
       allowsAction: true,
       minWidth: 64,
       minHeight: 64,
@@ -378,13 +612,7 @@
   }
 
   function widgetPropertyFields() {
-    return [
-      { key: "name", label: "Name", type: "text", full: true },
-      { key: "text", label: "Text / Caption", type: "text", full: true },
-      ...BASE_GEOMETRY_FIELDS,
-      ...BASE_APPEARANCE_FIELDS,
-      ...BASE_ACTION_FIELDS,
-    ];
+    return commonWidgetFields();
   }
 
   function getPropertyFields(node, context = {}) {
@@ -434,6 +662,9 @@
   function normalizeFieldValue(field, rawValue) {
     if (field.type === "number") {
       return Number(rawValue) || 0;
+    }
+    if (field.type === "checkbox") {
+      return !!rawValue;
     }
     return rawValue;
   }

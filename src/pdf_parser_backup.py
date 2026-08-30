@@ -15,7 +15,7 @@ The parser looks for:
 
 Usage
 -----
-    from pdf_parser import parse_datasheet
+    from .pdf_parser import parse_datasheet
     result = parse_datasheet("path/to/MSPM0G3507.pdf")
     result = parse_datasheet("path/to/stm32l476rg.pdf")
     # result is a DatasheetInfo dataclass

@@ -133,6 +133,7 @@ class TestZephyrGeneratedArtifacts:
         overlay = data["overlay"]
 
         assert "#include <zephyr/dt-bindings/pinctrl/mspm0-pinctrl.h>" in overlay
+        assert "#include <zephyr/dt-bindings/i2c/i2c.h>" in overlay
         assert "uart0_tx_pa10" in overlay
         assert "uart0_rx_pa11" in overlay
         assert "i2c0_scl_pa25" in overlay
@@ -155,7 +156,8 @@ class TestZephyrGeneratedArtifacts:
         assert overlay.count("drive-open-drain;") == 2
         assert 'compatible = "bosch,bme280";' in overlay
         assert 'reg = <0x76>;' in overlay
-        assert 'label = "Bosch BME280";' in overlay
+        assert 'label = "Bosch BME280";' not in overlay
+        assert "/* display: Bosch BME280 */" in overlay
         assert "Compile-validation sensor node." in overlay
 
     def test_prj_conf_contains_deduplicated_required_symbols(self, client):

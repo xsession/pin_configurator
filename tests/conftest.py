@@ -8,16 +8,23 @@ import pytest
 
 # Ensure the package root is importable
 _PKG_DIR = pathlib.Path(__file__).resolve().parent.parent
-_SRC_DIR = _PKG_DIR / "src"
 if str(_PKG_DIR) not in sys.path:
     sys.path.insert(0, str(_PKG_DIR))
+_SRC_DIR = _PKG_DIR / "src"
 if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
 
 @pytest.fixture(scope="session")
 def app():
-    """Create the Flask app for testing."""
+    """Create the Flask app for testing.
+
+    The repository contains pure generator/parser tests that can run in minimal
+    environments without web dependencies. Endpoint tests need Flask, so skip
+    them cleanly when the runtime dependencies have not been installed instead
+    of failing collection/setup with ModuleNotFoundError.
+    """
+    pytest.importorskip("flask", reason="Flask dependency is required for API endpoint tests")
     from server import app as flask_app
     flask_app.config["TESTING"] = True
     return flask_app
@@ -105,7 +112,7 @@ def sample_rpi_pico_assignments():
     return {
         "board_id": "rpi_pico",
         "board": "rpi_pico",
-        "targets": ["zephyr", "arduino", "baremetal"],
+        "targets": ["zephyr", "arduino", "platformio", "baremetal"],
         "assignments": [
             {
                 "pin_name": "GP0", "pincm": 1, "function_id": 2,

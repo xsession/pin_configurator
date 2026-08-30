@@ -172,7 +172,7 @@ ZEPHYR_MODULES: list[dict] = [
                     {"key": "CONFIG_BT_CENTRAL", "type": "bool", "default": False, "help": "Enable Central role"},
                     {"key": "CONFIG_BT_OBSERVER", "type": "bool", "default": False, "help": "Enable Observer role (scanning)"},
                     {"key": "CONFIG_BT_BROADCASTER", "type": "bool", "default": False, "help": "Enable Broadcaster role (advertising)"},
-                    {"key": "CONFIG_BT_DEVICE_NAME", "type": "text", "default": "Zephyr", "help": "Bluetooth device name"},
+                    {"key": "CONFIG_BT_DEVICE_NAME", "type": "string", "default": "Zephyr", "help": "Bluetooth device name"},
                     {"key": "CONFIG_BT_MAX_CONN", "type": "int", "default": 1, "help": "Maximum number of simultaneous connections"},
                 ]
             },
@@ -304,9 +304,9 @@ ZEPHYR_MODULES: list[dict] = [
                     {"key": "CONFIG_USB_DEVICE_STACK", "type": "bool", "default": False, "help": "Enable USB device stack"},
                     {"key": "CONFIG_USB_DEVICE_VID", "type": "int", "default": 0x2FE3, "help": "USB Vendor ID (hex)"},
                     {"key": "CONFIG_USB_DEVICE_PID", "type": "int", "default": 0x0100, "help": "USB Product ID (hex)"},
-                    {"key": "CONFIG_USB_DEVICE_MANUFACTURER", "type": "text", "default": "ZEPHYR", "help": "Manufacturer string"},
-                    {"key": "CONFIG_USB_DEVICE_PRODUCT", "type": "text", "default": "Zephyr USB Device", "help": "Product string"},
-                    {"key": "CONFIG_USB_DEVICE_SN", "type": "text", "default": "0123456789ABCDEF", "help": "Serial number string"},
+                    {"key": "CONFIG_USB_DEVICE_MANUFACTURER", "type": "string", "default": "ZEPHYR", "help": "Manufacturer string"},
+                    {"key": "CONFIG_USB_DEVICE_PRODUCT", "type": "string", "default": "Zephyr USB Device", "help": "Product string"},
+                    {"key": "CONFIG_USB_DEVICE_SN", "type": "string", "default": "0123456789ABCDEF", "help": "Serial number string"},
                     {"key": "CONFIG_USBD_MAX_SPEED", "type": "choice", "choices": ["full-speed", "high-speed"], "default": "full-speed", "help": "Maximum USB speed"},
                 ]
             },
@@ -329,7 +329,7 @@ ZEPHYR_MODULES: list[dict] = [
                 "title": "USB Console",
                 "options": [
                     {"key": "CONFIG_USB_DEVICE_LOG_LEVEL_DBG", "type": "bool", "default": False, "help": "Enable USB debug logging"},
-                    {"key": "CONFIG_UART_CONSOLE_ON_DEV_NAME", "type": "text", "default": "CDC_ACM_0", "help": "UART console device name when using CDC-ACM"},
+                    {"key": "CONFIG_UART_CONSOLE_ON_DEV_NAME", "type": "string", "default": "CDC_ACM_0", "help": "UART console device name when using CDC-ACM"},
                     {"key": "CONFIG_USB_DEVICE_INITIALIZE_AT_BOOT", "type": "bool", "default": True, "help": "Initialize USB at boot"},
                 ]
             },
@@ -349,7 +349,7 @@ ZEPHYR_MODULES: list[dict] = [
                 "title": "General",
                 "options": [
                     {"key": "CONFIG_SHELL", "type": "bool", "default": False, "help": "Enable shell subsystem"},
-                    {"key": "CONFIG_SHELL_PROMPT_UART", "type": "text", "default": "uart:~$ ", "help": "Shell prompt string"},
+                    {"key": "CONFIG_SHELL_PROMPT_UART", "type": "string", "default": "uart:~$ ", "help": "Shell prompt string"},
                     {"key": "CONFIG_SHELL_CMD_BUFF_SIZE", "type": "int", "default": 256, "help": "Command buffer size"},
                     {"key": "CONFIG_SHELL_PRINTF_BUFF_SIZE", "type": "int", "default": 30, "help": "Printf buffer size"},
                     {"key": "CONFIG_SHELL_ARGC_MAX", "type": "int", "default": 12, "help": "Maximum number of command arguments"},
@@ -679,8 +679,8 @@ ZEPHYR_MODULES: list[dict] = [
                 "title": "MCUboot Integration",
                 "options": [
                     {"key": "CONFIG_BOOTLOADER_MCUBOOT", "type": "bool", "default": False, "help": "Application uses MCUboot as bootloader"},
-                    {"key": "CONFIG_MCUBOOT_SIGNATURE_KEY_FILE", "type": "text", "default": "", "help": "Path to MCUboot signing key (.pem)"},
-                    {"key": "CONFIG_MCUBOOT_EXTRA_IMGTOOL_ARGS", "type": "text", "default": "", "help": "Extra imgtool arguments"},
+                    {"key": "CONFIG_MCUBOOT_SIGNATURE_KEY_FILE", "type": "string", "default": "", "help": "Path to MCUboot signing key (.pem)"},
+                    {"key": "CONFIG_MCUBOOT_EXTRA_IMGTOOL_ARGS", "type": "string", "default": "", "help": "Extra imgtool arguments"},
                     {"key": "CONFIG_MCUBOOT_GENERATE_CONFIRMED_IMAGE", "type": "bool", "default": False, "help": "Generate a confirmed (non-test) image"},
                 ]
             },
@@ -859,7 +859,7 @@ ZEPHYR_MODULES: list[dict] = [
                     {"key": "CONFIG_UART_LINE_CTRL", "type": "bool", "default": False, "help": "Enable line control (baud, RTS/CTS)"},
                     {"key": "CONFIG_UART_PIPE", "type": "bool", "default": False, "help": "Enable UART pipe (transparent channel)"},
                     {"key": "CONFIG_UART_CONSOLE", "type": "bool", "default": True, "help": "Enable UART console"},
-                    {"key": "CONFIG_UART_SHELL_ON_DEV_NAME", "type": "text", "default": "UART_0", "help": "UART device for shell backend"},
+                    {"key": "CONFIG_UART_SHELL_ON_DEV_NAME", "type": "string", "default": "UART_0", "help": "UART device for shell backend"},
                 ]
             },
         ]
@@ -1098,3 +1098,98 @@ def get_module(module_id: str) -> dict | None:
         if m["id"] == module_id:
             return m
     return None
+
+
+def _module_value(option: dict, value):
+    """Coerce a UI value according to a module option's Kconfig type."""
+    from .kconfig_values import coerce_bool
+
+    option_type = option.get("type")
+    if option_type == "bool":
+        return coerce_bool(value, default=bool(option.get("default", False)))
+    if option_type == "int":
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return option.get("default", 0)
+    return str(value if value is not None else option.get("default", ""))
+
+
+def _quote_kconfig_string(value) -> str:
+    """Return a Kconfig-safe quoted string literal."""
+    import json
+
+    return json.dumps(str(value))
+
+
+def _module_kconfig_line(option: dict, value) -> str:
+    key = option["key"]
+    option_type = option.get("type")
+    if option_type == "bool":
+        return f"{key}={'y' if value else 'n'}"
+    if option_type in {"string", "text"}:
+        return f"{key}={_quote_kconfig_string(value)}"
+    return f"{key}={value}"
+
+
+def build_module_config(modules_map: dict) -> dict[str, str]:
+    """Build deterministic prj.conf fragments from Module Configurator state.
+
+    Unknown module IDs are ignored for backwards compatibility with saved
+    projects.  The compact ``prj_conf`` contains changed values plus an enabled
+    module's master boolean, while ``overlay_conf`` contains all resolved values.
+    """
+    if not isinstance(modules_map, dict) or not modules_map:
+        raise ValueError("No module configuration provided")
+
+    lines_prj = [
+        "# ─── Zephyr module configuration ─────────────────────────────────",
+        "# Generated by Zephyr Module Configurator",
+        "",
+    ]
+    lines_overlay = [
+        "# ─── Zephyr full overlay configuration ───────────────────────────",
+        "# Generated by Zephyr Module Configurator",
+        "",
+    ]
+
+    for module_id, raw_values in modules_map.items():
+        module = get_module(str(module_id))
+        if not module:
+            continue
+        values = raw_values if isinstance(raw_values, dict) else {}
+
+        master_key = None
+        if module["categories"] and module["categories"][0]["options"]:
+            first = module["categories"][0]["options"][0]
+            if first["type"] == "bool":
+                master_key = first["key"]
+
+        lines_prj.append(f"# ── {module['name']} {'─' * max(1, 52 - len(module['name']))}")
+        for category in module["categories"]:
+            category_lines: list[str] = []
+            for option in category["options"]:
+                key = option["key"]
+                value = _module_value(option, values.get(key, option["default"]))
+                default = _module_value(option, option["default"])
+                if value != default:
+                    category_lines.append(_module_kconfig_line(option, value))
+                elif key == master_key and value:
+                    category_lines.append(f"{key}=y")
+            if category_lines:
+                lines_prj.append(f"# {category['title']}")
+                lines_prj.extend(category_lines)
+        lines_prj.append("")
+
+        lines_overlay.append(f"# ── {module['name']} {'─' * max(1, 52 - len(module['name']))}")
+        for category in module["categories"]:
+            lines_overlay.append(f"# {category['title']}")
+            for option in category["options"]:
+                value = _module_value(option, values.get(option["key"], option["default"]))
+                lines_overlay.append(_module_kconfig_line(option, value))
+        lines_overlay.append("")
+
+    return {
+        "prj_conf": "\n".join(lines_prj),
+        "overlay_conf": "\n".join(lines_overlay),
+    }

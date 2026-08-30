@@ -67,6 +67,7 @@ class GeneratedOutput:
     overlay: str
     prj_conf: str
     targets: dict[str, dict[str, str]] = field(default_factory=dict)
+    target_meta: dict[str, dict[str, object]] = field(default_factory=dict)
 
 
 # ── Kconfig mapping ───────────────────────────────────────────────────
@@ -82,6 +83,14 @@ _KCONFIG_MAP = {
     "ti,mspm0-adc":       ["CONFIG_ADC=y"],
     "ti,mspm0-dac":       [],
     "ti,mspm0-comp":      [],
+    # Current RP2040 compatibles used by Zephyr 4.4.x.
+    "raspberrypi,pico-uart": ["CONFIG_SERIAL=y", "CONFIG_UART_CONSOLE=y"],
+    "raspberrypi,pico-spi": ["CONFIG_SPI=y"],
+    "raspberrypi,pico-i2c": ["CONFIG_I2C=y"],
+    "raspberrypi,pico-pwm": ["CONFIG_PWM=y"],
+    "raspberrypi,pico-adc": ["CONFIG_ADC=y"],
+    "raspberrypi,pico-gpio-port": ["CONFIG_GPIO=y"],
+    # Backward-compatible aliases for saved projects created by older releases.
     "raspberrypi,rp2040-uart": ["CONFIG_SERIAL=y", "CONFIG_UART_CONSOLE=y"],
     "raspberrypi,rp2040-spi": ["CONFIG_SPI=y"],
     "raspberrypi,rp2040-i2c": ["CONFIG_I2C=y"],
@@ -117,6 +126,62 @@ _ARDUINO_DEVICE_SNIPPETS = {
     ],
 }
 
+# Exact build profiles are intentionally limited to physical boards for which the
+# repository pin model matches a real Arduino/PlatformIO board definition. Generic
+# MCU package definitions can still emit source, but need an explicit target mapping.
+_BOARD_BUILD_PROFILES: dict[str, dict[str, dict[str, str]]] = {
+    "rpi_pico": {
+        "arduino": {
+            "fqbn": "arduino:mbed_rp2040:pico",
+        },
+        "platformio": {
+            "platform": "raspberrypi",
+            "board": "pico",
+            "framework": "arduino",
+            "monitor_speed": "115200",
+        },
+    },
+}
+
+SUPPORTED_TARGETS = ("zephyr", "arduino", "platformio", "baremetal")
+
+
+def _normalize_targets(targets: Optional[list[str]]) -> list[str]:
+    requested = list(SUPPORTED_TARGETS) if targets is None else targets
+    normalized: list[str] = []
+    for raw in requested:
+        target = str(raw).strip().lower()
+        if not target:
+            continue
+        if target not in SUPPORTED_TARGETS:
+            raise ValueError(
+                f"Unsupported output target {raw!r}; supported targets: {', '.join(SUPPORTED_TARGETS)}"
+            )
+        if target not in normalized:
+            normalized.append(target)
+    if not normalized:
+        raise ValueError("At least one output target is required")
+    return normalized
+
+
+def _target_profile(board_name: str, target: str, target_options: Optional[dict[str, dict[str, str]]]) -> dict[str, str]:
+    profile = dict(_BOARD_BUILD_PROFILES.get(board_name, {}).get(target, {}))
+    override = (target_options or {}).get(target, {})
+    if isinstance(override, dict):
+        for key, value in override.items():
+            text = str(value).strip()
+            if text:
+                profile[str(key)] = text
+    return profile
+
+
+def _yaml_scalar(value: str) -> str:
+    # FQBNs and profile identifiers are simple strings, but JSON quoting also gives
+    # valid YAML and prevents ':' or '#' from changing the parsed value.
+    import json
+    return json.dumps(value)
+
+
 
 def _sanitize_node_name(value: str) -> str:
     return re.sub(r"[^a-z0-9_]+", "_", value.lower()).strip("_") or "device"
@@ -140,6 +205,11 @@ def _bus_kind(bus: str) -> str:
     return lowered
 
 
+def _dts_comment_text(value: str) -> str:
+    """Return a single-line string that is safe inside a DTS C comment."""
+    return re.sub(r"\s+", " ", str(value)).replace("*/", "* /").strip()
+
+
 def _generate_external_device_zephyr(devices: list[ExternalDeviceConfig]) -> tuple[list[str], set[str]]:
     blocks: list[str] = []
     kconfigs: set[str] = set()
@@ -159,9 +229,10 @@ def _generate_external_device_zephyr(devices: list[ExternalDeviceConfig]) -> tup
         block += f"\t\tcompatible = \"{device.compatible}\";\n"
         if address_value is not None:
             block += f"\t\treg = <0x{address_value:x}>;\n"
-        block += f"\t\tlabel = \"{device.display}\";\n"
+        if device.display:
+            block += f"\t\t/* display: {_dts_comment_text(device.display)} */\n"
         if device.notes:
-            block += f"\t\t/* {device.notes} */\n"
+            block += f"\t\t/* {_dts_comment_text(device.notes)} */\n"
         block += "\t\tstatus = \"okay\";\n"
         block += "\t};\n};\n"
         blocks.append(block)
@@ -260,26 +331,72 @@ def _pinctrl_node_name(assignment: PinAssignment) -> str:
     return f"{periph}_{sig}_{pin}"
 
 
-def _zephyr_pinmux_expr(assignment: PinAssignment) -> str:
+def _is_rp2040_target(assignments: list[PinAssignment], board_name: str) -> bool:
+    if board_name == "rpi_pico":
+        return True
+    return any(assignment.zephyr_pinmux.startswith(("UART", "I2C", "SPI", "PWM", "ADC", "PIO")) for assignment in assignments)
+
+
+def _zephyr_pinmux_expr(assignment: PinAssignment, *, rp2040: bool = False) -> str:
     if assignment.zephyr_pinmux:
-        return assignment.zephyr_pinmux
+        expression = assignment.zephyr_pinmux.strip()
+        if rp2040:
+            # Zephyr's RP2040 pinctrl binding uses different spellings for a
+            # few function families than the RP2040 datasheet / UI model.
+            # Examples: UART0_TX_GP0 -> UART0_TX_P0,
+            # PWM0_A_GP16 -> PWM_0A_P16, ADC0_GP26 -> ADC_CH0_P26.
+            pwm = re.fullmatch(r"PWM(\d+)_([AB])_GP(\d+)", expression)
+            if pwm:
+                return f"PWM_{pwm.group(1)}{pwm.group(2)}_P{pwm.group(3)}"
+            adc = re.fullmatch(r"ADC(\d+)_GP(\d+)", expression)
+            if adc:
+                return f"ADC_CH{adc.group(1)}_P{adc.group(2)}"
+            expression = re.sub(r"_GP(?=\d+$)", "_P", expression)
+        return expression
     return f"MSP_PINMUX({assignment.pincm},{_function_macro(assignment.function_id)})"
 
 
-def _zephyr_header(assignments: list[PinAssignment], board_name: str) -> str:
-    uses_explicit_macros = any(assignment.zephyr_pinmux for assignment in assignments)
-    include = "#include <zephyr/dt-bindings/pinctrl/rpi-pico-pinctrl.h>" if uses_explicit_macros else "#include <zephyr/dt-bindings/pinctrl/mspm0-pinctrl.h>"
-    return textwrap.dedent(f"""\
-        /*
-         * Auto-generated DTS overlay for {board_name}
-         * Created by Zephyr Pin Configurator
-         *
-         * SPDX-License-Identifier: Apache-2.0
-         */
+def _zephyr_header(assignments: list[PinAssignment], board_name: str, peripherals: list[PeripheralConfig]) -> str:
+    includes = []
+    if _is_rp2040_target(assignments, board_name):
+        includes.append("#include <zephyr/dt-bindings/pinctrl/rpi-pico-rp2040-pinctrl.h>")
+    else:
+        includes.append("#include <zephyr/dt-bindings/pinctrl/mspm0-pinctrl.h>")
 
-        {include}
+    if any(peripheral.enabled and peripheral.name.startswith("i2c") for peripheral in peripherals):
+        includes.append("#include <zephyr/dt-bindings/i2c/i2c.h>")
 
-    """)
+    include_block = "\n".join(includes)
+    return (
+        f"/*\n"
+        f" * Auto-generated DTS overlay for {board_name}\n"
+        f" * Created by Zephyr Pin Configurator\n"
+        f" *\n"
+        f" * SPDX-License-Identifier: Apache-2.0\n"
+        f" */\n\n"
+        f"{include_block}\n\n"
+    )
+
+def _pin_properties(
+    assignment: PinAssignment,
+    *,
+    indent: str,
+    supports_drive_open_drain: bool = True,
+) -> list[str]:
+    props = [f"{indent}pinmux = <{{pinmux}}>;"]
+    if assignment.input_enable or assignment.direction in ("in", "io"):
+        props.append(f"{indent}input-enable;")
+    if assignment.bias_pull_up:
+        props.append(f"{indent}bias-pull-up;")
+    if assignment.bias_pull_down:
+        props.append(f"{indent}bias-pull-down;")
+    # Zephyr's RP2040/Raspberry Pi Pico pinctrl binding does not expose the
+    # generic drive-open-drain property.  Keep the internal assignment flag so
+    # Arduino/bare-metal emitters can still see the intent, but do not write an
+    # unsupported devicetree property into RP2040 overlays.
+    if assignment.drive_open_drain and supports_drive_open_drain:
+        props.append(f"{indent}drive-open-drain;")
+    return props
 
 
 def _generate_zephyr_output(
@@ -288,70 +405,121 @@ def _generate_zephyr_output(
     external_devices: list[ExternalDeviceConfig],
     board_name: str,
 ) -> tuple[str, str]:
-    # ── Group assignments by peripheral ──────────────────────────────
     periph_pins: dict[str, list[PinAssignment]] = {}
-    for a in assignments:
-        periph_pins.setdefault(a.peripheral, []).append(a)
+    for assignment in assignments:
+        periph_pins.setdefault(assignment.peripheral, []).append(assignment)
 
-    pinctrl_nodes: list[str] = []
+    enabled_periphs = {peripheral.name: peripheral for peripheral in peripherals if peripheral.enabled}
+    rp2040 = _is_rp2040_target(assignments, board_name)
 
-    for a in sorted(assignments, key=lambda x: x.pincm):
-        label = _pinctrl_node_name(a)
-        props = [f"\t\tpinmux = <{_zephyr_pinmux_expr(a)}>;"]
-        if a.input_enable or a.direction == "in" or a.direction == "io":
-            props.append("\t\tinput-enable;")
-        if a.bias_pull_up:
-            props.append("\t\tbias-pull-up;")
-        if a.bias_pull_down:
-            props.append("\t\tbias-pull-down;")
-        if a.drive_open_drain:
-            props.append("\t\tdrive-open-drain;")
-
-        node_text = f"\t{label}: {label} {{\n"
-        if a.custom_name.strip():
-            node_text += f"\t\t/* {a.display_name} -> {a.pin_name} */\n"
-        node_text += "\n".join(props) + "\n"
-        node_text += "\t};\n"
-        pinctrl_nodes.append(node_text)
-
-    periph_blocks: list[str] = []
-    enabled_periphs = {p.name: p for p in peripherals if p.enabled}
-
-    for name in ("gpioa", "gpiob", "gpio0"):
-        if name in enabled_periphs:
-            core_comment = f"\t/* assigned-core: {enabled_periphs[name].core_id} */\n" if enabled_periphs[name].core_id else ""
-            periph_blocks.append(f"{enabled_periphs[name].dts_node} {{\n{core_comment}\tstatus = \"okay\";\n}};\n")
-
+    # Several logical UI peripherals may refer to one Zephyr device-tree node.
+    # RP2040 PWM is the important example: eight slices are all configured via
+    # the single &pwm controller. Grouping by dts_node prevents duplicate blocks
+    # from repeatedly replacing pinctrl-0.
+    node_groups: dict[str, list[PeripheralConfig]] = {}
     for pname, pconf in sorted(enabled_periphs.items()):
         if pname.startswith("gpio"):
             continue
+        node_groups.setdefault(pconf.dts_node, []).append(pconf)
 
-        pins_for = periph_pins.get(pname, [])
-        if not pins_for and pname not in ("adc0", "dac0", "comp0", "comp1"):
+    pinctrl_nodes: list[str] = []
+    pinctrl_state_labels: dict[str, str] = {}
+
+    if rp2040:
+        # Zephyr's RP2040 pinctrl binding requires a state node with group
+        # children. Prefix all generated labels so they cannot collide with the
+        # rpi_pico board's built-in uart0_default/i2c0_default/... labels.
+        for dts_node, configs in sorted(node_groups.items()):
+            pins = [
+                assignment
+                for pconf in configs
+                for assignment in periph_pins.get(pconf.name, [])
+            ]
+            if not pins:
+                continue
+            node_id = _sanitize_node_name(dts_node.lstrip("&"))
+            state_label = f"pcfg_{node_id}_default"
+            for pconf in configs:
+                pinctrl_state_labels[pconf.name] = state_label
+            node = f"\t{state_label}: {state_label} {{\n"
+            for group_index, assignment in enumerate(sorted(pins, key=lambda item: item.pincm), start=1):
+                node += f"\t\tgroup{group_index} {{\n"
+                if assignment.custom_name.strip():
+                    node += f"\t\t\t/* {assignment.display_name} -> {assignment.pin_name} */\n"
+                props = _pin_properties(
+                    assignment,
+                    indent="\t\t\t",
+                    supports_drive_open_drain=False,
+                )
+                props[0] = props[0].format(pinmux=_zephyr_pinmux_expr(assignment, rp2040=True))
+                node += "\n".join(props) + "\n"
+                node += "\t\t};\n"
+            node += "\t};\n"
+            pinctrl_nodes.append(node)
+    else:
+        for assignment in sorted(assignments, key=lambda item: item.pincm):
+            label = _pinctrl_node_name(assignment)
+            props = _pin_properties(assignment, indent="\t\t")
+            props[0] = props[0].format(pinmux=_zephyr_pinmux_expr(assignment))
+            node = f"\t{label}: {label} {{\n"
+            if assignment.custom_name.strip():
+                node += f"\t\t/* {assignment.display_name} -> {assignment.pin_name} */\n"
+            node += "\n".join(props) + "\n"
+            node += "\t};\n"
+            pinctrl_nodes.append(node)
+
+    periph_blocks: list[str] = []
+
+    # Enable GPIO nodes once even if multiple logical entries point to one node.
+    gpio_nodes: dict[str, list[PeripheralConfig]] = {}
+    for pname, pconf in sorted(enabled_periphs.items()):
+        if pname.startswith("gpio"):
+            gpio_nodes.setdefault(pconf.dts_node, []).append(pconf)
+    for dts_node, configs in sorted(gpio_nodes.items()):
+        core_ids = sorted({p.core_id for p in configs if p.core_id})
+        core_comment = f"\t/* assigned-core: {', '.join(core_ids)} */\n" if core_ids else ""
+        periph_blocks.append(f"{dts_node} {{\n{core_comment}\tstatus = \"okay\";\n}};\n")
+
+    no_pin_required = {"adc0", "dac0", "comp0", "comp1"}
+    for dts_node, configs in sorted(node_groups.items()):
+        names = [pconf.name for pconf in configs]
+        pins_for = [
+            assignment
+            for pname in names
+            for assignment in periph_pins.get(pname, [])
+        ]
+        if not pins_for and not any(name in no_pin_required for name in names):
             continue
 
-        block = f"{pconf.dts_node} {{\n"
-        if pconf.core_id:
-            block += f"\t/* assigned-core: {pconf.core_id} */\n"
+        block = f"{dts_node} {{\n"
+        core_ids = sorted({p.core_id for p in configs if p.core_id})
+        if core_ids:
+            block += f"\t/* assigned-core: {', '.join(core_ids)} */\n"
         block += '\tstatus = "okay";\n'
 
         if pins_for:
-            labels = " ".join(
-                f"&{_pinctrl_node_name(a)}"
-                for a in sorted(pins_for, key=lambda x: x.pincm)
-            )
-            block += f"\tpinctrl-0 = <{labels}>;\n"
-            block += '\tpinctrl-names = "default";\n'
+            if rp2040:
+                state_label = next((pinctrl_state_labels.get(name) for name in names if pinctrl_state_labels.get(name)), None)
+                if state_label:
+                    block += f"\tpinctrl-0 = <&{state_label}>;\n"
+                    block += '\tpinctrl-names = "default";\n'
+            else:
+                labels = " ".join(
+                    f"&{_pinctrl_node_name(assignment)}"
+                    for assignment in sorted(pins_for, key=lambda item: item.pincm)
+                )
+                block += f"\tpinctrl-0 = <{labels}>;\n"
+                block += '\tpinctrl-names = "default";\n'
 
-        if pname.startswith("uart"):
+        if any(name.startswith("uart") for name in names):
             block += "\tcurrent-speed = <115200>;\n"
-        if pname.startswith("i2c"):
+        if any(name.startswith("i2c") for name in names):
             block += "\tclock-frequency = <I2C_BITRATE_STANDARD>;\n"
 
         block += "};\n"
         periph_blocks.append(block)
 
-    overlay = _zephyr_header(assignments, board_name)
+    overlay = _zephyr_header(assignments, board_name, peripherals)
 
     if pinctrl_nodes:
         overlay += "&pinctrl {\n"
@@ -376,13 +544,12 @@ def _generate_zephyr_output(
     prj_conf += "\n".join(sorted(kconfigs)) + "\n"
     return overlay.rstrip() + "\n", prj_conf
 
-
-def _generate_arduino_output(
+def _arduino_sources(
     assignments: list[PinAssignment],
     peripherals: list[PeripheralConfig],
     external_devices: list[ExternalDeviceConfig],
     board_name: str,
-) -> dict[str, str]:
+) -> tuple[str, str]:
     constants: list[str] = []
     setup_lines: list[str] = []
     periph_cores = {peripheral.name: peripheral.core_id for peripheral in peripherals if peripheral.core_id}
@@ -421,10 +588,95 @@ def _generate_arduino_output(
         void loop() {
         }
     """)
-    return {
+    return header, sketch
+
+
+def _generate_arduino_output(
+    assignments: list[PinAssignment],
+    peripherals: list[PeripheralConfig],
+    external_devices: list[ExternalDeviceConfig],
+    board_name: str,
+    profile: dict[str, str],
+) -> dict[str, str]:
+    header, sketch = _arduino_sources(assignments, peripherals, external_devices, board_name)
+    files = {
         "pin_config.h": header,
         f"{board_name}.ino": sketch,
     }
+    fqbn = profile.get("fqbn", "").strip()
+    if fqbn:
+        files["sketch.yaml"] = f"default_fqbn: {_yaml_scalar(fqbn)}\n"
+        files["README.generated.md"] = (
+            "# Generated Arduino project\n\n"
+            f"Board FQBN: `{fqbn}`\n\n"
+            "Compile from this sketch directory with:\n\n"
+            "```sh\narduino-cli compile .\n```\n"
+        )
+    else:
+        files["TARGET_MAPPING_REQUIRED.md"] = (
+            "# Arduino board mapping required\n\n"
+            "The pin source was generated, but this MCU/package definition is not mapped to an exact Arduino board. "
+            "Pass `target_options.arduino.fqbn` to `/api/generate` or select a physical board mapping before compiling.\n"
+        )
+    return files
+
+
+def _generate_platformio_output(
+    assignments: list[PinAssignment],
+    peripherals: list[PeripheralConfig],
+    external_devices: list[ExternalDeviceConfig],
+    board_name: str,
+    profile: dict[str, str],
+) -> dict[str, str]:
+    header, sketch = _arduino_sources(assignments, peripherals, external_devices, board_name)
+    main_cpp = sketch
+    files: dict[str, str] = {
+        "include/pin_config.h": header,
+        "src/main.cpp": main_cpp,
+    }
+
+    platform = profile.get("platform", "").strip()
+    board = profile.get("board", "").strip()
+    framework = profile.get("framework", "arduino").strip() or "arduino"
+    if platform and board:
+        env_name = _sanitize_node_name(profile.get("environment", board_name))
+        ini = (
+            "; Auto-generated by Pin Configurator\n"
+            "[platformio]\n"
+            f"default_envs = {env_name}\n\n"
+            f"[env:{env_name}]\n"
+            f"platform = {platform}\n"
+            f"board = {board}\n"
+            f"framework = {framework}\n"
+        )
+        monitor_speed = profile.get("monitor_speed", "").strip()
+        if monitor_speed:
+            ini += f"monitor_speed = {monitor_speed}\n"
+        files["platformio.ini"] = ini
+        files["README.generated.md"] = (
+            "# Generated PlatformIO project\n\n"
+            f"Environment: `{env_name}`  \n"
+            f"Platform: `{platform}`  \n"
+            f"Board: `{board}`  \n"
+            f"Framework: `{framework}`\n\n"
+            "Compile from this directory with:\n\n"
+            "```sh\npio run\n```\n"
+        )
+    else:
+        files["platformio.ini.example"] = (
+            "; Fill in the exact physical board mapping, then rename this file to platformio.ini.\n"
+            "[env:generated]\n"
+            "platform = <platform-id>\n"
+            "board = <board-id>\n"
+            f"framework = {framework}\n"
+        )
+        files["TARGET_MAPPING_REQUIRED.md"] = (
+            "# PlatformIO board mapping required\n\n"
+            "The source tree is complete, but PlatformIO requires an exact physical board ID. "
+            "Pass `target_options.platformio.platform` and `target_options.platformio.board` to `/api/generate` "
+            "for generic MCU/package definitions.\n"
+        )
+    return files
 
 
 def _generate_baremetal_output(
@@ -495,6 +747,7 @@ def generate(
     board_name: str = "custom_board",
     targets: Optional[list[str]] = None,
     external_devices: Optional[list[ExternalDeviceConfig]] = None,
+    target_options: Optional[dict[str, dict[str, str]]] = None,
 ) -> GeneratedOutput:
     """
     Generate a Zephyr DTS overlay and prj.conf fragment.
@@ -514,25 +767,49 @@ def generate(
         .overlay and .prj_conf as strings.
     """
 
-    requested_targets = [target.lower() for target in (targets or ["zephyr", "arduino", "baremetal"])]
+    requested_targets = _normalize_targets(targets)
 
     device_configs = external_devices or []
     overlay, prj_conf = _generate_zephyr_output(assignments, peripherals, device_configs, board_name)
-    generated_targets: dict[str, dict[str, str]] = {
-        "zephyr": {
+    generated_targets: dict[str, dict[str, str]] = {}
+    target_meta: dict[str, dict[str, object]] = {}
+
+    if "zephyr" in requested_targets:
+        generated_targets["zephyr"] = {
             f"{board_name}.overlay": overlay,
             "prj.conf": prj_conf,
         }
-    }
+        target_meta["zephyr"] = {"buildable": True}
 
     if "arduino" in requested_targets:
-        generated_targets["arduino"] = _generate_arduino_output(assignments, peripherals, device_configs, board_name)
+        arduino_profile = _target_profile(board_name, "arduino", target_options)
+        generated_targets["arduino"] = _generate_arduino_output(
+            assignments, peripherals, device_configs, board_name, arduino_profile
+        )
+        target_meta["arduino"] = {
+            "buildable": bool(arduino_profile.get("fqbn")),
+            "fqbn": arduino_profile.get("fqbn", ""),
+        }
+
+    if "platformio" in requested_targets:
+        platformio_profile = _target_profile(board_name, "platformio", target_options)
+        generated_targets["platformio"] = _generate_platformio_output(
+            assignments, peripherals, device_configs, board_name, platformio_profile
+        )
+        target_meta["platformio"] = {
+            "buildable": bool(platformio_profile.get("platform") and platformio_profile.get("board")),
+            "platform": platformio_profile.get("platform", ""),
+            "board": platformio_profile.get("board", ""),
+            "framework": platformio_profile.get("framework", "arduino"),
+        }
 
     if "baremetal" in requested_targets:
         generated_targets["baremetal"] = _generate_baremetal_output(assignments, peripherals, board_name)
+        target_meta["baremetal"] = {"buildable": False, "reason": "MCU-specific startup/register glue is required"}
 
     return GeneratedOutput(
         overlay=overlay,
         prj_conf=prj_conf,
         targets=generated_targets,
+        target_meta=target_meta,
     )

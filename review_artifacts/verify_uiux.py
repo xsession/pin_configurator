@@ -9,7 +9,6 @@ from capture_ui_baseline import install_app
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "review_artifacts" / "ui-fixed"
-REPORTS = ROOT / "docs" / "reports"
 OUT.mkdir(parents=True, exist_ok=True)
 
 
@@ -196,8 +195,7 @@ def write_markdown(report: dict) -> None:
         "",
         "Flask is unavailable in this execution environment. Consequently, the complete live backend/API, Electron, VS Code webview, and native file-picker end-to-end flows were not executed in this UI/UX pass.",
     ])
-    REPORTS.mkdir(parents=True, exist_ok=True)
-    (REPORTS / "UI_UX_VERIFICATION.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (ROOT / "UI_UX_VERIFICATION.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

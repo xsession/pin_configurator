@@ -9,7 +9,7 @@ _PKG_DIR = pathlib.Path(__file__).resolve().parent.parent
 if str(_PKG_DIR) not in sys.path:
     sys.path.insert(0, str(_PKG_DIR))
 
-from driver_generator import (
+from src.driver_generator import (
     DriverSpec,
     RegisterDef,
     DRIVER_TYPES,

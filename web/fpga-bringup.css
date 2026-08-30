@@ -1,0 +1,122 @@
+/* FPGA bring-up cockpit */
+.fpga-bringup {
+  display: grid;
+  grid-template-columns: minmax(250px, .86fr) minmax(390px, 1.25fr) minmax(300px, 1fr);
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+  padding: 10px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.fpga-panel {
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg2);
+}
+.fpga-panel-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+}
+.fpga-panel-header h3 { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.fpga-panel-header .spacer { flex: 1; }
+.fpga-section { padding: 10px; border-bottom: 1px solid rgba(69,71,90,.72); }
+.fpga-section:last-child { border-bottom: 0; }
+.fpga-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--fg-dim);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.fpga-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.fpga-grid.one { grid-template-columns: 1fr; }
+.fpga-field { display: grid; gap: 3px; min-width: 0; }
+.fpga-field.full { grid-column: 1 / -1; }
+.fpga-field label { color: var(--fg-dim); font-size: 10px; }
+.fpga-field input,
+.fpga-field select {
+  width: 100%; min-width: 0; height: 29px; padding: 4px 7px;
+  color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
+  font: 11px Consolas, monospace;
+}
+.fpga-check-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 11px; }
+.fpga-check-row label { display: inline-flex; gap: 5px; align-items: center; color: var(--fg); }
+.fpga-tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5px; }
+.fpga-tool {
+  padding: 6px 7px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg);
+  font-size: 10px; min-width: 0;
+}
+.fpga-tool strong { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.fpga-tool span { color: var(--fg-dim); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+.fpga-tool.ok { border-color: rgba(166,227,161,.48); }
+.fpga-tool.missing { opacity: .62; }
+.fpga-tool-dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; background:var(--red); }
+.fpga-tool.ok .fpga-tool-dot { background:var(--green); }
+.fpga-image-card { border: 1px solid var(--border); background: var(--bg); border-radius: 4px; padding: 7px; font-size: 10px; }
+.fpga-image-card strong { color: var(--accent); }
+.fpga-image-meta { color: var(--fg-dim); margin-top: 4px; overflow-wrap:anywhere; }
+.fpga-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.fpga-action {
+  display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items:center;
+  text-align:left; padding: 8px; border:1px solid var(--border); border-radius:5px; background:var(--bg); color:var(--fg); cursor:pointer;
+}
+.fpga-action:hover { border-color: var(--accent); background: rgba(137,180,250,.05); }
+.fpga-action.danger:hover { border-color:var(--red); }
+.fpga-action-index {
+  width: 26px; height:26px; display:grid; place-items:center; border-radius:50%; background:var(--bg3); color:var(--accent); font:bold 11px Consolas,monospace;
+}
+.fpga-action strong { display:block; font-size:11px; }
+.fpga-action small { display:block; margin-top:2px; color:var(--fg-dim); font-size:9px; line-height:1.25; }
+.fpga-log {
+  min-height: 220px; max-height: 420px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere;
+  background:#11111b; border:1px solid var(--border); border-radius:4px; padding:8px; color:#bac2de; font:10px/1.45 Consolas,monospace;
+}
+.fpga-log .ok { color:var(--green); }
+.fpga-log .err { color:var(--red); }
+.fpga-log .cmd { color:var(--accent); }
+.fpga-plan { display:grid; gap:5px; }
+.fpga-plan-row { display:grid; grid-template-columns:88px 1fr; gap:6px; font:10px Consolas,monospace; }
+.fpga-plan-row .op { color:var(--mauve); }
+.fpga-plan-row code { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--fg-dim); }
+.fpga-warning { margin-top:5px; padding:6px 7px; border-left:2px solid var(--yellow); background:rgba(249,226,175,.05); font-size:10px; color:var(--yellow); }
+.fpga-loopback-list { display:grid; gap:5px; }
+.fpga-loopback { display:grid; grid-template-columns:1fr 18px 1fr 30px; gap:4px; align-items:center; }
+.fpga-loopback input { height:27px; min-width:0; padding:4px 6px; background:var(--bg); color:var(--fg); border:1px solid var(--border); border-radius:4px; font:10px Consolas,monospace; }
+.fpga-loopback .arrow { text-align:center; color:var(--fg-dim); }
+.fpga-loopback button { padding:3px; height:27px; }
+.fpga-artifact-list { display:grid; gap:4px; }
+.fpga-artifact { display:flex; align-items:center; gap:7px; padding:5px 6px; border:1px solid var(--border); border-radius:4px; background:var(--bg); font:10px Consolas,monospace; }
+.fpga-artifact span:last-child { margin-left:auto; color:var(--fg-dim); }
+.fpga-status-pill { padding:3px 7px; border:1px solid var(--border); border-radius:999px; font-size:9px; color:var(--fg-dim); }
+.fpga-status-pill.ok { color:var(--green); border-color:rgba(166,227,161,.45); }
+.fpga-inline { display:flex; gap:6px; align-items:center; }
+.fpga-inline > *:first-child { flex:1; min-width:0; }
+.fpga-btn-small { padding:5px 8px; font-size:10px; }
+.fpga-danger { border-color:rgba(243,139,168,.4); color:var(--red); }
+.fpga-muted { color:var(--fg-dim); font-size:10px; line-height:1.4; }
+
+@media (max-width: 1180px) {
+  .fpga-bringup { grid-template-columns: 300px 1fr; overflow:auto; }
+  .fpga-bringup > .fpga-panel:last-child { grid-column:1 / -1; min-height:420px; }
+}
+@media (max-width: 760px) {
+  .fpga-bringup { display:flex; flex-direction:column; overflow:auto; }
+  .fpga-panel { overflow:visible; }
+  .fpga-grid, .fpga-actions { grid-template-columns:1fr; }
+  .fpga-field.full { grid-column:auto; }
+}

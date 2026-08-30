@@ -28,10 +28,11 @@ import re
 import urllib.error
 import urllib.request
 import uuid
+import xml.etree.ElementTree as ET
 import shutil
-import mimetypes
-
-from flask import Flask, jsonify, redirect, request, send_file, send_from_directory, Response
+import zipfile
+from copy import deepcopy
+from flask import Flask, jsonify, request, send_file, send_from_directory, Response
 import pdfplumber
 from werkzeug.utils import secure_filename
 
@@ -40,33 +41,74 @@ _HERE = pathlib.Path(__file__).resolve().parent
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
-_FRONTEND_DIST_DIR = _HERE / "frontend" / "dist"
-_FRONTEND_MIME_TYPES = {
-    ".js": "application/javascript",
-    ".css": "text/css",
-    ".html": "text/html",
-    ".json": "application/json",
-    ".svg": "image/svg+xml",
-}
-
-from board_schema import board_to_frontend
+from src.board_schema import board_to_frontend
 from boards import BOARDS
-from demo_app_generator import materialize_demo_app
-from dts_generator import ExternalDeviceConfig, PinAssignment, PeripheralConfig, generate
-from pdf_parser import parse_datasheet, DatasheetInfo
-from package_generator import generate_board_files
-from overlay_parser import parse_import, import_result_to_json
-from datasheet_fetcher import identify_vendor, download_datasheet, fetch_and_parse, search_datasheet_candidates
-from driver_generator import (
+from src.config_merge import merge_prj_conf
+from src.demo_app_generator import materialize_demo_app
+from src.dts_generator import ExternalDeviceConfig, PinAssignment, PeripheralConfig, generate
+from src.file_utils import atomic_write_text
+from src.pdf_parser import parse_datasheet, DatasheetInfo
+from src.package_artifacts import (
+    artifact_entries,
+    build_mcu_framework_outputs,
+    build_sensor_framework_outputs,
+    generate_kicad_footprint,
+    generate_wrl_model,
+    normalize_package,
+    package_info_from_mcu,
+    slugify,
+)
+from src.package_generator import generate_board_files
+from src.overlay_parser import parse_import, import_result_to_json
+from src.datasheet_fetcher import identify_vendor, download_datasheet, fetch_and_parse, search_datasheet_candidates
+from src.driver_generator import (
     DriverSpec, DRIVER_TYPES, generate_driver, driver_to_json, spec_from_json,
 )
-from project_model import build_project_document, normalize_project_document
-from sensor_parser import (
+from src.project_bridge import export_generated_target, scan_zephyr_project
+from src.project_model import build_project_document, normalize_project_document
+from src.sensor_parser import (
     parse_sensor_datasheet, SensorDatasheetInfo,
     sensor_info_to_json, sensor_info_from_json,
     identify_sensor, generate_register_header, generate_register_defines,
+    generate_sensor_driver_package,
 )
-from zephyr_catalog import load_zephyr_catalog
+from src.zephyr_catalog import load_zephyr_catalog, _load_yaml, _flatten_soc_variants
+from src.zephyr44_database import build_database_from_zephyr_tree, load_packaged_database
+from src.chsm_unified import generate_artifacts as chsm_generate_artifacts, normalize_machine as chsm_normalize_machine, validate_machine as chsm_validate_machine
+from src.fpga_bringup import (
+    capabilities as fpga_capabilities,
+    build_operation_plan as fpga_build_operation_plan,
+    execute_openfpgaloader as fpga_execute_openfpgaloader,
+    generate_bringup_artifacts as fpga_generate_bringup_artifacts,
+    inspect_bitstream as fpga_inspect_bitstream,
+    locate_tools as fpga_locate_tools,
+    normalize_config as fpga_normalize_config,
+    write_bringup_zip as fpga_write_bringup_zip,
+)
+from src.neopixel_patterns import (
+    capabilities as neopixel_capabilities,
+    export_wled_state as neopixel_export_wled_state,
+    generate_artifacts as neopixel_generate_artifacts,
+    generate_preview as neopixel_generate_preview,
+    import_wled_state as neopixel_import_wled_state,
+    normalize_project as neopixel_normalize_project,
+    write_bundle_zip as neopixel_write_bundle_zip,
+)
+from src.canopen_editor import (
+    apply_profile_template as canopen_apply_profile_template,
+    capabilities as canopen_capabilities,
+    export_dcf as canopen_export_dcf,
+    export_eds as canopen_export_eds,
+    export_xdc as canopen_export_xdc,
+    export_xdd as canopen_export_xdd,
+    generate_artifacts as canopen_generate_artifacts,
+    import_xdd_payload as canopen_import_xdd_payload,
+    import_eds_payload as canopen_import_eds_payload,
+    network_pdo_report as canopen_network_pdo_report,
+    normalize_project as canopen_normalize_project,
+    validate_project as canopen_validate_project,
+    write_bundle_zip as canopen_write_bundle_zip,
+)
 
 
 app = Flask(
@@ -75,6 +117,7 @@ app = Flask(
     static_url_path="",
 )
 app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024  # 100 MB upload limit
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
 
 log = logging.getLogger(__name__)
 
@@ -270,6 +313,8 @@ _EXTERNAL_WIDGET_TYPE_MAP = {
     "btn": "button",
     "textbutton": "button",
     "iconbutton": "button",
+    "imagebutton": "image-button",
+    "imagebtn": "image-button",
     "label": "label",
     "text": "label",
     "textlabel": "label",
@@ -279,13 +324,37 @@ _EXTERNAL_WIDGET_TYPE_MAP = {
     "flexcontainer": "container",
     "panel": "panel",
     "rectangle": "panel",
+    "rect": "panel",
     "card": "panel",
     "slider": "slider",
     "scale": "slider",
     "bar": "bar",
     "progress": "bar",
     "progressbar": "bar",
+    "checkbox": "checkbox",
+    "check": "checkbox",
+    "checkbutton": "checkbox",
+    "switch": "switch",
+    "toggle": "switch",
+    "dropdown": "dropdown",
+    "combobox": "dropdown",
+    "select": "dropdown",
+    "textarea": "textarea",
+    "textfield": "textarea",
+    "textinput": "textarea",
+    "lineedit": "textarea",
+    "input": "textarea",
+    "arc": "arc",
+    "gauge": "arc",
+    "meter": "arc",
+    "chart": "chart",
+    "graph": "chart",
+    "roller": "roller",
+    "list": "list",
+    "led": "led",
+    "keyboard": "keyboard",
     "image": "image",
+    "img": "image",
     "bitmap": "image",
     "picture": "image",
 }
@@ -508,6 +577,653 @@ def _extract_lvgl_layout(payload):
 
     raise ValueError("JSON does not contain an LVGL layout. Expected lvgl_layout, layout, state, screens, or nodes.")
 
+
+
+_GUI_PROJECT_TEXT_SUFFIXES = {
+    ".json", ".lvgl", ".zpinproj", ".eez-project", ".slint", ".qml", ".ui",
+    ".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".hh", ".ino", ".txt", ".xml",
+}
+_GUI_PROJECT_SKIP_DIRS = {
+    ".git", ".hg", ".svn", "node_modules", "build", "dist", "out", ".pio", ".vscode",
+    "__pycache__", ".pytest_cache", "CMakeFiles", "Generated", "generated_assets",
+}
+_GUI_PROJECT_MAX_FILES = 240
+_GUI_PROJECT_MAX_TEXT_BYTES = 2_000_000
+
+
+def _decode_gui_project_text(data: bytes, source: str) -> str:
+    for encoding in ("utf-8-sig", "utf-8", "cp1252", "latin-1"):
+        try:
+            return data.decode(encoding)
+        except UnicodeDecodeError:
+            continue
+    return data.decode("utf-8", errors="replace")
+
+
+def _gui_project_file_supported(name: str) -> bool:
+    suffix = pathlib.Path(name).suffix.lower()
+    return suffix in _GUI_PROJECT_TEXT_SUFFIXES or suffix == ".zip"
+
+
+def _scan_gui_project_zip_bytes(data: bytes, source: str) -> list[dict[str, str]]:
+    files: list[dict[str, str]] = []
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        for info in sorted(archive.infolist(), key=lambda entry: entry.filename.lower()):
+            if info.is_dir() or len(files) >= _GUI_PROJECT_MAX_FILES:
+                continue
+            parts = pathlib.PurePosixPath(info.filename).parts
+            if any(part in _GUI_PROJECT_SKIP_DIRS for part in parts):
+                continue
+            if not _gui_project_file_supported(info.filename) or pathlib.Path(info.filename).suffix.lower() == ".zip":
+                continue
+            if info.file_size > _GUI_PROJECT_MAX_TEXT_BYTES:
+                continue
+            content = _decode_gui_project_text(archive.read(info), f"{source}:{info.filename}")
+            files.append({"relative": info.filename, "path": f"{source}:{info.filename}", "content": content})
+    return files
+
+
+def _scan_gui_project_directory(project: pathlib.Path) -> list[dict[str, str]]:
+    files: list[dict[str, str]] = []
+    for file_path in sorted(project.rglob("*")):
+        if len(files) >= _GUI_PROJECT_MAX_FILES:
+            break
+        if not file_path.is_file():
+            continue
+        try:
+            relative_path = file_path.relative_to(project)
+        except ValueError:
+            relative_path = pathlib.Path(file_path.name)
+        if any(part in _GUI_PROJECT_SKIP_DIRS for part in relative_path.parts):
+            continue
+        if not _gui_project_file_supported(file_path.name) or file_path.suffix.lower() == ".zip":
+            continue
+        try:
+            if file_path.stat().st_size > _GUI_PROJECT_MAX_TEXT_BYTES:
+                continue
+            content = file_path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        files.append({"relative": str(relative_path).replace(os.sep, "/"), "path": str(file_path), "content": content})
+    return files
+
+
+def _read_gui_project_sources(body: dict[str, object]) -> tuple[list[dict[str, str]], str]:
+    files: list[dict[str, str]] = []
+
+    uploaded_files = body.get("files")
+    if isinstance(uploaded_files, list) and uploaded_files:
+        source_name = str(body.get("source") or "uploaded GUI project files")
+        for index, item in enumerate(uploaded_files, start=1):
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get("relative") or item.get("webkitRelativePath") or item.get("name") or f"uploaded_{index}")
+            encoded = str(item.get("binary_base64") or "").strip()
+            if encoded and pathlib.Path(name).suffix.lower() == ".zip":
+                try:
+                    files.extend(_scan_gui_project_zip_bytes(base64.b64decode(encoded, validate=True), name))
+                except (ValueError, zipfile.BadZipFile) as exc:
+                    raise ValueError(f"Invalid ZIP GUI project upload {name}: {exc}") from exc
+                continue
+            if "content" in item:
+                content = str(item.get("content") or "")
+            elif encoded:
+                try:
+                    content = _decode_gui_project_text(base64.b64decode(encoded, validate=True), name)
+                except ValueError as exc:
+                    raise ValueError(f"Invalid base64 GUI project upload {name}") from exc
+            else:
+                continue
+            if _gui_project_file_supported(name) and len(content.encode("utf-8", errors="ignore")) <= _GUI_PROJECT_MAX_TEXT_BYTES:
+                files.append({"relative": name.replace("\\", "/"), "path": name, "content": content})
+        if files:
+            return files[:_GUI_PROJECT_MAX_FILES], source_name
+
+    text = str(body.get("text", "") or "")
+    if text.strip():
+        filename = str(body.get("filename") or "pasted_gui_project.txt")
+        return [{"relative": filename, "path": filename, "content": text}], "pasted GUI project"
+
+    file_path = str(body.get("file_path", "") or body.get("project_path", "") or "").strip()
+    if file_path:
+        path = pathlib.Path(file_path)
+        if path.is_dir():
+            files = _scan_gui_project_directory(path)
+            if not files:
+                raise ValueError(f"No supported GUI project files found in: {path}")
+            return files, f"GUI project {path}"
+        if not path.is_file():
+            raise FileNotFoundError(f"File not found: {path}")
+        if path.suffix.lower() == ".zip":
+            return _scan_gui_project_zip_bytes(path.read_bytes(), str(path)), f"GUI project archive {path}"
+        if path.stat().st_size > _GUI_PROJECT_MAX_TEXT_BYTES:
+            raise ValueError(f"GUI project file is too large for text import: {path}")
+        return [{"relative": path.name, "path": str(path), "content": path.read_text(encoding="utf-8", errors="replace")}], str(path)
+
+    url = str(body.get("url", "") or "").strip()
+    if url:
+        with urllib.request.urlopen(url, timeout=12) as response:
+            data = response.read()
+            if url.lower().split("?", 1)[0].endswith(".zip"):
+                return _scan_gui_project_zip_bytes(data, url), url
+            charset = response.headers.get_content_charset() or "utf-8"
+            return [{"relative": pathlib.PurePosixPath(url.split("?", 1)[0]).name or "remote_gui_project.txt", "path": url, "content": data.decode(charset, errors="replace")}], url
+
+    raise ValueError("Provide GUI project text, files, file_path/project_path, or url")
+
+
+def _layout_screen(width: int, height: int, name: str = "screen_main", *, bg: str = "#0f172a") -> dict[str, object]:
+    screen_id = _slugify_identifier(name, "screen_main")
+    return {
+        "id": screen_id,
+        "type": "screen",
+        "name": screen_id,
+        "text": name.replace("_", " ").title(),
+        "x": 0,
+        "y": 0,
+        "w": max(1, _int_value(width, 320)),
+        "h": max(1, _int_value(height, 240)),
+        "bg": _color_value(bg, "#0f172a"),
+        "color": "#f8fafc",
+        "radius": 0,
+        "entryActionName": "",
+        "styleRefs": [],
+        "styles": {},
+        "nodes": [],
+    }
+
+
+def _make_import_layout(screens: list[dict[str, object]], *, source: str, detected_format: str, files: list[str] | None = None, warnings: list[str] | None = None, extras: dict[str, object] | None = None) -> dict[str, object]:
+    if not screens:
+        screens = [_layout_screen(320, 240)]
+    startup_id = str(screens[0].get("id") or "screen_main")
+    max_width = max((_int_value(screen.get("w"), 0) for screen in screens), default=320)
+    max_height = max((_int_value(screen.get("h"), 0) for screen in screens), default=240)
+    layout: dict[str, object] = {
+        "preset": _lvgl_preset_for_resolution(max_width, max_height),
+        "currentScreenId": startup_id,
+        "startupScreenId": startup_id,
+        "selectedId": startup_id,
+        "selectedStyleId": "",
+        "styleSchemaVersion": 1,
+        "sharedStyles": [],
+        "simulation": {
+            "running": False,
+            "activeScreenId": startup_id,
+            "log": [f"Imported GUI project from {source}."],
+        },
+        "importMeta": {
+            "kind": "gui-project",
+            "source": source,
+            "detectedFormat": detected_format,
+            "files": files or [],
+            "warnings": warnings or [],
+        },
+        "screens": screens,
+    }
+    if extras:
+        layout.update(extras)
+    return layout
+
+
+def _attach_gui_import_meta(layout: dict[str, object], *, source: str, detected_format: str, files: list[str], warnings: list[str] | None = None) -> dict[str, object]:
+    result = deepcopy(layout)
+    if not isinstance(result.get("screens"), list) and isinstance(result.get("nodes"), list):
+        result = _extract_lvgl_layout(result)
+    screens = result.get("screens") if isinstance(result.get("screens"), list) else []
+    startup = str(result.get("startupScreenId") or result.get("currentScreenId") or (screens[0].get("id") if screens and isinstance(screens[0], dict) else "screen_root"))
+    result.setdefault("preset", _lvgl_preset_for_resolution(_int_value(screens[0].get("w"), 320) if screens else 320, _int_value(screens[0].get("h"), 240) if screens else 240))
+    result.setdefault("currentScreenId", startup)
+    result.setdefault("startupScreenId", startup)
+    result.setdefault("selectedId", startup)
+    result.setdefault("selectedStyleId", "")
+    result.setdefault("styleSchemaVersion", 1)
+    result.setdefault("sharedStyles", [])
+    result.setdefault("simulation", {"running": False, "activeScreenId": startup, "log": [f"Imported GUI project from {source}."]})
+    result["importMeta"] = {
+        "kind": "gui-project",
+        "source": source,
+        "detectedFormat": detected_format,
+        "files": files,
+        "warnings": warnings or [],
+    }
+    return result
+
+
+def _parse_json_gui_file(content: str, source: str, file_name: str) -> dict[str, object] | None:
+    try:
+        payload = json.loads(content)
+    except (json.JSONDecodeError, TypeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    try:
+        layout = _extract_lvgl_layout(payload)
+    except ValueError:
+        return None
+    return _attach_gui_import_meta(layout, source=source, detected_format="json", files=[file_name])
+
+
+def _extract_string_literal(value: str) -> str:
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    if text[0] in {'\"', "'"}:
+        try:
+            return json.loads(text.replace("'", '"') if text[0] == "'" else text)
+        except Exception:
+            return text.strip('"\'')
+    return text
+
+
+def _lvgl_widget_type_from_ctor(ctor: str) -> str:
+    raw = ctor.replace("lv_", "", 1).replace("_create", "")
+    return _EXTERNAL_WIDGET_TYPE_MAP.get(raw.replace("_", ""), "container")
+
+
+def _parse_lvgl_c_sources(files: list[dict[str, str]], source: str) -> dict[str, object] | None:
+    c_files = [item for item in files if pathlib.Path(item["relative"]).suffix.lower() in {".c", ".cc", ".cpp", ".cxx", ".ino", ".h", ".hpp"}]
+    combined = "\n".join(item["content"] for item in c_files if "lv_" in item.get("content", ""))
+    if "lv_" not in combined:
+        return None
+
+    objects: dict[str, dict[str, object]] = {}
+    parents: dict[str, str] = {}
+    screens: dict[str, dict[str, object]] = {}
+    order: list[str] = []
+
+    create_pattern = re.compile(r'(?:lv_obj_t\s*\*\s*)?(\w+)\s*=\s*(lv_\w+_create|lv_obj_create)\s*\(([^)]*)\)')
+    for match in create_pattern.finditer(combined):
+        var_name, ctor, parent = match.group(1), match.group(2), match.group(3).strip()
+        if var_name in objects or var_name in screens:
+            continue
+        is_screen = parent in {"NULL", "0"} or parent.startswith("lv_scr_act") or var_name.lower() in {"screen", "scr", "ui_screen"}
+        if is_screen:
+            screen = _layout_screen(320, 240, var_name)
+            screens[var_name] = screen
+            order.append(var_name)
+        else:
+            widget_type = _lvgl_widget_type_from_ctor(ctor)
+            node = {
+                "id": _slugify_identifier(var_name, f"{widget_type}_{len(objects) + 1}"),
+                "type": widget_type,
+                "name": _slugify_identifier(var_name, f"{widget_type}_{len(objects) + 1}"),
+                "text": var_name.replace("_", " ").title(),
+                "x": 16,
+                "y": 16 + len(objects) * 16,
+                "w": 160 if widget_type != "label" else 180,
+                "h": 56 if widget_type == "button" else 44,
+                "bg": "#334155" if widget_type != "button" else "#2563eb",
+                "color": "#f8fafc",
+                "radius": 14,
+                "action": "none",
+                "targetScreenId": "",
+                "transition": "move_left",
+                "transitionDuration": 220,
+                "styleMode": "local",
+                "styleRefs": [],
+                "styles": {},
+            }
+            objects[var_name] = node
+            parents[var_name] = parent.split(",", 1)[0].strip()
+
+    if not screens:
+        screens["screen_main"] = _layout_screen(320, 240, "screen_main")
+        order.append("screen_main")
+
+    def set_node_attr(var: str, key: str, value: object) -> None:
+        if var in screens:
+            screens[var][key] = value
+        elif var in objects:
+            objects[var][key] = value
+
+    for var, x, y in re.findall(r'lv_obj_set_pos\s*\(\s*(\w+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\)', combined):
+        set_node_attr(var, "x", _int_value(x, 0))
+        set_node_attr(var, "y", _int_value(y, 0))
+    for var, x, y in re.findall(r'lv_obj_align\s*\(\s*(\w+)\s*,\s*LV_ALIGN_[A-Z0-9_]+\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\)', combined):
+        set_node_attr(var, "x", max(0, _int_value(x, 0)))
+        set_node_attr(var, "y", max(0, _int_value(y, 0)))
+    for var, w, h in re.findall(r'lv_obj_set_size\s*\(\s*(\w+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)', combined):
+        set_node_attr(var, "w", _int_value(w, 160))
+        set_node_attr(var, "h", _int_value(h, 44))
+    for var, w in re.findall(r'lv_obj_set_width\s*\(\s*(\w+)\s*,\s*(\d+)\s*\)', combined):
+        set_node_attr(var, "w", _int_value(w, 160))
+    for var, h in re.findall(r'lv_obj_set_height\s*\(\s*(\w+)\s*,\s*(\d+)\s*\)', combined):
+        set_node_attr(var, "h", _int_value(h, 44))
+    for var, color in re.findall(r'lv_obj_set_style_bg_color\s*\(\s*(\w+)\s*,\s*lv_color_hex\s*\(\s*0x([0-9A-Fa-f]{6})\s*\)', combined):
+        set_node_attr(var, "bg", f"#{color.upper()}")
+    for var, color in re.findall(r'lv_obj_set_style_text_color\s*\(\s*(\w+)\s*,\s*lv_color_hex\s*\(\s*0x([0-9A-Fa-f]{6})\s*\)', combined):
+        set_node_attr(var, "color", f"#{color.upper()}")
+    for var, radius in re.findall(r'lv_obj_set_style_radius\s*\(\s*(\w+)\s*,\s*(\d+)\s*,', combined):
+        set_node_attr(var, "radius", _int_value(radius, 0))
+
+    text_setters = [
+        r'lv_label_set_text\s*\(\s*(\w+)\s*,\s*((?:"(?:\\.|[^"])*")|(?:\'[^\']*\'))\s*\)',
+        r'lv_checkbox_set_text\s*\(\s*(\w+)\s*,\s*((?:"(?:\\.|[^"])*")|(?:\'[^\']*\'))\s*\)',
+        r'lv_textarea_set_text\s*\(\s*(\w+)\s*,\s*((?:"(?:\\.|[^"])*")|(?:\'[^\']*\'))\s*\)',
+    ]
+    for pattern in text_setters:
+        for var, literal in re.findall(pattern, combined):
+            text_value = _extract_string_literal(literal)
+            if var in objects and objects[var].get("type") == "label":
+                parent = parents.get(var, "")
+                if parent in objects and objects[parent].get("type") in {"button", "panel", "container"}:
+                    objects[parent]["text"] = text_value
+                    objects[var]["_skip"] = True
+                    continue
+            set_node_attr(var, "text", text_value)
+    for var, literal in re.findall(r'lv_dropdown_set_options\s*\(\s*(\w+)\s*,\s*((?:"(?:\\.|[^"])*")|(?:\'[^\']*\'))\s*\)', combined):
+        set_node_attr(var, "options", _extract_string_literal(literal))
+    for var, literal in re.findall(r'lv_textarea_set_placeholder_text\s*\(\s*(\w+)\s*,\s*((?:"(?:\\.|[^"])*")|(?:\'[^\']*\'))\s*\)', combined):
+        set_node_attr(var, "placeholder", _extract_string_literal(literal))
+    for var, min_value, max_value in re.findall(r'lv_(?:slider|bar|arc)_set_range\s*\(\s*(\w+)\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*\)', combined):
+        set_node_attr(var, "min", _int_value(min_value, 0))
+        set_node_attr(var, "max", _int_value(max_value, 100))
+    for var, value in re.findall(r'lv_(?:slider|bar|arc)_set_value\s*\(\s*(\w+)\s*,\s*(-?\d+)\s*,', combined):
+        set_node_attr(var, "value", _int_value(value, 0))
+    for var in re.findall(r'lv_obj_add_state\s*\(\s*(\w+)\s*,\s*LV_STATE_CHECKED\s*\)', combined):
+        set_node_attr(var, "checked", True)
+
+    first_screen_key = order[0]
+    for var, node in objects.items():
+        if node.get("_skip"):
+            continue
+        parent = parents.get(var, "")
+        screen_key = parent if parent in screens else first_screen_key
+        screens[screen_key].setdefault("nodes", []).append({k: v for k, v in node.items() if not str(k).startswith("_")})
+
+    # Grow inferred screen bounds to contain imported widgets when no explicit display size was present.
+    for screen in screens.values():
+        max_x = max((_int_value(node.get("x"), 0) + _int_value(node.get("w"), 0) for node in screen.get("nodes", [])), default=_int_value(screen.get("w"), 320))
+        max_y = max((_int_value(node.get("y"), 0) + _int_value(node.get("h"), 0) for node in screen.get("nodes", [])), default=_int_value(screen.get("h"), 240))
+        screen["w"] = max(_int_value(screen.get("w"), 320), min(4096, max_x + 16))
+        screen["h"] = max(_int_value(screen.get("h"), 240), min(4096, max_y + 16))
+
+    if not any(screen.get("nodes") for screen in screens.values()):
+        return None
+    return _make_import_layout(list(screens.values()), source=source, detected_format="lvgl-c", files=[item["relative"] for item in c_files if "lv_" in item.get("content", "")][:12])
+
+
+def _parse_css_color(token: str, default: str = "#334155") -> str:
+    text = str(token or "").strip().strip('"\'')
+    return _color_value(text, default)
+
+
+def _parse_key_value_block(block: str) -> dict[str, str]:
+    values: dict[str, str] = {}
+    for match in re.finditer(r'([A-Za-z][A-Za-z0-9_-]*)\s*:\s*("(?:\\.|[^"])*"|#[0-9A-Fa-f]{6}|-?\d+(?:\.\d+)?(?:px)?|true|false)', block):
+        values[match.group(1)] = match.group(2)
+    return values
+
+
+def _parse_slint_sources(files: list[dict[str, str]], source: str) -> dict[str, object] | None:
+    slint_files = [item for item in files if pathlib.Path(item["relative"]).suffix.lower() == ".slint"]
+    if not slint_files:
+        return None
+    text = "\n".join(item["content"] for item in slint_files)
+    if "inherits Window" not in text and "component" not in text:
+        return None
+    width = _first_resolution_value(text, [r'\bwidth\s*:\s*(\d+)px', r'\bwidth\s*:\s*(\d+)']) or 320
+    height = _first_resolution_value(text, [r'\bheight\s*:\s*(\d+)px', r'\bheight\s*:\s*(\d+)']) or 240
+    bg_match = re.search(r'\bbackground\s*:\s*(#[0-9A-Fa-f]{6})', text)
+    screen = _layout_screen(width, height, "slint_screen", bg=bg_match.group(1) if bg_match else "#0f172a")
+    nodes: list[dict[str, object]] = []
+    widget_pattern = re.compile(r'\b(Button|CheckBox|LineEdit|ProgressIndicator|Text|Rectangle)\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}', re.DOTALL)
+    for index, match in enumerate(widget_pattern.finditer(text), start=1):
+        kind, block = match.group(1), match.group(2)
+        if index == 1 and kind == "Rectangle" and "inherits Window" in text[:match.start()]:
+            continue
+        values = _parse_key_value_block(block)
+        node_type = {
+            "Button": "button",
+            "CheckBox": "checkbox",
+            "LineEdit": "textarea",
+            "ProgressIndicator": "bar",
+            "Text": "label",
+            "Rectangle": "panel",
+        }.get(kind, "panel")
+        text_match = re.search(r'\btext\s*:\s*("(?:\\.|[^"])*")', block)
+        nested_text = re.search(r'Text\s*\{[^{}]*\btext\s*:\s*("(?:\\.|[^"])*")', block, re.DOTALL)
+        label = _extract_string_literal((text_match or nested_text).group(1)) if (text_match or nested_text) else kind
+        node = {
+            "id": f"{node_type}_{index}",
+            "type": node_type,
+            "name": f"{node_type}_{index}",
+            "text": label,
+            "x": _int_value(str(values.get("x", "16")).replace("px", ""), 16),
+            "y": _int_value(str(values.get("y", str(16 + index * 8))).replace("px", ""), 16 + index * 8),
+            "w": _int_value(str(values.get("width", "160")).replace("px", ""), 160),
+            "h": _int_value(str(values.get("height", "44")).replace("px", ""), 44),
+            "bg": _parse_css_color(values.get("background", "#334155")),
+            "color": _parse_css_color(values.get("color", "#f8fafc"), "#f8fafc"),
+            "radius": _int_value(str(values.get("border-radius", "8")).replace("px", ""), 8),
+            "styleMode": "local",
+            "styleRefs": [],
+            "styles": {},
+        }
+        if node_type == "checkbox":
+            node["checked"] = str(values.get("checked", "false")).lower() == "true"
+        if node_type == "bar":
+            node["value"] = int(round(float(str(values.get("progress", "0")).replace("px", "") or 0) * 100))
+            node["min"] = 0
+            node["max"] = 100
+        if node_type == "textarea":
+            placeholder = re.search(r'placeholder-text\s*:\s*("(?:\\.|[^"])*")', block)
+            if placeholder:
+                node["placeholder"] = _extract_string_literal(placeholder.group(1))
+        nodes.append(node)
+    if not nodes:
+        return None
+    screen["nodes"] = nodes
+    return _make_import_layout([screen], source=source, detected_format="slint", files=[item["relative"] for item in slint_files])
+
+
+def _parse_qml_sources(files: list[dict[str, str]], source: str) -> dict[str, object] | None:
+    qml_files = [item for item in files if pathlib.Path(item["relative"]).suffix.lower() == ".qml"]
+    if not qml_files:
+        return None
+    text = "\n".join(item["content"] for item in qml_files)
+    if "import QtQuick" not in text and "Rectangle" not in text:
+        return None
+    width = _first_resolution_value(text, [r'\bwidth\s*:\s*(\d+)']) or 320
+    height = _first_resolution_value(text, [r'\bheight\s*:\s*(\d+)']) or 240
+    root_bg = re.search(r'\bcolor\s*:\s*"(#[0-9A-Fa-f]{6})"', text)
+    screen = _layout_screen(width, height, "qml_screen", bg=root_bg.group(1) if root_bg else "#0f172a")
+    nodes: list[dict[str, object]] = []
+
+    def append_node(kind: str, block: str) -> None:
+        values = _parse_key_value_block(block)
+        node_type = {
+            "Rectangle": "panel",
+            "Button": "button",
+            "Switch": "switch",
+            "CheckBox": "checkbox",
+            "TextInput": "textarea",
+            "TextField": "textarea",
+            "Slider": "slider",
+            "ProgressBar": "bar",
+            "Text": "label",
+        }.get(kind, "panel")
+        if kind == "Rectangle" and "x" not in values and "y" not in values:
+            # Root container, not a recoverable child widget.
+            return
+        text_match = re.search(r'\btext\s*:\s*"((?:\\.|[^"])*)"', block)
+        nested_text = re.search(r'Text\s*\{[^{}]*\btext\s*:\s*"((?:\\.|[^"])*)"', block, re.DOTALL)
+        label = (text_match or nested_text).group(1) if (text_match or nested_text) else kind
+        index = len(nodes) + 1
+        node = {
+            "id": f"{node_type}_{index}",
+            "type": node_type,
+            "name": f"{node_type}_{index}",
+            "text": label,
+            "x": _int_value(values.get("x"), 16),
+            "y": _int_value(values.get("y"), 16 + index * 8),
+            "w": _int_value(values.get("width"), 160),
+            "h": _int_value(values.get("height"), 44),
+            "bg": _parse_css_color(values.get("color", "#334155")),
+            "color": "#f8fafc",
+            "radius": _int_value(values.get("radius"), 8),
+            "styleMode": "local",
+            "styleRefs": [],
+            "styles": {},
+        }
+        if node_type in {"switch", "checkbox"}:
+            node["checked"] = str(values.get("checked", "false")).strip().lower() == "true"
+        if node_type in {"slider", "bar"}:
+            node["value"] = _int_value(values.get("value"), 0)
+            node["min"] = _int_value(values.get("from"), 0)
+            node["max"] = _int_value(values.get("to"), 100)
+        nodes.append(node)
+
+    for match in re.finditer(r'\b(Button|Switch|CheckBox|TextInput|TextField|Slider|ProgressBar|Text)\s*\{([^{}]*)\}', text, re.DOTALL):
+        append_node(match.group(1), match.group(2))
+    for match in re.finditer(r'\bRectangle\s*\{([^{}]*(?:Text\s*\{[^{}]*\}[^{}]*)?)\}', text, re.DOTALL):
+        append_node("Rectangle", match.group(1))
+
+    if not nodes:
+        return None
+    screen["nodes"] = nodes
+    return _make_import_layout([screen], source=source, detected_format="qml", files=[item["relative"] for item in qml_files])
+
+def _rgb565_to_hex(token: str) -> str:
+    try:
+        value = int(str(token).strip(), 16)
+    except ValueError:
+        return "#334155"
+    red = int(round(((value >> 11) & 0x1F) * 255 / 31))
+    green = int(round(((value >> 5) & 0x3F) * 255 / 63))
+    blue = int(round((value & 0x1F) * 255 / 31))
+    return f"#{red:02X}{green:02X}{blue:02X}"
+
+
+def _parse_draw_code_sources(files: list[dict[str, str]], source: str) -> dict[str, object] | None:
+    code_files = [item for item in files if pathlib.Path(item["relative"]).suffix.lower() in {".ino", ".c", ".cpp", ".cc", ".cxx"}]
+    text = "\n".join(item["content"] for item in code_files)
+    if "fillRoundRect" not in text and "drawRFrame" not in text and "GUI_FillRoundedRect" not in text:
+        return None
+    nodes = []
+    patterns = [
+        re.compile(r'(?:tft\.|gfx->)fillRoundRect\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(0x[0-9A-Fa-f]+)', re.DOTALL),
+        re.compile(r'GUI_FillRoundedRect\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)', re.DOTALL),
+        re.compile(r'u8g2\.drawRFrame\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)', re.DOTALL),
+    ]
+    for pattern in patterns:
+        for match in pattern.finditer(text):
+            groups = match.groups()
+            x, y, w, h, radius = map(lambda value: _int_value(value, 0), groups[:5])
+            color = _rgb565_to_hex(groups[5]) if len(groups) > 5 else "#334155"
+            tail = text[match.end(): match.end() + 320]
+            text_match = re.search(r'(?:drawString|print|drawStr|GUI_DispStringAt)\s*\(\s*"((?:\\.|[^"])*)"', tail)
+            label = text_match.group(1) if text_match else f"Widget {len(nodes) + 1}"
+            node_type = "button" if 32 <= h <= 72 and w <= 220 and any(word in label.lower() for word in ("ok", "start", "stop", "apply", "back", "next")) else "panel"
+            if ": on" in label.lower() or ": off" in label.lower():
+                node_type = "switch"
+            if ": " in label and node_type == "panel" and any(ch.isdigit() for ch in label):
+                node_type = "bar"
+            nodes.append({
+                "id": f"{node_type}_{len(nodes) + 1}",
+                "type": node_type,
+                "name": f"{node_type}_{len(nodes) + 1}",
+                "text": label,
+                "x": x,
+                "y": y,
+                "w": w,
+                "h": h,
+                "bg": color,
+                "color": "#f8fafc",
+                "radius": radius,
+                "styleMode": "local",
+                "styleRefs": [],
+                "styles": {},
+            })
+    if not nodes:
+        return None
+    max_x = max(_int_value(node.get("x"), 0) + _int_value(node.get("w"), 0) for node in nodes)
+    max_y = max(_int_value(node.get("y"), 0) + _int_value(node.get("h"), 0) for node in nodes)
+    screen = _layout_screen(max(320, max_x + 16), max(240, max_y + 16), "draw_code_screen")
+    screen["nodes"] = nodes
+    return _make_import_layout([screen], source=source, detected_format="draw-code", files=[item["relative"] for item in code_files[:12]], warnings=["Draw-code import reconstructs approximate widgets from drawing commands."])
+
+
+def _parse_touchgfx_sources(files: list[dict[str, str]], source: str) -> dict[str, object] | None:
+    touch_files = [item for item in files if "touchgfx" in item["relative"].lower() or "view.cpp" in item["relative"].lower() or "view.hpp" in item["relative"].lower()]
+    if not touch_files:
+        return None
+    text = "\n".join(item["content"] for item in touch_files)
+    class_match = re.search(r'class\s+(\w+View)\b|#include\s+"(\w+View)\.hpp"', text)
+    screen_name = (class_match.group(1) or class_match.group(2)) if class_match else "touchgfx_screen"
+    screen = _layout_screen(480, 272, screen_name.replace("View", ""))
+    names = sorted(set(re.findall(r'\b(\w+)\.(?:setXY|setPosition|setWidthHeight|setVisible|setTypedText|invalidate)\s*\(', text)))
+    for index, name in enumerate(names, start=1):
+        screen["nodes"].append({
+            "id": _slugify_identifier(name, f"widget_{index}"),
+            "type": "panel",
+            "name": _slugify_identifier(name, f"widget_{index}"),
+            "text": name,
+            "x": 16,
+            "y": 16 + (index - 1) * 52,
+            "w": 180,
+            "h": 44,
+            "bg": "#334155",
+            "color": "#f8fafc",
+            "radius": 8,
+            "styleMode": "local",
+            "styleRefs": [],
+            "styles": {},
+        })
+    return _make_import_layout([screen], source=source, detected_format="touchgfx", files=[item["relative"] for item in touch_files[:12]], warnings=["TouchGFX import can recover screen names and control references, but Designer assets remain external."])
+
+
+def _extract_lvgl_layout_from_gui_project(body: dict[str, object]) -> tuple[dict[str, object], str]:
+    files, source = _read_gui_project_sources(body)
+    if not files:
+        raise ValueError("No supported GUI project files were provided")
+
+    candidates: list[tuple[int, int, str, dict[str, object]]] = []
+    # Prefer exact JSON/native exchange files before heuristic source parsers.
+    json_priority_names = ("ui_project.lvgl.json", "ui_model.gui.json", ".lvgl.json", ".zpinproj", ".eez-project", ".json")
+    for item in files:
+        relative = item["relative"].lower()
+        if pathlib.Path(relative).suffix.lower() not in {".json", ".lvgl", ".zpinproj", ".eez-project"}:
+            continue
+        layout = _parse_json_gui_file(item["content"], source, item["relative"])
+        if layout:
+            priority = 100
+            if any(relative.endswith(name) for name in json_priority_names[:2]):
+                priority = 140
+            elif relative.endswith(".zpinproj") or relative.endswith(".lvgl.json"):
+                priority = 130
+            widgets = sum(len(screen.get("nodes", [])) for screen in layout.get("screens", []) if isinstance(screen, dict))
+            candidates.append((priority, widgets, f"json:{item['relative']}", layout))
+
+    for priority, parser in (
+        (90, _parse_lvgl_c_sources),
+        (80, _parse_slint_sources),
+        (78, _parse_qml_sources),
+        (70, _parse_draw_code_sources),
+        (50, _parse_touchgfx_sources),
+    ):
+        try:
+            layout = parser(files, source)
+        except ValueError:
+            raise
+        except Exception as exc:
+            log.debug("GUI project parser %s failed: %s", getattr(parser, "__name__", parser), exc)
+            continue
+        if layout:
+            widgets = sum(len(screen.get("nodes", [])) for screen in layout.get("screens", []) if isinstance(screen, dict))
+            candidates.append((priority, widgets, str(layout.get("importMeta", {}).get("detectedFormat") or parser.__name__), layout))
+
+    if not candidates:
+        supported = ", ".join(sorted({pathlib.Path(item["relative"]).suffix.lower() or item["relative"] for item in files})[:12])
+        raise ValueError(f"Could not recognize an importable GUI project. Supported inputs include Pin Configurator/EEZ-style JSON, LVGL C, Slint, Qt/QML, Arduino/TFT draw code, and TouchGFX skeletons. Scanned suffixes: {supported}")
+
+    candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+    best = candidates[0][3]
+    import_meta = best.setdefault("importMeta", {})
+    import_meta["candidateCount"] = len(candidates)
+    import_meta["scannedFileCount"] = len(files)
+    return best, source
 
 def _read_lvgl_import_text(body: dict[str, object]) -> tuple[str, str]:
     text = str(body.get("text", "") or "").strip()
@@ -801,40 +1517,7 @@ def _extract_lvgl_layout_from_display_pdf(pdf_bytes: bytes, source: str) -> dict
 
 @app.route("/")
 def index():
-    return redirect("/app")
-
-
-def _serve_frontend_asset(asset_path: str = "index.html"):
-    dist_dir = _FRONTEND_DIST_DIR
-    if not dist_dir.is_dir():
-        return Response(
-            "Frontend bundle not found. Build the React workspace under frontend/ first.",
-            status=404,
-            mimetype="text/plain",
-        )
-
-    requested = (dist_dir / asset_path).resolve()
-    dist_root = dist_dir.resolve()
-    if requested != dist_root and dist_root not in requested.parents:
-        return Response(status=404)
-
-    if requested.is_file():
-        mime_type = _FRONTEND_MIME_TYPES.get(requested.suffix.lower())
-        if not mime_type:
-            mime_type, _ = mimetypes.guess_type(str(requested))
-        return send_file(
-            requested,
-            mimetype=mime_type,
-            as_attachment=False,
-        )
-
-    return send_file(dist_root / "index.html", mimetype="text/html")
-
-
-@app.route("/app")
-@app.route("/app/<path:asset_path>")
-def frontend_app(asset_path: str = "index.html"):
-    return _serve_frontend_asset(asset_path)
+    return send_from_directory(app.static_folder, "index.html")
 
 
 @app.route("/favicon.ico")
@@ -892,6 +1575,103 @@ def load_board_editor_draft(filename: str):
     return jsonify({"filename": path.name, "board": board})
 
 
+def _zephyr_board_descriptor_files(board_dir: pathlib.Path) -> list[dict]:
+    patterns = (
+        "board.yml",
+        "*.dts",
+        "*.dtsi",
+        "*.overlay",
+        "*.conf",
+        "*.defconfig",
+        "*_defconfig",
+        "Kconfig*",
+        "CMakeLists.txt",
+        "*.cmake",
+        "*.yaml",
+        "*.yml",
+    )
+    seen: set[str] = set()
+    files: list[dict] = []
+    for pattern in patterns:
+        for path in sorted(board_dir.glob(pattern)):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(board_dir).as_posix()
+            if rel in seen:
+                continue
+            seen.add(rel)
+            files.append({
+                "path": rel,
+                "size": path.stat().st_size,
+                "content": path.read_text(encoding="utf-8", errors="replace"),
+            })
+    return files
+
+
+def _board_editor_payload_from_zephyr_folder(folder_path: pathlib.Path) -> dict:
+    board_dir = folder_path.expanduser().resolve(strict=False)
+    board_yml = board_dir / "board.yml"
+    if not board_dir.is_dir():
+        raise FileNotFoundError(f"Board directory does not exist: {board_dir}")
+    if not board_yml.is_file():
+        raise FileNotFoundError(f"No board.yml found in {board_dir}")
+
+    data = _load_yaml(board_yml)
+    board = data.get("board") if isinstance(data.get("board"), dict) else {}
+    board_name = str(board.get("name") or board_dir.name).strip() or board_dir.name
+    socs = _flatten_soc_variants(board.get("socs") or [])
+    primary_soc = socs[0] if socs else board_name
+    descriptor_files = _zephyr_board_descriptor_files(board_dir)
+
+    return {
+        "board": board_name,
+        "soc": primary_soc,
+        "socs": socs or [primary_soc],
+        "vendor": str(board.get("vendor") or "zephyr"),
+        "package": str(board.get("full_name") or board_name),
+        "pins": [],
+        "peripherals": [],
+        "external_devices": [],
+        "mcu_modules": [
+            {
+                "id": re.sub(r"[^a-z0-9]+", "_", soc.lower()).strip("_") or f"mcu_{index + 1}",
+                "display": soc,
+                "category": "mcu",
+                "required_signals": ["VCC", "GND", "RESET", "UART_TX", "UART_RX"],
+                "pins": ["VCC", "GND", "RESET", "UART_TX", "UART_RX"],
+                "notes": f"Imported from Zephyr board descriptor {board_name}.",
+            }
+            for index, soc in enumerate(socs)
+        ],
+        "manual_connections": [],
+        "zephyr_board_dir": str(board_dir),
+        "zephyr_board_descriptor": {
+            "board_yml": "board.yml",
+            "full_name": str(board.get("full_name") or board_name),
+            "directories": [str(board_dir)],
+            "files": descriptor_files,
+        },
+    }
+
+
+@app.route("/api/board-editor/import-zephyr-folder", methods=["POST"])
+def import_board_editor_zephyr_folder():
+    body = request.get_json(force=True)
+    folder_path = str(body.get("path") or "").strip()
+    if not folder_path:
+        return jsonify({"error": "Provide a Zephyr board directory path."}), 400
+
+    try:
+        board = _board_editor_payload_from_zephyr_folder(pathlib.Path(folder_path))
+    except FileNotFoundError as exc:
+        return jsonify({"error": str(exc)}), 404
+    except Exception as exc:
+        log.exception("Failed to import Zephyr board folder: %s", folder_path)
+        return jsonify({"error": f"Failed to import Zephyr board folder: {exc}"}), 500
+
+    return jsonify({"board": board})
+
+
 @app.route("/api/board-editor/save", methods=["POST"])
 def save_board_editor_draft():
     body = request.get_json(force=True)
@@ -939,7 +1719,23 @@ def generate_overlay():
     """
     body = request.get_json(force=True)
     board = _find_board(body.get("board_id") or body.get("board", ""))
-    targets = body.get("targets") or ["zephyr", "arduino", "baremetal"]
+    targets = body.get("targets")
+    if targets is None:
+        targets = ["zephyr", "arduino", "platformio", "baremetal"]
+    if not isinstance(targets, list):
+        return jsonify({"error": "targets must be an array"}), 400
+    raw_target_options = body.get("target_options") or {}
+    if not isinstance(raw_target_options, dict):
+        return jsonify({"error": "target_options must be an object keyed by target name"}), 400
+    target_options: dict[str, dict[str, str]] = {}
+    for target_name, options in raw_target_options.items():
+        if not isinstance(options, dict):
+            return jsonify({"error": f"target_options.{target_name} must be an object"}), 400
+        target_options[str(target_name).lower()] = {
+            str(key): str(value).strip()
+            for key, value in options.items()
+            if value is not None and str(value).strip()
+        }
 
     assignments = [
         PinAssignment(
@@ -959,6 +1755,7 @@ def generate_overlay():
                     a["function_id"],
                 )) else ""
             ),
+            custom_name=a.get("custom_name", ""),
             bias_pull_up=a.get("bias_pull_up", False),
             bias_pull_down=a.get("bias_pull_down", False),
             drive_open_drain=a.get("drive_open_drain", False),
@@ -994,18 +1791,23 @@ def generate_overlay():
         if isinstance(device, dict) and str(device.get("id", "")).strip()
     ]
 
-    result = generate(
-        assignments,
-        periphs,
-        board_name=body.get("board", "custom"),
-        targets=[str(target) for target in targets] if isinstance(targets, list) else None,
-        external_devices=external_devices,
-    )
+    try:
+        result = generate(
+            assignments,
+            periphs,
+            board_name=body.get("board", "custom"),
+            targets=[str(target) for target in targets],
+            external_devices=external_devices,
+            target_options=target_options,
+        )
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
 
     return jsonify({
         "overlay": result.overlay,
         "prj_conf": result.prj_conf,
         "targets": result.targets,
+        "target_meta": result.target_meta,
     })
 
 
@@ -1028,33 +1830,92 @@ def save_project():
     if not project.is_dir():
         return jsonify({"error": f"Directory does not exist: {project}"}), 400
 
-    board = body.get("board", "custom_board")
+    board = str(body.get("board", "custom_board")).strip() or "custom_board"
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", board) or board in {".", ".."}:
+        return jsonify({"error": "board must be a safe file-name component"}), 400
 
     overlay_path = project / f"{board}.overlay"
     conf_path = project / "prj.conf"
 
-    overlay_path.write_text(body["overlay"], encoding="utf-8")
+    atomic_write_text(overlay_path, str(body.get("overlay", "")))
 
     # Merge into existing prj.conf if present
     existing = ""
     if conf_path.exists():
         existing = conf_path.read_text(encoding="utf-8")
-
-    new_lines = body["prj_conf"].strip().split("\n")
-    for line in new_lines:
-        line = line.strip()
-        if line and not line.startswith("#"):
-            key = line.split("=")[0]
-            if key not in existing:
-                existing += "\n" + line
-
-    conf_path.write_text(existing.strip() + "\n", encoding="utf-8")
+    
+    merged = merge_prj_conf(existing, str(body.get("prj_conf", "")))
+    atomic_write_text(conf_path, merged)
 
     return jsonify({
         "saved": True,
         "overlay_path": str(overlay_path),
         "conf_path": str(conf_path),
     })
+
+
+@app.route("/api/save-arduino-project", methods=["POST"])
+def save_arduino_project():
+    """Write generated Arduino files into a sketch directory."""
+    body = request.get_json(force=True)
+    output_dir = str(body.get("output_dir", "")).strip()
+    files = body.get("files") or {}
+    sketch_name = str(body.get("sketch_name", "")).strip()
+
+    if not output_dir:
+        return jsonify({"error": "output_dir is required"}), 400
+    if not isinstance(files, dict) or not files:
+        return jsonify({"error": "files must contain at least one generated Arduino file"}), 400
+
+    try:
+        written = export_generated_target(output_dir, {str(name): str(content) for name, content in files.items()}, sketch_name=sketch_name)
+    except (OSError, ValueError) as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    return jsonify({
+        "saved": True,
+        "output_dir": str(pathlib.Path(output_dir).resolve()),
+        "files": written,
+    })
+
+
+def _save_generated_target_payload(body: dict, *, expected_target: str = ""):
+    output_dir = str(body.get("output_dir", "")).strip()
+    files = body.get("files") or {}
+    target = str(body.get("target", expected_target)).strip().lower() or expected_target
+    if expected_target and target != expected_target:
+        return jsonify({"error": f"target must be '{expected_target}'"}), 400
+    if not output_dir:
+        return jsonify({"error": "output_dir is required"}), 400
+    if not isinstance(files, dict) or not files:
+        return jsonify({"error": "files must contain at least one generated target file"}), 400
+
+    try:
+        written = export_generated_target(
+            output_dir,
+            {str(name): str(content) for name, content in files.items()},
+        )
+    except (OSError, ValueError) as exc:
+        return jsonify({"error": str(exc)}), 400
+
+    return jsonify({
+        "saved": True,
+        "target": target,
+        "output_dir": str(pathlib.Path(output_dir).resolve()),
+        "files": written,
+    })
+
+
+@app.route("/api/save-generated-target", methods=["POST"])
+def save_generated_target():
+    """Write a generated target tree, including nested PlatformIO paths."""
+    return _save_generated_target_payload(request.get_json(force=True))
+
+
+@app.route("/api/save-platformio-project", methods=["POST"])
+def save_platformio_project():
+    """Write generated PlatformIO project files into an output directory."""
+    return _save_generated_target_payload(request.get_json(force=True), expected_target="platformio")
 
 
 # ── Project File (save / load full editor state) ─────────────────────
@@ -1148,6 +2009,17 @@ def export_demo_app():
     return jsonify({"saved": True, **result})
 
 
+@app.route("/api/demo-app/real-blinky-sample", methods=["GET"])
+def demo_app_real_blinky_sample():
+    sample_dir = _HERE / "demo" / "real_blinky_import"
+    return jsonify({
+        "name": "real_blinky_import",
+        "board_id": "lp_mspm0g3507",
+        "project_path": str(sample_dir),
+        "exists": sample_dir.is_dir(),
+    })
+
+
 @app.route("/api/path-dialog", methods=["POST"])
 def path_dialog():
     body = request.get_json(force=True)
@@ -1181,16 +2053,29 @@ def path_dialog():
 @app.route("/api/zephyr/catalog", methods=["GET"])
 def zephyr_catalog():
     zephyr_root = request.args.get("zephyr_root", "").strip() or None
+    datasheet_dir = request.args.get("datasheet_dir", "").strip() or None
     refresh = request.args.get("refresh", "").strip().lower() in {"1", "true", "yes"}
 
     try:
-        catalog = load_zephyr_catalog(zephyr_root, refresh=refresh)
+        if zephyr_root and datasheet_dir:
+            catalog = build_database_from_zephyr_tree(zephyr_root, datasheet_dir=datasheet_dir)
+        else:
+            catalog = load_zephyr_catalog(zephyr_root, refresh=refresh)
     except FileNotFoundError as exc:
         return jsonify({"error": str(exc)}), 404
     except Exception as exc:
         return jsonify({"error": f"Failed to load Zephyr catalog: {exc}"}), 400
 
     return jsonify(catalog)
+
+
+@app.route("/api/zephyr/database", methods=["GET"])
+def zephyr_database_snapshot():
+    """Return the packaged Zephyr 4.4 MCU/sensor database snapshot."""
+    try:
+        return jsonify(load_packaged_database())
+    except Exception as exc:
+        return jsonify({"error": f"Failed to load packaged Zephyr database: {exc}"}), 500
 
 
 @app.route("/api/lvgl/import", methods=["POST"])
@@ -1210,8 +2095,10 @@ def lvgl_import_layout():
         elif source_kind in {"pdf", "display-pdf"}:
             pdf_bytes, source = _read_lvgl_import_bytes(body)
             layout = _extract_lvgl_layout_from_display_pdf(pdf_bytes, source)
+        elif source_kind in {"gui-project", "framework-project", "existing-project"}:
+            layout, source = _extract_lvgl_layout_from_gui_project(body)
         else:
-            raise ValueError("Unsupported LVGL import source. Use json, zephyr, or display-pdf.")
+            raise ValueError("Unsupported LVGL import source. Use json, zephyr, display-pdf, or gui-project.")
     except FileNotFoundError as exc:
         return jsonify({"error": str(exc)}), 404
     except urllib.error.URLError as exc:
@@ -1299,6 +2186,287 @@ def _datasheet_to_json(info: DatasheetInfo) -> dict:
     }
 
 
+def _validate_package_manager_parse(info: DatasheetInfo) -> str | None:
+    """Return an error message when an MCU datasheet parse is not usable for package generation."""
+    if info.packages:
+        return None
+    if info.pin_mux:
+        return "Parsed the datasheet but could not identify any MCU packages. Use a datasheet PDF that includes the package pinout tables."
+    return "Could not extract MCU package or pin-mux data from this PDF. Use an MCU datasheet PDF with package and pin-mux tables."
+
+
+
+
+@app.route("/api/canopen/capabilities", methods=["GET"])
+def api_canopen_capabilities():
+    return jsonify(canopen_capabilities())
+
+
+@app.route("/api/canopen/validate", methods=["POST"])
+def api_canopen_validate():
+    payload = request.get_json(silent=True) or {}
+    try:
+        project = canopen_normalize_project(payload)
+        return jsonify({"project": project, "validation": canopen_validate_project(project)})
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/canopen/import-eds", methods=["POST"])
+def api_canopen_import_eds():
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify(canopen_import_eds_payload(payload))
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/canopen/import-xdd", methods=["POST"])
+def api_canopen_import_xdd():
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify(canopen_import_xdd_payload(payload))
+    except (ValueError, ET.ParseError) as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/canopen/export-eds", methods=["POST"])
+def api_canopen_export_eds():
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify({"project": canopen_normalize_project(payload), "text": canopen_export_eds(payload)})
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/canopen/export-dcf", methods=["POST"])
+def api_canopen_export_dcf():
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify({"project": canopen_normalize_project(payload), "text": canopen_export_dcf(payload)})
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/canopen/export-xdd", methods=["POST"])
+def api_canopen_export_xdd():
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify({"project": canopen_normalize_project(payload), "text": canopen_export_xdd(payload)})
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/canopen/export-xdc", methods=["POST"])
+def api_canopen_export_xdc():
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify({"project": canopen_normalize_project(payload), "text": canopen_export_xdc(payload)})
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/canopen/apply-profile", methods=["POST"])
+def api_canopen_apply_profile():
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify(canopen_apply_profile_template(payload, payload.get("profile_template")))
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/canopen/network-report", methods=["POST"])
+def api_canopen_network_report():
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify({"text": canopen_network_pdo_report(payload)})
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/canopen/artifacts", methods=["POST"])
+def api_canopen_artifacts():
+    payload = request.get_json(silent=True) or {}
+    try:
+        files = canopen_generate_artifacts(payload)
+        return jsonify({"project": canopen_normalize_project(payload), "files": files})
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/canopen/bundle", methods=["POST"])
+def api_canopen_bundle():
+    payload = request.get_json(silent=True) or {}
+    try:
+        path = canopen_write_bundle_zip(payload)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    return send_file(path, as_attachment=True, download_name="canopen-editor-bundle.zip", mimetype="application/zip")
+
+
+@app.route("/api/neopixel/capabilities", methods=["GET"])
+def api_neopixel_capabilities():
+    return jsonify(neopixel_capabilities())
+
+
+@app.route("/api/neopixel/preview", methods=["POST"])
+def api_neopixel_preview():
+    payload = request.get_json(silent=True) or {}
+    try:
+        frames = payload.pop("frames", 12) if isinstance(payload, dict) else 12
+        return jsonify(neopixel_generate_preview(payload, frames=frames))
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/neopixel/wled-state", methods=["POST"])
+def api_neopixel_wled_state():
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify(neopixel_export_wled_state(payload))
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/neopixel/import-wled", methods=["POST"])
+def api_neopixel_import_wled():
+    payload = request.get_json(silent=True) or {}
+    state = payload.get("state") if isinstance(payload, dict) else payload
+    try:
+        return jsonify(neopixel_import_wled_state(state if isinstance(state, dict) else {}))
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/neopixel/artifacts", methods=["POST"])
+def api_neopixel_artifacts():
+    payload = request.get_json(silent=True) or {}
+    try:
+        files = neopixel_generate_artifacts(payload)
+        return jsonify({"project": neopixel_normalize_project(payload), "files": files})
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/neopixel/bundle", methods=["POST"])
+def api_neopixel_bundle():
+    payload = request.get_json(silent=True) or {}
+    try:
+        path = neopixel_write_bundle_zip(payload)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    return send_file(path, as_attachment=True, download_name="neopixel-pattern-bundle.zip", mimetype="application/zip")
+
+
+@app.route("/api/fpga/capabilities", methods=["GET"])
+def api_fpga_capabilities():
+    return jsonify(fpga_capabilities())
+
+
+@app.route("/api/fpga/tools", methods=["GET"])
+def api_fpga_tools():
+    return jsonify({"tools": fpga_locate_tools(include_versions=True)})
+
+
+@app.route("/api/fpga/plan", methods=["POST"])
+def api_fpga_plan():
+    payload = request.get_json(silent=True) or {}
+    try:
+        return jsonify(fpga_build_operation_plan(payload))
+    except (ValueError, FileNotFoundError) as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/fpga/upload-bitstream", methods=["POST"])
+def api_fpga_upload_bitstream():
+    uploaded = request.files.get("bitstream")
+    if uploaded is None or not uploaded.filename:
+        return jsonify({"error": "No bitstream file in request"}), 400
+    safe_name = secure_filename(uploaded.filename)
+    suffix = pathlib.Path(safe_name).suffix.lower()
+    allowed = set(fpga_capabilities()["image_extensions"])
+    if suffix not in allowed:
+        return jsonify({"error": f"Unsupported FPGA image extension: {suffix or '(none)'}"}), 400
+    target_dir = _UPLOAD_DIR / "fpga"
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / f"{uuid.uuid4().hex[:12]}_{safe_name}"
+    uploaded.save(target)
+    try:
+        info = fpga_inspect_bitstream(str(target))
+    except Exception as exc:
+        target.unlink(missing_ok=True)
+        return jsonify({"error": f"Could not inspect uploaded image: {exc}"}), 400
+    return jsonify({"path": str(target), "name": safe_name, "inspection": info})
+
+
+@app.route("/api/fpga/inspect", methods=["POST"])
+def api_fpga_inspect():
+    payload = request.get_json(silent=True) or {}
+    try:
+        config = fpga_normalize_config(payload)
+        if not config.get("bitstream"):
+            raise ValueError("A bitstream path is required")
+        return jsonify(fpga_inspect_bitstream(config["bitstream"]))
+    except (ValueError, FileNotFoundError, OSError) as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/fpga/execute", methods=["POST"])
+def api_fpga_execute():
+    payload = request.get_json(silent=True) or {}
+    operation = str(payload.pop("operation", "")).strip()
+    timeout = payload.pop("timeout", 600)
+    try:
+        return jsonify(fpga_execute_openfpgaloader(payload, operation, int(timeout)))
+    except (ValueError, FileNotFoundError, OSError) as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/fpga/artifacts", methods=["POST"])
+def api_fpga_artifacts():
+    payload = request.get_json(silent=True) or {}
+    try:
+        artifacts = fpga_generate_bringup_artifacts(payload)
+        return jsonify({"config": fpga_normalize_config(payload), "files": artifacts})
+    except (ValueError, FileNotFoundError, OSError) as exc:
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/fpga/bundle", methods=["POST"])
+def api_fpga_bundle():
+    payload = request.get_json(silent=True) or {}
+    try:
+        path = fpga_write_bringup_zip(payload)
+    except (ValueError, FileNotFoundError, OSError) as exc:
+        return jsonify({"error": str(exc)}), 400
+    return send_file(path, as_attachment=True, download_name="fpga-bringup-bundle.zip", mimetype="application/zip")
+
+
+@app.route("/api/chsm/generate", methods=["POST"])
+def api_chsm_generate():
+    """Validate and generate artifacts from the unified CHSM model."""
+    payload = request.get_json(silent=True) or {}
+    model = payload.get("machine") or payload.get("state_machine") or payload
+    try:
+        result = chsm_generate_artifacts(model)
+        return jsonify(result)
+    except Exception as exc:  # pragma: no cover - defensive API guard
+        log.exception("CHSM generation failed")
+        return jsonify({"error": str(exc)}), 400
+
+
+@app.route("/api/chsm/validate", methods=["POST"])
+def api_chsm_validate():
+    """Validate a CHSM model without generating all outputs."""
+    payload = request.get_json(silent=True) or {}
+    model = payload.get("machine") or payload.get("state_machine") or payload
+    try:
+        normalized = chsm_normalize_machine(model)
+        return jsonify({"model": normalized, "findings": chsm_validate_machine(normalized)})
+    except Exception as exc:  # pragma: no cover - defensive API guard
+        log.exception("CHSM validation failed")
+        return jsonify({"error": str(exc)}), 400
+
 @app.route("/api/parse-pdf", methods=["POST"])
 def parse_pdf():
     """
@@ -1326,6 +2494,11 @@ def parse_pdf():
         upload_path.unlink(missing_ok=True)
         log.exception("PDF parsing failed")
         return jsonify({"error": f"PDF parsing failed: {exc}"}), 500
+
+    validation_error = _validate_package_manager_parse(info)
+    if validation_error:
+        upload_path.unlink(missing_ok=True)
+        return jsonify({"error": validation_error}), 422
 
     # Store parsed result for later generation
     _PARSED_JOBS[job_id] = {
@@ -1360,30 +2533,36 @@ def generate_package():
     """
     body = request.get_json(force=True)
     job_id = body.get("job_id", "")
-
-    if job_id not in _PARSED_JOBS:
-        return jsonify({"error": f"Job '{job_id}' not found. Parse a PDF first."}), 404
-
-    job = _PARSED_JOBS[job_id]
-    info: DatasheetInfo = job["info"]
-
-    # Optional package filter
-    pkg_filter = body.get("packages")
-    if pkg_filter:
-        pkg_set = {p.upper().replace("-", "") for p in pkg_filter}
-        info.packages = [
-            p for p in info.packages
-            if p.name.upper().replace("-", "") in pkg_set
-        ]
-        if not info.packages:
-            return jsonify({"error": f"No matching packages. Available: "
-                            f"{[p.name for p in _PARSED_JOBS[job_id]['info'].packages]}"}), 400
-
-    boards_dir = _HERE / "boards"
     external_devices = body.get("external_devices")
     if not isinstance(external_devices, list):
         external_devices = []
+    package_overrides = body.get("package_overrides") if isinstance(body.get("package_overrides"), dict) else {}
 
+    if job_id not in _PARSED_JOBS:
+        return jsonify({"error": f"Job '{job_id}' not found. Parse an MCU PDF first."}), 404
+
+    job = _PARSED_JOBS[job_id]
+    original_info: DatasheetInfo = job["info"]
+
+    selected_packages = list(original_info.packages)
+    pkg_filter = body.get("packages")
+    if pkg_filter:
+        pkg_set = {p.upper().replace("-", "") for p in pkg_filter}
+        selected_packages = [
+            p for p in original_info.packages
+            if p.name.upper().replace("-", "") in pkg_set
+        ]
+        if not selected_packages:
+            return jsonify({"error": f"No matching packages. Available: "
+                            f"{[p.name for p in original_info.packages]}"}), 400
+
+    info = DatasheetInfo(
+        device=original_info.device,
+        packages=selected_packages,
+        pin_mux=original_info.pin_mux,
+    )
+
+    boards_dir = _HERE / "boards"
     try:
         files = generate_board_files(
             info,
@@ -1399,20 +2578,52 @@ def generate_package():
         log.exception("Package generation failed")
         return jsonify({"error": f"Generation failed: {exc}"}), 500
 
-    # Reload BOARDS registry so the new board appears immediately
     _reload_boards()
 
     generated = []
-    for fp in files:
-        p = pathlib.Path(fp)
-        generated.append({
-            "filename": p.name,
-            "path": str(p),
-        })
+    artifacts = []
+    file_map = {pathlib.Path(path).stem: pathlib.Path(path) for path in files}
+    base_board_name = str(body.get("board_name") or f"lp_{original_info.device.soc.lower()}").strip() or f"lp_{original_info.device.soc.lower()}"
+
+    for package in selected_packages:
+        package_slug = package.name.replace("-", "").lower()
+        board_stem = f"{original_info.device.soc.lower()}_{package_slug}"
+        board_path = file_map.get(board_stem)
+        if board_path and board_path.exists():
+            generated.append({
+                "filename": board_path.name,
+                "path": str(board_path),
+            })
+            artifacts.append({
+                "id": f"boards/{board_path.name}",
+                "label": board_path.name,
+                "path": f"boards/{board_path.name}",
+                "group": "Package Manager",
+                "content": board_path.read_text(encoding="utf-8"),
+            })
+
+        board_name = base_board_name if len(selected_packages) == 1 else f"{base_board_name}_{package_slug}"
+        framework_outputs = build_mcu_framework_outputs(
+            original_info,
+            package,
+            board_name=board_name,
+            external_devices=external_devices,
+        )
+        artifacts.extend(artifact_entries(framework_outputs, "Package Manager"))
+
+        package_info = normalize_package(package_info_from_mcu(package), package_overrides)
+        component_name = f"{original_info.device.soc}_{package_info['name']}"
+        cad_outputs = {
+            f"cad/{package_slug}/{package_slug}.kicad_mod": generate_kicad_footprint(package_info, component_name),
+            f"cad/{package_slug}/{package_slug}.wrl": generate_wrl_model(package_info, component_name),
+        }
+        artifacts.extend(artifact_entries(cad_outputs, "Package Manager"))
 
     return jsonify({
         "success": True,
+        "job_kind": "mcu",
         "files": generated,
+        "artifacts": artifacts,
     })
 
 
@@ -1440,10 +2651,12 @@ def list_parse_jobs():
         info = job["info"]
         jobs.append({
             "job_id": jid,
+            "kind": "mcu",
             "filename": job["filename"],
             "soc": info.device.soc,
             "packages": [p.name for p in info.packages],
             "pin_count": len(info.pin_mux),
+            "result": _datasheet_to_json(info),
         })
     return jsonify(jobs)
 
@@ -1460,14 +2673,14 @@ def _reload_boards():
 
 # ── Module Configurator API ──────────────────────────────────────────
 
-from module_registry import get_all_modules, get_module
-from peripheral_registry import (
+from src.module_registry import get_all_modules, get_module, build_module_config
+from src.peripheral_registry import (
     get_all_peripheral_templates,
     get_peripheral_template,
     build_peripheral_instances,
     generate_peripheral_config,
 )
-from clock_registry import (
+from src.clock_registry import (
     get_all_clock_trees,
     get_clock_tree,
     compute_frequencies,
@@ -1483,111 +2696,16 @@ def api_get_modules():
 
 @app.route("/api/generate-module-config", methods=["POST"])
 def generate_module_config():
-    """Generate prj.conf / Kconfig fragment from user selections.
-
-    Expects JSON body:
-        {
-          "modules": {
-            "<module_id>": { "CONFIG_KEY": value, ... },
-            ...
-          }
-        }
-    Returns { "prj_conf": "...", "overlay_conf": "..." }
-    """
+    """Generate prj.conf / Kconfig fragments from Module Configurator selections."""
     data = request.get_json(force=True)
-
-    # Support both old single-module format and new multi-module format
     if "module" in data and "values" in data:
-        # Legacy single-module format
         modules_map = {data["module"]: data["values"]}
     else:
         modules_map = data.get("modules", {})
-
-    if not modules_map:
-        return jsonify({"error": "No module configuration provided"}), 400
-
-    lines_prj = [
-        "# ─── Zephyr module configuration ─────────────────────────────────",
-        "# Generated by Zephyr Module Configurator",
-        "",
-    ]
-    lines_overlay = [
-        "# ─── Zephyr full overlay configuration ───────────────────────────",
-        "# Generated by Zephyr Module Configurator",
-        "",
-    ]
-
-    for module_id, values in modules_map.items():
-        mod = get_module(module_id)
-        if not mod:
-            continue
-
-        # Collect defaults
-        defaults = {}
-        for cat in mod["categories"]:
-            for opt in cat["options"]:
-                defaults[opt["key"]] = opt["default"]
-
-        # Detect the "master enable" key – first boolean option in first category
-        master_key = None
-        if mod["categories"] and mod["categories"][0]["options"]:
-            first = mod["categories"][0]["options"][0]
-            if first["type"] == "bool":
-                master_key = first["key"]
-
-        # ── prj.conf: only changed values ──
-        lines_prj.append(f"# ── {mod['name']} {'─' * max(1, 52 - len(mod['name']))}")
-        for cat in mod["categories"]:
-            cat_lines = []
-            for opt in cat["options"]:
-                key = opt["key"]
-                val = _normalise_value(opt, values.get(key, opt["default"]))
-                default = opt["default"]
-
-                if val != default:
-                    cat_lines.append(_format_kconfig(opt, val))
-                elif key == master_key and val:
-                    cat_lines.append(f"{key}=y")
-
-            if cat_lines:
-                lines_prj.append(f"# {cat['title']}")
-                lines_prj.extend(cat_lines)
-        lines_prj.append("")
-
-        # ── overlay: all values ──
-        lines_overlay.append(f"# ── {mod['name']} {'─' * max(1, 52 - len(mod['name']))}")
-        for cat in mod["categories"]:
-            lines_overlay.append(f"# {cat['title']}")
-            for opt in cat["options"]:
-                key = opt["key"]
-                val = _normalise_value(opt, values.get(key, opt["default"]))
-                lines_overlay.append(_format_kconfig(opt, val))
-        lines_overlay.append("")
-
-    return jsonify({
-        "prj_conf": "\n".join(lines_prj),
-        "overlay_conf": "\n".join(lines_overlay),
-    })
-
-
-def _normalise_value(opt: dict, val):
-    """Coerce a value to the correct Python type for comparison."""
-    if opt["type"] == "bool":
-        return bool(val)
-    elif opt["type"] == "int":
-        try:
-            return int(val)
-        except (ValueError, TypeError):
-            return opt["default"]
-    return str(val)
-
-
-def _format_kconfig(opt: dict, val) -> str:
-    """Format a single CONFIG line."""
-    key = opt["key"]
-    if opt["type"] == "bool":
-        return f"{key}={'y' if val else 'n'}"
-    return f"{key}={val}"
+    try:
+        return jsonify(build_module_config(modules_map))
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
 
 
 # ── Peripheral Configurator API ──────────────────────────────────────
@@ -1768,41 +2886,10 @@ def scan_project():
     body = request.get_json(force=True)
     project = pathlib.Path(body.get("project_path", ""))
 
-    if not project.is_dir():
+    try:
+        found = scan_zephyr_project(project)
+    except FileNotFoundError:
         return jsonify({"error": f"Directory does not exist: {project}"}), 400
-
-    found = []
-
-    # Search project root and boards/ subdirectory
-    search_dirs = [project]
-    boards_dir = project / "boards"
-    if boards_dir.is_dir():
-        search_dirs.append(boards_dir)
-
-    for d in search_dirs:
-        for f in sorted(d.iterdir()):
-            if f.is_file() and f.suffix in (".overlay", ".conf"):
-                rel = f.relative_to(project)
-                found.append({
-                    "path": str(f),
-                    "relative": str(rel),
-                    "name": f.name,
-                    "type": f.suffix.lstrip("."),
-                    "size": f.stat().st_size,
-                    "content": f.read_text(encoding="utf-8", errors="replace"),
-                })
-
-    # Also check for prj.conf in root
-    prj_conf = project / "prj.conf"
-    if prj_conf.is_file() and not any(f["name"] == "prj.conf" for f in found):
-        found.append({
-            "path": str(prj_conf),
-            "relative": "prj.conf",
-            "name": "prj.conf",
-            "type": "conf",
-            "size": prj_conf.stat().st_size,
-            "content": prj_conf.read_text(encoding="utf-8", errors="replace"),
-        })
 
     return jsonify({"files": found})
 
@@ -1881,6 +2968,10 @@ def api_fetch_datasheet():
 
     if info is None:
         return jsonify({"error": message}), 404
+
+    validation_error = _validate_package_manager_parse(info)
+    if validation_error:
+        return jsonify({"error": validation_error}), 422
 
     # Store as a parse job so it can be used for package generation
     job_id = uuid.uuid4().hex[:12]
@@ -1999,6 +3090,7 @@ def list_sensor_jobs():
         info: SensorDatasheetInfo = jdata["info"]
         jobs.append({
             "job_id": jid,
+            "kind": "sensor",
             "filename": jdata["filename"],
             "part_number": info.summary.part_number,
             "vendor": info.summary.vendor_name,
@@ -2050,6 +3142,8 @@ def generate_sensor_driver_from_job(job_id: str):
         compatible:    str  DT compatible (default: "vendor,part")
         bus:           str  "i2c" | "spi" (default: auto-detected)
         has_interrupt:  bool  include IRQ boilerplate
+        custom_template: str  optional template rendered with [[driver_name]]-style tokens
+        custom_template_path: str  optional output path for the rendered custom template
     """
     if job_id not in _SENSOR_JOBS:
         return jsonify({"error": "Job not found"}), 404
@@ -2074,29 +3168,47 @@ def generate_sensor_driver_from_job(job_id: str):
         else:
             bus = "i2c"  # safe default
 
-    # Convert sensor registers to driver RegisterDef list
-    from driver_generator import RegisterDef
-    reg_defs = [
-        RegisterDef(name=r.c_name, address=r.address, size=r.size, rw=r.access)
-        for r in sensor.register_map.registers
-    ]
+    custom_template = str(data.get("custom_template", ""))
+    custom_template_path = str(data.get("custom_template_path", ""))
 
     try:
-        spec = DriverSpec(
+        result = generate_sensor_driver_package(
+            sensor,
             name=drv_name,
-            driver_type="sensor",
             compatible=compat,
             bus=bus,
-            description=sensor.summary.description or f"{part} {sensor.summary.sensor_type} driver",
-            vendor=vendor,
             has_interrupt=data.get("has_interrupt", False),
-            registers=reg_defs,
+            custom_template=custom_template,
+            custom_template_path=custom_template_path,
         )
-        drv = generate_driver(spec)
-        result = driver_to_json(drv)
-        # Also include the register header
-        result["register_header"] = generate_register_header(sensor)
-        result["register_defines"] = generate_register_defines(sensor)
+        if custom_template.strip() and "custom_template_output" not in result:
+            from src.sensor_parser import _render_custom_driver_template
+
+            result.update(_render_custom_driver_template(
+                custom_template,
+                info=sensor,
+                driver_name=drv_name,
+                compatible_name=compat,
+                bus_name=bus,
+                package=result,
+                template_path=custom_template_path,
+            ))
+
+        package_info = sensor.package if isinstance(sensor.package, dict) and sensor.package else {
+            "name": sensor.summary.part_number or "sensor-package",
+            "pin_count": 0,
+            "pins": [],
+        }
+        normalized_package = normalize_package(package_info)
+        component_name = sensor.summary.part_number or sensor.summary.vendor_name or "sensor"
+        package_slug = slugify(normalized_package["name"])
+        component_slug = slugify(component_name)
+        result.update({
+            "kicad_footprint": generate_kicad_footprint(normalized_package, component_name),
+            "kicad_footprint_path": f"cad/{package_slug}/{component_slug}.kicad_mod",
+            "wrl_model": generate_wrl_model(normalized_package, component_name),
+            "wrl_model_path": f"cad/{package_slug}/{component_slug}.wrl",
+        })
         return jsonify(result)
     except Exception as exc:
         log.exception("Driver generation from sensor job failed")

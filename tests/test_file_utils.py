@@ -1,4 +1,4 @@
-from file_utils import atomic_write_text
+from src.file_utils import atomic_write_text
 
 
 def test_atomic_write_creates_parent_and_replaces_content(tmp_path):

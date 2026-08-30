@@ -1,0 +1,20 @@
+{
+  "status": "blocked",
+  "missing": [
+    "Zephyr source workspace (set PIN_CONFIGURATOR_ZEPHYR_WORKSPACE or ZEPHYR_BASE)",
+    "west executable"
+  ],
+  "command": [
+    "west",
+    "build",
+    "-p",
+    "always",
+    "-b",
+    "rpi_pico",
+    "-s",
+    "/mnt/data/merge-pinconfig-work/merged/review_artifacts/zephyr44_build/app",
+    "-d",
+    "/mnt/data/merge-pinconfig-work/merged/review_artifacts/zephyr44_build/build"
+  ],
+  "app_dir": "/mnt/data/merge-pinconfig-work/merged/review_artifacts/zephyr44_build/app"
+}

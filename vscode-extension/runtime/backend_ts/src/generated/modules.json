@@ -4,8 +4,8 @@
       "id": "lvgl",
       "name": "LVGL",
       "version": "9.2",
-      "icon": "\ud83c\udfa8",
-      "desc": "Light and Versatile Graphics Library \u2013 embedded GUI with advanced visual effects and low memory footprint.",
+      "icon": "🎨",
+      "desc": "Light and Versatile Graphics Library – embedded GUI with advanced visual effects and low memory footprint.",
       "categories": [
         {
           "id": "general",
@@ -541,7 +541,7 @@
       "id": "bluetooth",
       "name": "Bluetooth",
       "version": "3.7",
-      "icon": "\ud83d\udcf6",
+      "icon": "📶",
       "desc": "Bluetooth Low Energy (BLE) and Bluetooth Classic/Mesh support.",
       "categories": [
         {
@@ -586,7 +586,7 @@
             },
             {
               "key": "CONFIG_BT_DEVICE_NAME",
-              "type": "text",
+              "type": "string",
               "default": "Zephyr",
               "help": "Bluetooth device name"
             },
@@ -778,7 +778,7 @@
       "id": "networking",
       "name": "Networking",
       "version": "3.7",
-      "icon": "\ud83c\udf10",
+      "icon": "🌐",
       "desc": "TCP/IP networking stack with IPv4/IPv6, MQTT, HTTP, CoAP, WebSocket and more.",
       "categories": [
         {
@@ -997,7 +997,7 @@
       "id": "usb",
       "name": "USB",
       "version": "3.7",
-      "icon": "\ud83d\udd0c",
+      "icon": "🔌",
       "desc": "USB device stack with CDC-ACM, HID, Mass Storage, and DFU device classes.",
       "categories": [
         {
@@ -1024,19 +1024,19 @@
             },
             {
               "key": "CONFIG_USB_DEVICE_MANUFACTURER",
-              "type": "text",
+              "type": "string",
               "default": "ZEPHYR",
               "help": "Manufacturer string"
             },
             {
               "key": "CONFIG_USB_DEVICE_PRODUCT",
-              "type": "text",
+              "type": "string",
               "default": "Zephyr USB Device",
               "help": "Product string"
             },
             {
               "key": "CONFIG_USB_DEVICE_SN",
-              "type": "text",
+              "type": "string",
               "default": "0123456789ABCDEF",
               "help": "Serial number string"
             },
@@ -1118,7 +1118,7 @@
             },
             {
               "key": "CONFIG_UART_CONSOLE_ON_DEV_NAME",
-              "type": "text",
+              "type": "string",
               "default": "CDC_ACM_0",
               "help": "UART console device name when using CDC-ACM"
             },
@@ -1136,7 +1136,7 @@
       "id": "shell",
       "name": "Shell",
       "version": "3.7",
-      "icon": "\ud83d\udda5\ufe0f",
+      "icon": "🖥️",
       "desc": "Interactive command shell with UART, RTT, Telnet, and USB backends.",
       "categories": [
         {
@@ -1151,7 +1151,7 @@
             },
             {
               "key": "CONFIG_SHELL_PROMPT_UART",
-              "type": "text",
+              "type": "string",
               "default": "uart:~$ ",
               "help": "Shell prompt string"
             },
@@ -1283,7 +1283,7 @@
       "id": "logging",
       "name": "Logging",
       "version": "3.7",
-      "icon": "\ud83d\udcdd",
+      "icon": "📝",
       "desc": "Structured logging subsystem with multiple backends and filtering.",
       "categories": [
         {
@@ -1438,7 +1438,7 @@
       "id": "settings",
       "name": "Settings & NVS",
       "version": "3.7",
-      "icon": "\ud83d\udcbe",
+      "icon": "💾",
       "desc": "Persistent settings with NVS, ZMS, FCB, or file-system backends.",
       "categories": [
         {
@@ -1531,7 +1531,7 @@
       "id": "filesystem",
       "name": "File Systems",
       "version": "3.7",
-      "icon": "\ud83d\udcc1",
+      "icon": "📁",
       "desc": "File system support with LittleFS, FAT FS, and VFS layer.",
       "categories": [
         {
@@ -1654,7 +1654,7 @@
       "id": "power_management",
       "name": "Power Management",
       "version": "3.7",
-      "icon": "\ud83d\udd0b",
+      "icon": "🔋",
       "desc": "System and device power management with sleep states.",
       "categories": [
         {
@@ -1723,8 +1723,8 @@
       "id": "display",
       "name": "Display Drivers",
       "version": "3.7",
-      "icon": "\ud83d\udcfa",
-      "desc": "Display controller drivers \u2013 SSD1306, ILI9xxx, ST7789V, e-paper, and more.",
+      "icon": "📺",
+      "desc": "Display controller drivers – SSD1306, ILI9xxx, ST7789V, e-paper, and more.",
       "categories": [
         {
           "id": "general",
@@ -1758,7 +1758,7 @@
               "key": "CONFIG_SSD1306",
               "type": "bool",
               "default": false,
-              "help": "SSD1306 OLED driver (128\u00d764 / 128\u00d732)"
+              "help": "SSD1306 OLED driver (128×64 / 128×32)"
             },
             {
               "key": "CONFIG_SSD16XX",
@@ -1810,7 +1810,7 @@
       "id": "debug",
       "name": "Debug & Analysis",
       "version": "3.7",
-      "icon": "\ud83d\udc1b",
+      "icon": "🐛",
       "desc": "Debug tools, thread analyzer, core dump, stack monitoring.",
       "categories": [
         {
@@ -1933,7 +1933,7 @@
       "id": "crypto",
       "name": "Crypto & TLS",
       "version": "3.7",
-      "icon": "\ud83d\udd10",
+      "icon": "🔐",
       "desc": "Mbed TLS, hardware crypto, TLS sockets and certificate management.",
       "categories": [
         {
@@ -2044,7 +2044,7 @@
       "id": "dfu",
       "name": "DFU & MCUboot",
       "version": "3.7",
-      "icon": "\u2b06\ufe0f",
+      "icon": "⬆️",
       "desc": "Device firmware update via MCUboot, image manager and update protocols.",
       "categories": [
         {
@@ -2059,13 +2059,13 @@
             },
             {
               "key": "CONFIG_MCUBOOT_SIGNATURE_KEY_FILE",
-              "type": "text",
+              "type": "string",
               "default": "",
               "help": "Path to MCUboot signing key (.pem)"
             },
             {
               "key": "CONFIG_MCUBOOT_EXTRA_IMGTOOL_ARGS",
-              "type": "text",
+              "type": "string",
               "default": "",
               "help": "Extra imgtool arguments"
             },
@@ -2167,7 +2167,7 @@
       "id": "sensor",
       "name": "Sensor",
       "version": "3.7",
-      "icon": "\ud83c\udf21\ufe0f",
+      "icon": "🌡️",
       "desc": "Sensor driver subsystem with async API, streaming and shell.",
       "categories": [
         {
@@ -2212,7 +2212,7 @@
       "id": "watchdog",
       "name": "Watchdog",
       "version": "3.7",
-      "icon": "\ud83d\udc15",
+      "icon": "🐕",
       "desc": "Hardware watchdog timer drivers.",
       "categories": [
         {
@@ -2263,7 +2263,7 @@
       "id": "can",
       "name": "CAN Bus",
       "version": "3.7",
-      "icon": "\ud83d\ude97",
+      "icon": "🚗",
       "desc": "CAN / CAN-FD bus drivers and higher-layer protocols (ISO-TP, CANopen).",
       "categories": [
         {
@@ -2366,10 +2366,10 @@
     },
     {
       "id": "i2c",
-      "name": "I\u00b2C",
+      "name": "I²C",
       "version": "3.7",
-      "icon": "\ud83d\udd17",
-      "desc": "I\u00b2C bus drivers and utilities.",
+      "icon": "🔗",
+      "desc": "I²C bus drivers and utilities.",
       "categories": [
         {
           "id": "general",
@@ -2379,19 +2379,19 @@
               "key": "CONFIG_I2C",
               "type": "bool",
               "default": false,
-              "help": "Enable I\u00b2C driver"
+              "help": "Enable I²C driver"
             },
             {
               "key": "CONFIG_I2C_SHELL",
               "type": "bool",
               "default": false,
-              "help": "Enable I\u00b2C shell commands"
+              "help": "Enable I²C shell commands"
             },
             {
               "key": "CONFIG_I2C_DUMP_MESSAGES",
               "type": "bool",
               "default": false,
-              "help": "Dump I\u00b2C messages (debug)"
+              "help": "Dump I²C messages (debug)"
             },
             {
               "key": "CONFIG_I2C_DUMP_MESSAGES_ALLOWLIST",
@@ -2403,19 +2403,19 @@
               "key": "CONFIG_I2C_INIT_PRIORITY",
               "type": "int",
               "default": 50,
-              "help": "I\u00b2C driver init priority"
+              "help": "I²C driver init priority"
             },
             {
               "key": "CONFIG_I2C_RTIO",
               "type": "bool",
               "default": false,
-              "help": "Enable I\u00b2C RTIO support"
+              "help": "Enable I²C RTIO support"
             },
             {
               "key": "CONFIG_I2C_TARGET",
               "type": "bool",
               "default": false,
-              "help": "Enable I\u00b2C target (slave) mode"
+              "help": "Enable I²C target (slave) mode"
             }
           ]
         }
@@ -2425,7 +2425,7 @@
       "id": "spi",
       "name": "SPI",
       "version": "3.7",
-      "icon": "\ud83d\udd04",
+      "icon": "🔄",
       "desc": "SPI bus drivers with async, slave and extended mode support.",
       "categories": [
         {
@@ -2482,7 +2482,7 @@
       "id": "uart",
       "name": "UART / Serial",
       "version": "3.7",
-      "icon": "\ud83d\udce1",
+      "icon": "📡",
       "desc": "UART serial drivers with async, interrupt-driven and polling modes.",
       "categories": [
         {
@@ -2527,7 +2527,7 @@
             },
             {
               "key": "CONFIG_UART_SHELL_ON_DEV_NAME",
-              "type": "text",
+              "type": "string",
               "default": "UART_0",
               "help": "UART device for shell backend"
             }
@@ -2539,7 +2539,7 @@
       "id": "adc",
       "name": "ADC",
       "version": "3.7",
-      "icon": "\ud83d\udcca",
+      "icon": "📊",
       "desc": "Analog-to-digital converter drivers.",
       "categories": [
         {
@@ -2584,7 +2584,7 @@
       "id": "pwm",
       "name": "PWM",
       "version": "3.7",
-      "icon": "\u3030\ufe0f",
+      "icon": "〰️",
       "desc": "Pulse-Width Modulation drivers.",
       "categories": [
         {
@@ -2623,7 +2623,7 @@
       "id": "gpio",
       "name": "GPIO",
       "version": "3.7",
-      "icon": "\ud83d\udccc",
+      "icon": "📌",
       "desc": "General-purpose I/O pin drivers.",
       "categories": [
         {
@@ -2674,7 +2674,7 @@
       "id": "flash",
       "name": "Flash",
       "version": "3.7",
-      "icon": "\ud83d\udcbf",
+      "icon": "💿",
       "desc": "Internal and external flash memory drivers.",
       "categories": [
         {
@@ -2755,7 +2755,7 @@
       "id": "counter",
       "name": "Timer & Counter",
       "version": "3.7",
-      "icon": "\u23f1\ufe0f",
+      "icon": "⏱️",
       "desc": "Hardware counter/timer drivers.",
       "categories": [
         {
@@ -2812,7 +2812,7 @@
       "id": "dma",
       "name": "DMA",
       "version": "3.7",
-      "icon": "\ud83d\udd00",
+      "icon": "🔀",
       "desc": "Direct Memory Access controller drivers.",
       "categories": [
         {
@@ -2851,8 +2851,8 @@
       "id": "console",
       "name": "Console",
       "version": "3.7",
-      "icon": "\ud83d\udda8\ufe0f",
-      "desc": "Console subsystem \u2013 UART/RTT console, getchar, getline.",
+      "icon": "🖨️",
+      "desc": "Console subsystem – UART/RTT console, getchar, getline.",
       "categories": [
         {
           "id": "general",
@@ -2914,8 +2914,8 @@
       "id": "kernel",
       "name": "Kernel",
       "version": "3.7",
-      "icon": "\u2699\ufe0f",
-      "desc": "Core Zephyr RTOS kernel configuration \u2013 threads, stacks, timers, memory.",
+      "icon": "⚙️",
+      "desc": "Core Zephyr RTOS kernel configuration – threads, stacks, timers, memory.",
       "categories": [
         {
           "id": "threads",

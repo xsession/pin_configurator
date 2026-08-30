@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-from config_merge import config_key, merge_prj_conf
+from src.config_merge import config_key, merge_prj_conf
 
 
 def test_config_key_supports_enabled_and_disabled_symbols():

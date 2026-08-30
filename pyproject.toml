@@ -5,16 +5,16 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pyontrust-pin-configurator"
+name = "pin-configurator"
 version = "0.1.0"
-description = "Web-based Zephyr RTOS pin configurator with MCU datasheet parsing"
+description = "Local-first Zephyr, Arduino, PlatformIO, FPGA bring-up, and embedded code-generation workbench"
 readme = "README.md"
 license = {text = "Apache-2.0"}
 requires-python = ">=3.10"
 authors = [
-    {name = "Pyontrust Contributors"},
+    {name = "xsession contributors"},
 ]
-keywords = ["zephyr", "rtos", "embedded", "pin-configurator", "mcu", "devicetree"]
+keywords = ["zephyr", "rtos", "embedded", "pin-configurator", "mcu", "fpga", "jtag", "devicetree"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Framework :: Flask",
@@ -47,12 +47,13 @@ robot = [
 ]
 
 [project.scripts]
+pin-configurator = "run:main"
 pyontrust = "run:main"
 
 [project.urls]
-Homepage = "https://github.com/pyontrust/pin-configurator"
-Documentation = "https://github.com/pyontrust/pin-configurator#readme"
-Issues = "https://github.com/pyontrust/pin-configurator/issues"
+Homepage = "https://github.com/xsession/pin_configurator"
+Documentation = "https://github.com/xsession/pin_configurator#readme"
+Issues = "https://github.com/xsession/pin_configurator/issues"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -68,14 +69,22 @@ max-line-length = 120
 exclude = [".venv", "__pycache__", "boards/__pycache__"]
 
 [tool.coverage.run]
-source = ["."]
+source = ["src", "server", "run"]
 omit = [
     "tests/*",
     ".venv/*",
     "__pycache__/*",
-    "pdf_parser_backup.py",
 ]
 
 [tool.coverage.report]
 show_missing = true
 skip_empty = true
+
+[tool.setuptools]
+packages = ["boards", "src"]
+py-modules = ["run", "server", "build_install"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+boards = ["editor_json/*.json"]
+src = ["data/*.json"]

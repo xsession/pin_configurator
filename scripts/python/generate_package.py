@@ -8,25 +8,25 @@ and generates Zephyr Pin Configurator board definition files.
 Usage
 -----
   # Auto-detect packages from the PDF and generate all of them:
-    python scripts/python/generate_package.py  path/to/MSPM0G3507.pdf
+  python generate_package.py  path/to/MSPM0G3507.pdf
 
   # Specify output directory:
-    python scripts/python/generate_package.py  path/to/MSPM0G3507.pdf  -o boards/
+  python generate_package.py  path/to/MSPM0G3507.pdf  -o boards/
 
   # Generate only a specific package (e.g. 48-pin QFP):
-    python scripts/python/generate_package.py  path/to/MSPM0G3507.pdf  --package QFP-48
+  python generate_package.py  path/to/MSPM0G3507.pdf  --package QFP-48
 
   # Override board name and DTS includes:
-    python scripts/python/generate_package.py  path/to/MSPM0G3507.pdf  \\
+  python generate_package.py  path/to/MSPM0G3507.pdf  \\
       --board lp_mspm0g3507 \\
       --dts-soc '<ti/mspm0/g/mspm0g3507.dtsi>' \\
       --dts-pinctrl '<ti/mspm0g1x0x_g3x0x/mspm0g350x-pinctrl.dtsi>'
 
   # Dry-run: parse and show what was found without writing files:
-    python scripts/python/generate_package.py  path/to/MSPM0G3507.pdf  --dry-run
+  python generate_package.py  path/to/MSPM0G3507.pdf  --dry-run
 
   # Verbose logging (show PDF parsing details):
-    python scripts/python/generate_package.py  path/to/MSPM0G3507.pdf  -v
+  python generate_package.py  path/to/MSPM0G3507.pdf  -v
 """
 
 from __future__ import annotations
@@ -38,15 +38,11 @@ import textwrap
 
 # Ensure package is importable when run directly
 _HERE = pathlib.Path(__file__).resolve().parent
-_ROOT = _HERE.parent.parent
-_SRC = _ROOT / "src"
-if str(_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ROOT))
-if str(_SRC) not in sys.path:
-    sys.path.insert(0, str(_SRC))
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
 
-from pdf_parser import parse_datasheet, DatasheetInfo
-from package_generator import generate_board_files, generate_board_file
+from src.pdf_parser import parse_datasheet, DatasheetInfo
+from src.package_generator import generate_board_files, generate_board_file
 
 
 def _print_summary(info: DatasheetInfo) -> None:
@@ -119,9 +115,9 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=textwrap.dedent("""\
             Examples:
-                            python scripts/python/generate_package.py MSPM0G3507.pdf
-                            python scripts/python/generate_package.py MSPM0G3507.pdf -o boards/ --package QFP-48
-                            python scripts/python/generate_package.py MSPM0G3507.pdf --dry-run -v
+              %(prog)s  MSPM0G3507.pdf
+              %(prog)s  MSPM0G3507.pdf  -o boards/  --package QFP-48
+              %(prog)s  MSPM0G3507.pdf  --dry-run  -v
         """),
     )
     parser.add_argument("pdf", help="Path to the MCU manufacturer PDF datasheet")

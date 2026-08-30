@@ -29,7 +29,7 @@ The parser is designed to handle register-map tables in various formats:
 
 Usage
 -----
-    from sensor_parser import parse_sensor_datasheet
+    from .sensor_parser import parse_sensor_datasheet
     info = parse_sensor_datasheet("BME280.pdf")
     print(info.summary.part_number)       # "BME280"
     print(info.summary.i2c_addresses)     # [0x76, 0x77]
@@ -43,6 +43,8 @@ from __future__ import annotations
 
 import re
 import logging
+import shutil
+import subprocess
 import textwrap
 from dataclasses import dataclass, field
 from typing import Optional
@@ -284,16 +286,37 @@ def _parse_hex(s: str) -> int:
             return -1
 
 
-def _extract_all_text(pdf: pdfplumber.PDF) -> list[str]:
-    """Extract text from all pages with error handling."""
-    texts: list[str] = [""] * len(pdf.pages)
-    for idx in range(len(pdf.pages)):
+def _extract_all_text(pdf: pdfplumber.PDF, pdf_path: str | None = None) -> list[str]:
+    """Extract page text quickly when Poppler is available, else use pdfplumber."""
+    n = len(pdf.pages)
+    if pdf_path:
+        executable = shutil.which("pdftotext")
+        if executable:
+            try:
+                result = subprocess.run(
+                    [executable, "-layout", str(pdf_path), "-"],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                    errors="replace",
+                    timeout=90,
+                )
+                pages = result.stdout.split("\f")
+                if pages and not pages[-1].strip():
+                    pages.pop()
+                if len(pages) < n:
+                    pages.extend([""] * (n - len(pages)))
+                return pages[:n]
+            except (OSError, subprocess.SubprocessError) as exc:
+                log.warning("pdftotext fast path failed, falling back to pdfplumber: %s", exc)
+
+    texts: list[str] = [""] * n
+    for idx in range(n):
         try:
             texts[idx] = pdf.pages[idx].extract_text() or ""
         except Exception as exc:
             log.warning("Page %d text extraction failed: %s", idx + 1, exc)
     return texts
-
 
 def _pages_matching(texts: list[str], pattern: re.Pattern) -> list[int]:
     """Return 0-based page indices whose text matches *pattern*."""
@@ -2229,7 +2252,7 @@ def generate_sensor_driver_package(
     custom_template: str = "",
     custom_template_path: str = "",
 ) -> dict:
-    from driver_generator import DriverSpec, RegisterDef, driver_to_json, generate_driver
+    from .driver_generator import DriverSpec, RegisterDef, driver_to_json, generate_driver
 
     driver_name = _sensor_driver_name(info, name)
     compatible_name = _sensor_compatible(info, compatible)
@@ -2451,7 +2474,7 @@ def parse_sensor_datasheet(
     log.info("Parsing sensor datasheet: %s", pdf_path)
 
     with pdfplumber.open(pdf_path) as pdf:
-        texts = _extract_all_text(pdf)
+        texts = _extract_all_text(pdf, pdf_path=pdf_path)
         log.info("Extracted text from %d pages", len(texts))
 
         # Identify sensor

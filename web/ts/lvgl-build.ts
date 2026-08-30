@@ -65,8 +65,21 @@ interface Window {
 }
 
 (() => {
+  const C_RESERVED_IDENTIFIERS = new Set([
+    "auto", "break", "case", "char", "const", "continue", "default", "do", "double", "else", "enum", "extern",
+    "float", "for", "goto", "if", "inline", "int", "long", "register", "restrict", "return", "short", "signed",
+    "sizeof", "static", "struct", "switch", "typedef", "union", "unsigned", "void", "volatile", "while",
+    "alignas", "alignof", "bool", "false", "nullptr", "thread_local", "true",
+  ]);
+
+  function safeCSymbol(symbol: string, fallback: string): string {
+    const normalized = String(symbol || fallback || "node").trim() || String(fallback || "node");
+    return C_RESERVED_IDENTIFIERS.has(normalized.toLowerCase()) ? `${normalized}_obj` : normalized;
+  }
+
   function codeSymbol(name: string, fallback: string): string {
-    return window.lvglCodeSymbol ? window.lvglCodeSymbol(name, fallback) : fallback;
+    const symbol = window.lvglCodeSymbol ? window.lvglCodeSymbol(name, fallback) : fallback;
+    return safeCSymbol(symbol, fallback);
   }
 
   function nodeHookName(screenSymbol: string, node: LayoutNode): string {

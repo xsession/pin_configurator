@@ -7,9 +7,9 @@ import re
 import textwrap
 from typing import Optional
 
-from dts_generator import ExternalDeviceConfig, PeripheralConfig, PinAssignment, generate as generate_targets
-from pdf_parser import DatasheetInfo, PackageInfo
-from sensor_parser import SensorDatasheetInfo, generate_sensor_driver_package
+from .dts_generator import ExternalDeviceConfig, PeripheralConfig, PinAssignment, generate as generate_targets
+from .pdf_parser import DatasheetInfo, PackageInfo
+from .sensor_parser import SensorDatasheetInfo, generate_sensor_driver_package
 
 
 _MCU_COMPAT_MAP = {

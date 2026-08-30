@@ -1,9 +1,0 @@
-{
-    "iis.configDir": "",
-    "terminal.integrated.stickyScroll.enabled": false,
-    "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
-    "python.analysis.extraPaths": [
-        "${workspaceFolder}",
-        "${workspaceFolder}/src"
-    ]
-}

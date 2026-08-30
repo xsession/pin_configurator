@@ -37,6 +37,7 @@ class PinSide(str, Enum):
 class OutputKind(str, Enum):
     ZEPHYR = "zephyr"
     ARDUINO = "arduino"
+    PLATFORMIO = "platformio"
     BAREMETAL = "baremetal"
 
 

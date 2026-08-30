@@ -8,7 +8,11 @@ import threading
 from pathlib import Path
 
 import pytest
-from werkzeug.serving import make_server
+werkzeug_serving = pytest.importorskip(
+    "werkzeug.serving",
+    reason="Werkzeug is required only for live browser integration tests",
+)
+make_server = werkzeug_serving.make_server
 
 
 def _write_temp_zephyr_tree(root: Path) -> Path:

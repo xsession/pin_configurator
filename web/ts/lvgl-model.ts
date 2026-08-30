@@ -79,6 +79,29 @@ type RawLayoutState = Partial<LayoutState> & {
       : [];
   }
 
+  function normalizeOptionalNumber(value: unknown): number | undefined {
+    if (value === undefined || value === null || value === "") {
+      return undefined;
+    }
+    const number = Number(value);
+    return Number.isFinite(number) ? number : undefined;
+  }
+
+  function normalizeOptionalString(value: unknown): string | undefined {
+    return value === undefined || value === null ? undefined : String(value);
+  }
+
+  function normalizeOptionalBoolean(value: unknown): boolean | undefined {
+    if (value === undefined || value === null || value === "") {
+      return undefined;
+    }
+    if (typeof value === "boolean") {
+      return value;
+    }
+    const normalized = String(value).trim().toLowerCase();
+    return ["1", "true", "yes", "y", "on", "checked"].includes(normalized);
+  }
+
   function normalizeNode(node: Partial<LayoutNode> = {}, isScreen: boolean): LayoutNode {
     const supportsAction = Boolean(window.LvglRegistry?.widgetSupportsAction?.(node?.type));
     return {
@@ -94,6 +117,12 @@ type RawLayoutState = Partial<LayoutState> & {
       bg: node.bg == null ? undefined : String(node.bg),
       color: node.color == null ? undefined : String(node.color),
       radius: Number(node.radius) || 0,
+      value: normalizeOptionalNumber(node.value),
+      min: normalizeOptionalNumber(node.min),
+      max: normalizeOptionalNumber(node.max),
+      checked: normalizeOptionalBoolean(node.checked),
+      options: normalizeOptionalString(node.options),
+      placeholder: normalizeOptionalString(node.placeholder),
       entryActionName: isScreen ? String(node.entryActionName || "") : undefined,
       action: supportsAction ? String(node.action || "none") : undefined,
       targetScreenId: supportsAction ? String(node.targetScreenId || "") : undefined,
@@ -195,14 +224,16 @@ type RawLayoutState = Partial<LayoutState> & {
 
   function codegenSymbol(name: string, fallback = "node"): string {
     if (window.lvglCodeSymbol) {
-      return window.lvglCodeSymbol(name, fallback);
+      const symbol = window.lvglCodeSymbol(name, fallback);
+      return C_RESERVED_IDENTIFIERS.has(String(symbol || "").toLowerCase()) ? `${symbol}_obj` : symbol;
     }
     const raw = String(name || fallback)
       .trim()
       .replace(/[^a-zA-Z0-9_]+/g, "_")
       .replace(/^_+/, "");
     const normalized = raw || fallback;
-    return /^[A-Za-z_]/.test(normalized) ? normalized : `_${normalized}`;
+    const cIdentifier = /^[A-Za-z_]/.test(normalized) ? normalized : `_${normalized}`;
+    return C_RESERVED_IDENTIFIERS.has(cIdentifier.toLowerCase()) ? `${cIdentifier}_obj` : cIdentifier;
   }
 
   function validateState(state: LayoutState): ValidationIssue[] {
@@ -219,6 +250,7 @@ type RawLayoutState = Partial<LayoutState> & {
     const validStyleParts = new Set(STYLE_SCHEMA.parts.map((entry) => String(entry || "").trim().toUpperCase()));
     const validStyleStates = new Set(STYLE_SCHEMA.states.map((entry) => String(entry || "").trim().toLowerCase()));
     const generatedSymbols = new Map<string, { label: string; issueId: string; scope: ValidationIssue["scope"] }>();
+    const knownWidgetTypes = new Set(Object.keys(window.LvglRegistry?.definitions || {}));
 
     const normalizeStylePart = (value: string): string => {
       const normalized = String(value || "").trim().toUpperCase();
@@ -368,6 +400,9 @@ type RawLayoutState = Partial<LayoutState> & {
           widgetNames.add(scopedName);
         }
 
+        if (knownWidgetTypes.size && node.type && !knownWidgetTypes.has(node.type)) {
+          issues.push({ severity: "warning", scope: "widget", id: node.id || node.name || "widget", message: `${nodeLabel(node)} uses unknown widget type ${node.type}; code generation will fall back to a container.` });
+        }
         if ((Number(node.w) || 0) <= 0 || (Number(node.h) || 0) <= 0) {
           issues.push({ severity: "error", scope: "widget", id: node.id || node.name || "widget", message: `${nodeLabel(node)} has invalid dimensions ${node.w}x${node.h}.` });
         }
@@ -413,6 +448,23 @@ type RawLayoutState = Partial<LayoutState> & {
           issues.push({ severity: "warning", scope: "style", id: node.id, message: `${nodeLabel(node)} is set to shared style mode but has no shared style assigned.` });
         } else if (node.styleMode !== "shared" && (node.styleRefs || []).length) {
           issues.push({ severity: "info", scope: "style", id: node.id, message: `${nodeLabel(node)} has shared styles attached but is still using local styling mode.` });
+        }
+        if (["slider", "bar", "arc"].includes(node.type)) {
+          const min = Number(node.min ?? 0);
+          const max = Number(node.max ?? 100);
+          const value = Number(node.value ?? 0);
+          if (Number.isFinite(min) && Number.isFinite(max) && min >= max) {
+            issues.push({ severity: "warning", scope: "widget", id: node.id, message: `${nodeLabel(node)} has a minimum greater than or equal to its maximum.` });
+          }
+          if (Number.isFinite(min) && Number.isFinite(max) && Number.isFinite(value) && (value < Math.min(min, max) || value > Math.max(min, max))) {
+            issues.push({ severity: "warning", scope: "widget", id: node.id, message: `${nodeLabel(node)} value ${value} is outside its configured range.` });
+          }
+        }
+        if (node.type === "dropdown") {
+          const optionCount = String(node.options || "").split(/\r?\n/).map((entry) => entry.trim()).filter(Boolean).length;
+          if (optionCount < 2) {
+            issues.push({ severity: "warning", scope: "widget", id: node.id, message: `${nodeLabel(node)} should define at least two dropdown options.` });
+          }
         }
         if (node.type === "image" && (!node.text || node.text === "img_asset")) {
           issues.push({ severity: "info", scope: "widget", id: node.id, message: `${nodeLabel(node)} still uses the placeholder image asset name.` });

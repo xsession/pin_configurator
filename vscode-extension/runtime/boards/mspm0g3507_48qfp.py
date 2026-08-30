@@ -7,7 +7,7 @@ Zephyr ``mspm0-pinctrl.h`` header: MSP_PINMUX(pincm, function).
 PINCM register index is 1-based.  Function codes use MSPM0_PIN_FUNCTION_*.
 """
 
-from board_schema import (
+from src.board_schema import (
     BoardDef, Pin, AltFunction, Peripheral,
     PinKind, PinSide,
 )

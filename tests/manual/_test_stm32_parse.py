@@ -1,7 +1,7 @@
 """Test the updated pdf_parser with the STM32L476RG datasheet."""
 import sys
 sys.path.insert(0, ".")
-from pdf_parser import parse_datasheet
+from src.pdf_parser import parse_datasheet
 
 PDF_PATH = r"c:\Users\Riko\Downloads\stm32l476rg.pdf"
 

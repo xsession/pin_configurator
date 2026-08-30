@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zephyr Pin Configurator</title>
+<link rel="stylesheet" href="lvgl-studio.css?v=20260828a">
+<link rel="stylesheet" href="fpga-bringup.css?v=20260828a">
+<link rel="stylesheet" href="neopixel-editor.css?v=20260828b">
+<link rel="stylesheet" href="canopen-editor.css?v=20260828a">
 <style>
 /* ─── Reset & Base ─────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -5111,6 +5115,64 @@ input[type="checkbox"], input[type="radio"] {
   }
 }
 
+
+/* LVGL editor feature-up additions */
+.lvgl-layout-palette-section {
+  grid-column: 1 / -1;
+  margin: 6px 0 2px;
+  color: var(--fg-dim);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.lvgl-layout-action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.lvgl-layout-action-grid.compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lvgl-layout-action-grid .btn {
+  padding: 6px 7px;
+  font-size: 11px;
+}
+.lvgl-layout-check-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+}
+.lvgl-layout-check-field input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.lvgl-layout-node.t-checkbox {
+  border-style: dashed;
+  background-image: linear-gradient(90deg, rgba(248,250,252,.10), transparent 38%);
+}
+.lvgl-layout-node.t-switch {
+  border-radius: 999px !important;
+  background-image: linear-gradient(90deg, rgba(166,227,161,.22), rgba(137,180,250,.12));
+}
+.lvgl-layout-node.t-dropdown {
+  background-image: linear-gradient(180deg, rgba(203,166,247,.18), rgba(49,46,129,.22));
+}
+.lvgl-layout-node.t-textarea {
+  align-items: flex-start;
+  text-align: left;
+  padding: 10px;
+}
+.lvgl-layout-node.t-arc {
+  border-radius: 999px !important;
+  border-width: 3px;
+  background: radial-gradient(circle at center, rgba(15,23,42,.9) 42%, rgba(14,116,144,.32) 44%, rgba(14,116,144,.85) 74%);
+}
+
 </style>
 </head>
 <body>
@@ -5131,11 +5193,15 @@ input[type="checkbox"], input[type="radio"] {
       <option value="clock">Clock Configurator</option>
       <option value="interrupts">Interrupt Configurator</option>
       <option value="protocols">Protocol Editor</option>
+      <option value="canopen-editor">CANopen Editor</option>
+      <option value="fpga-bringup">FPGA Bring-up</option>
     </optgroup>
     <optgroup label="Design">
       <option value="configurator">Pin Configurator</option>
       <option value="board-editor">Board Editor</option>
       <option value="lvgl-layout">LVGL Layout</option>
+      <option value="neopixel-patterns">NeoPixel Patterns</option>
+      <option value="state-machine">State Machine / CHSM</option>
     </optgroup>
     <optgroup label="Import and assets">
       <option value="arduino-workspace">Arduino Importer</option>
@@ -5156,8 +5222,20 @@ input[type="checkbox"], input[type="radio"] {
   <div class="app-tab" data-app-tab="lvgl-layout">
     <span class="tab-icon">[GUI]</span>LVGL Layout
   </div>
+  <div class="app-tab" data-app-tab="neopixel-patterns">
+    <span class="tab-icon">[LED]</span>NeoPixel Patterns
+  </div>
   <div class="app-tab" data-app-tab="protocols">
     <span class="tab-icon">[PRT]</span>Protocol Editor
+  </div>
+  <div class="app-tab" data-app-tab="canopen-editor">
+    <span class="tab-icon">[CAN]</span>CANopen Editor
+  </div>
+  <div class="app-tab" data-app-tab="state-machine">
+    <span class="tab-icon">[SM]</span>State Machine / CHSM
+  </div>
+  <div class="app-tab" data-app-tab="fpga-bringup">
+    <span class="tab-icon">[FPGA]</span>FPGA Bring-up
   </div>
   <div class="app-tab" data-app-tab="interrupts">
     <span class="tab-icon">[INT]</span>Interrupt Configurator
@@ -5222,14 +5300,24 @@ input[type="checkbox"], input[type="radio"] {
 <div class="lvgl-layout">
   <div class="lvgl-layout-sidebar">
     <h3>Widget Palette</h3>
-    <div class="lvgl-layout-palette" id="lvglPalette">
+    <div class="lvgl-layout-palette" id="lvglPalette" aria-label="LVGL widget palette">
+      <div class="lvgl-layout-palette-section">Screens</div>
       <button class="lvgl-layout-palette-btn" data-lvgl-add="screen">🪟 Screen</button>
+      <div class="lvgl-layout-palette-section">Layout</div>
       <button class="lvgl-layout-palette-btn" data-lvgl-add="container">▣ Container</button>
       <button class="lvgl-layout-palette-btn" data-lvgl-add="panel">◫ Panel</button>
+      <div class="lvgl-layout-palette-section">Text</div>
       <button class="lvgl-layout-palette-btn" data-lvgl-add="label">Aa Label</button>
+      <button class="lvgl-layout-palette-btn" data-lvgl-add="textarea">▤ Textarea</button>
+      <div class="lvgl-layout-palette-section">Controls</div>
       <button class="lvgl-layout-palette-btn" data-lvgl-add="button">⦿ Button</button>
+      <button class="lvgl-layout-palette-btn" data-lvgl-add="checkbox">☑ Checkbox</button>
+      <button class="lvgl-layout-palette-btn" data-lvgl-add="switch">⏽ Switch</button>
+      <button class="lvgl-layout-palette-btn" data-lvgl-add="dropdown">▾ Dropdown</button>
       <button class="lvgl-layout-palette-btn" data-lvgl-add="slider">⇆ Slider</button>
+      <div class="lvgl-layout-palette-section">Indicators & media</div>
       <button class="lvgl-layout-palette-btn" data-lvgl-add="bar">▤ Bar</button>
+      <button class="lvgl-layout-palette-btn" data-lvgl-add="arc">◔ Arc Gauge</button>
       <button class="lvgl-layout-palette-btn" data-lvgl-add="image">🖼 Image</button>
     </div>
 
@@ -5388,12 +5476,13 @@ input[type="checkbox"], input[type="radio"] {
 <div class="modal-backdrop" id="lvglImportModal">
   <div class="modal" style="max-width:760px;">
     <h3>Import GUI Layout</h3>
-    <p style="font-size:12px;color:var(--fg-dim);margin:-8px 0 16px;">Import a saved GUI JSON file, infer the canvas from Zephyr display config, or seed the editor from a display datasheet PDF.</p>
+    <p style="font-size:12px;color:var(--fg-dim);margin:-8px 0 16px;">Import a saved GUI JSON file, an existing GUI project/source tree, a Zephyr display config, or a display datasheet PDF.</p>
     <div class="lvgl-layout-form">
       <div class="lvgl-layout-field full">
         <label>Import Mode</label>
         <select id="lvglImportMode">
           <option value="json">Saved GUI JSON</option>
+          <option value="gui-project">Existing GUI Project</option>
           <option value="zephyr">Zephyr Display Config</option>
           <option value="display-pdf">Display Datasheet PDF</option>
         </select>
@@ -5410,7 +5499,7 @@ input[type="checkbox"], input[type="radio"] {
           <button class="btn" id="lvglBtnPreviewSource">Load Source</button>
           <label class="btn" id="lvglImportFileTrigger" for="lvglImportFile">Choose JSON</label>
           <span id="lvglImportFileName" style="font-size:12px;color:var(--fg-dim);align-self:center;">No file selected</span>
-          <input type="file" id="lvglImportFile" accept=".json,.zpinproj,.lvgl" style="display:none;">
+          <input type="file" id="lvglImportFile" accept=".json,.zpinproj,.lvgl,.eez-project,.slint,.qml,.c,.cpp,.h,.hpp,.ino,.zip,.txt" style="display:none;">
         </div>
       </div>
       <div class="lvgl-layout-field full">
@@ -5448,6 +5537,427 @@ input[type="checkbox"], input[type="radio"] {
     </div>
   </div>
 </div>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB: NeoPixel Pattern / Matrix Editor
+     ══════════════════════════════════════════════════════════ -->
+<div class="tab-content" data-app-content="neopixel-patterns">
+<div class="neopixel-editor" id="neopixelEditorRoot">
+  <section class="neo-panel" aria-label="NeoPixel strip and segment configuration">
+    <div class="neo-panel-header"><h3>Strip, matrix & output</h3><span class="spacer"></span><span id="neoStatus" class="neo-status-pill">idle</span></div>
+    <div class="neo-section">
+      <div class="neo-section-title">Project</div>
+      <div class="neo-grid">
+        <div class="neo-field full"><label for="neoName">Pattern name</label><input id="neoName" value="NeoPixel Pattern"></div>
+        <div class="neo-field full"><label for="neoDescription">Notes</label><input id="neoDescription" placeholder="safe current limit, diffuser, target enclosure..."></div>
+        <div class="neo-field"><label for="neoDriver">Target driver</label><select id="neoDriver"><option value="zephyr">Zephyr led_strip</option><option value="arduino-fastled">Arduino FastLED</option><option value="arduino-adafruit">Arduino Adafruit_NeoPixel</option><option value="wled-json">WLED JSON only</option></select></div>
+        <div class="neo-field"><label for="neoLayout">Layout</label><select id="neoLayout"><option value="strip">Linear strip</option><option value="matrix">2D matrix</option></select></div>
+        <div class="neo-field"><label for="neoMatrixPreset">Matrix preset</label><select id="neoMatrixPreset"><option value="strip">Linear strip</option><option value="8x8">8 x 8 panel</option><option value="16x16">16 x 16 panel</option><option value="32x8">32 x 8 banner</option><option value="8x32">8 x 32 column</option><option value="32x16">32 x 16 matrix</option><option value="32x32">32 x 32 matrix</option><option value="64x8">64 x 8 ticker</option><option value="custom">Custom matrix</option></select></div>
+        <div class="neo-field"><label for="neoLedCount">LED count</label><input id="neoLedCount" type="number" min="1" max="4096" value="60"></div>
+        <div class="neo-field" data-neo-matrix-only><label for="neoMatrixWidth">Matrix width</label><input id="neoMatrixWidth" type="number" min="1" max="128" value="16"></div>
+        <div class="neo-field" data-neo-matrix-only><label for="neoMatrixHeight">Matrix height</label><input id="neoMatrixHeight" type="number" min="1" max="128" value="16"></div>
+        <div class="neo-field" data-neo-matrix-only><label for="neoMatrixOrientation">Wiring orientation</label><select id="neoMatrixOrientation"><option value="horizontal">Rows / horizontal</option><option value="vertical">Columns / vertical</option></select></div>
+        <div class="neo-field" data-neo-matrix-only><label for="neoMatrixFirstLed">First LED corner</label><select id="neoMatrixFirstLed"><option value="top-left">Top left</option><option value="top-right">Top right</option><option value="bottom-left">Bottom left</option><option value="bottom-right">Bottom right</option></select></div>
+        <label class="neo-muted" data-neo-matrix-only style="align-self:end"><input id="neoMatrixSerpentine" type="checkbox" checked> serpentine / zigzag wiring</label>
+        <div class="neo-field full"><label>Geometry summary</label><div id="neoGeometryHint" class="neo-layout-hint">60 pixels in one linear strip</div></div>
+        <div class="neo-field"><label for="neoBrightness">Brightness</label><input id="neoBrightness" type="range" min="0" max="255" value="160"></div>
+        <div class="neo-field"><label for="neoFps">Preview FPS</label><input id="neoFps" type="number" min="1" max="120" value="30"></div>
+        <div class="neo-field"><label for="neoPowerLimit">Power limit mA</label><input id="neoPowerLimit" type="number" min="0" value="0"></div>
+        <div class="neo-field"><label for="neoChipset">Chipset</label><select id="neoChipset"><option value="ws2812b">WS2812B</option><option value="ws2812">WS2812</option><option value="sk6812">SK6812</option><option value="apa102">APA102</option><option value="dotstar">DotStar</option><option value="generic">Generic</option></select></div>
+        <div class="neo-field"><label for="neoColorOrder">Color order</label><select id="neoColorOrder"><option value="grb">GRB</option><option value="rgb">RGB</option><option value="brg">BRG</option><option value="rbg">RBG</option><option value="gbr">GBR</option><option value="bgr">BGR</option><option value="grbw">GRBW</option><option value="rgbw">RGBW</option></select></div>
+        <div class="neo-field"><label for="neoDataPin">Data pin</label><input id="neoDataPin" placeholder="GPIO / package pin"></div>
+        <div class="neo-field"><label for="neoClockPin">Clock pin</label><input id="neoClockPin" placeholder="for APA102/DotStar"></div>
+      </div>
+    </div>
+    <div class="neo-section">
+      <div class="neo-section-title">Segments <span class="spacer"></span><button class="btn neo-btn-small" id="neoAddSegment" type="button">+ segment</button></div>
+      <p class="neo-muted" style="margin-bottom:8px">Segments can overlap; later rows override earlier rows in the preview. In matrix mode, Start/Stop are X columns and StartY/StopY are rows, matching WLED's 2D segment JSON model.</p>
+      <div id="neoSegments" class="neo-segment-list"></div>
+    </div>
+  </section>
+
+  <section class="neo-panel" aria-label="NeoPixel live preview">
+    <div class="neo-panel-header"><h3>Pattern preview</h3><span class="spacer"></span><button class="btn neo-btn-small" id="neoRenderPreview" type="button">Render</button></div>
+    <div class="neo-preview-card">
+      <div class="neo-section-title" style="margin:0">2D matrix simulator</div>
+      <div id="neoMatrixPreview" class="neo-matrix-preview" aria-label="Rendered LED matrix preview"><span class="neo-muted">Switch layout to Matrix to see a 2D panel simulation.</span></div>
+      <div class="neo-section-title" style="margin:0">Linear/physical sample strip</div>
+      <div id="neoLedStrip" class="neo-led-strip" aria-label="Rendered LED strip preview"><span class="neo-muted">Preview not rendered yet.</span></div>
+      <div class="neo-section-title" style="margin:0">Frame timeline</div>
+      <div id="neoTimeline" class="neo-timeline"></div>
+      <div id="neoPreviewMeta" class="neo-muted">Rendering summary will appear here.</div>
+    </div>
+    <div class="neo-section">
+      <div class="neo-section-title">WLED-compatible JSON</div>
+      <p class="neo-muted" style="margin-bottom:8px">Export a state object that can be sent to WLED's JSON API, or paste a captured WLED state here. Matrix bundles also include <code>wled/ledmap.json</code> for logical top-left 2D coordinates.</p>
+      <textarea id="neoWledJson" class="neo-json-box" spellcheck="false" placeholder='{"bri":160,"seg":[...]}'></textarea>
+      <div class="neo-actions" style="margin-top:8px">
+        <button class="btn neo-btn-small" id="neoExportWled" type="button">Export WLED JSON</button>
+        <button class="btn neo-btn-small" id="neoImportWled" type="button">Import WLED JSON</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="neo-panel" aria-label="NeoPixel generated artifacts">
+    <div class="neo-panel-header"><h3>Generated outputs</h3><span class="spacer"></span><button class="btn neo-btn-small" id="neoGenerateArtifacts" type="button">Preview files</button></div>
+    <div class="neo-section">
+      <div class="neo-section-title">Bundle contents</div>
+      <div id="neoArtifactList" class="neo-artifact-list"><span class="neo-muted">No artifacts generated yet.</span></div>
+      <button class="btn btn-accent" id="neoDownloadBundle" type="button" style="width:100%; margin-top:9px">Download pattern bundle</button>
+    </div>
+    <div class="neo-section">
+      <div class="neo-section-title">Safety checklist</div>
+      <ul class="neo-muted" style="padding-left:18px; display:flex; flex-direction:column; gap:6px">
+        <li>Calculate worst-case LED current before connecting long strips or dense matrices.</li>
+        <li>Use level shifting when a 3.3 V MCU drives 5 V pixels.</li>
+        <li>Add a data-line resistor and bulk capacitor near the strip input.</li>
+        <li>Test at low brightness before enabling large white segments.</li>
+      </ul>
+    </div>
+    <div class="neo-section">
+      <div class="neo-section-title">Clean-room scope</div>
+      <p class="neo-muted">The editor uses WLED-compatible data concepts such as segments, 2D segment bounds, ledmap files, effects, palettes and presets, but the UI, renderer, simulator and generated code are local Pin Configurator implementations.</p>
+    </div>
+  </section>
+</div>
+</div><!-- /tab neopixel-patterns -->
+
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB: CANopen Object Dictionary / PDO Editor
+     ══════════════════════════════════════════════════════════ -->
+<div class="tab-content" data-app-content="canopen-editor">
+<div class="canopen-editor" id="canopenEditorRoot">
+  <aside class="can-panel" aria-label="CANopen node and object dictionary navigation">
+    <div class="can-panel-header">
+      <div>
+        <h2>CANopen Editor</h2>
+        <p class="can-muted">Object Dictionary, PDO mapping, EDS/DCF export, and CANopenNode/Zephyr starter bundle.</p>
+      </div>
+      <button class="btn" id="canSample" type="button">Sample</button>
+    </div>
+
+    <div class="can-form-grid">
+      <div class="can-field wide"><label for="canName">Project</label><input id="canName" type="text"></div>
+      <div class="can-field wide"><label for="canDeviceName">Device name</label><input id="canDeviceName" type="text"></div>
+      <div class="can-field"><label for="canProfile">Profile</label><select id="canProfile"><option value="custom">Custom</option><option value="generic-io">Generic I/O</option><option value="drive-402">CiA 402 style drive</option><option value="sensor">Sensor</option></select></div>
+      <div class="can-field"><label for="canNodeId">Node-ID</label><input id="canNodeId" type="number" min="1" max="127" value="1"></div>
+      <div class="can-field"><label for="canBitrate">Bitrate</label><select id="canBitrate"><option value="125000">125 kbit/s</option><option value="250000">250 kbit/s</option><option value="500000" selected>500 kbit/s</option><option value="1000000">1 Mbit/s</option></select></div>
+      <div class="can-field"><label for="canHeartbeat">Heartbeat ms</label><input id="canHeartbeat" type="number" min="0" max="60000" value="1000"></div>
+      <div class="can-field"><label for="canSyncPeriod">SYNC period us</label><input id="canSyncPeriod" type="number" min="0" max="60000000" value="0"></div>
+      <div class="can-field"><label for="canVendorName">Vendor</label><input id="canVendorName" type="text" value="CodeLayer"></div>
+      <div class="can-field"><label for="canVendorNumber">Vendor ID</label><input id="canVendorNumber" type="text" value="0x00000000"></div>
+      <div class="can-field"><label for="canProductNumber">Product</label><input id="canProductNumber" type="text" value="0x00000001"></div>
+      <div class="can-field"><label for="canRevisionNumber">Revision</label><input id="canRevisionNumber" type="text" value="0x00000001"></div>
+      <div class="can-field"><label for="canSerialNumber">Serial</label><input id="canSerialNumber" type="text" value="0x00000000"></div>
+    </div>
+    <div class="can-actions">
+      <button class="btn btn-accent" id="canValidate" type="button">Validate</button>
+      <button class="btn" id="canAddObject" type="button">Add OD Object</button>
+    </div>
+
+    <div class="can-section">
+      <div class="can-label">Clean-room CANopenEditor profile helpers</div>
+      <div class="can-form-grid compact">
+        <div class="can-field wide"><label for="canProfileTemplate">Insert profile template</label><select id="canProfileTemplate"><option value="communication-minimal">Communication minimum</option><option value="cia-401-digital-io">CiA 401 digital I/O starter</option><option value="cia-402-minimal-drive">CiA 402 minimal drive starter</option></select></div>
+      </div>
+      <div class="can-actions"><button class="btn" id="canApplyProfile" type="button">Apply template</button><button class="btn" id="canNetworkReport" type="button">Network PDO report</button></div>
+    </div>
+
+    <div class="can-section">
+      <div class="can-label">OD ranges</div>
+      <div class="can-range-list" id="canRanges"></div>
+    </div>
+
+    <div class="can-section">
+      <div class="can-layout-note">
+        <strong>Layout model:</strong> dense three-pane editor. Left = node identity and OD navigation, center = spreadsheet OD + PDO packing, right = validation/export/SDO init sequence.
+      </div>
+    </div>
+  </aside>
+
+  <section class="can-panel" aria-label="CANopen object dictionary and PDO mapping editor">
+    <div class="can-panel-header">
+      <div>
+        <h2>Object Dictionary</h2>
+        <p class="can-muted">Filter by index, name, data type, access, or PDO direction. Select a row to edit details or map it into a PDO.</p>
+      </div>
+    </div>
+    <div class="can-toolbar">
+      <input class="can-input" id="canSearch" type="search" placeholder="Search 2000, status, UNSIGNED16, tpdo..." aria-label="Search CANopen object dictionary">
+    </div>
+    <div class="can-stats" id="canStats"></div>
+    <div class="can-table-wrap" style="margin-top:10px">
+      <table class="can-table" aria-label="CANopen object dictionary">
+        <thead><tr><th>Index</th><th>Name</th><th>Object</th><th>Data</th><th>Access</th><th>PDO</th><th>Default</th></tr></thead>
+        <tbody id="canOdBody"></tbody>
+      </table>
+    </div>
+
+    <div class="can-section">
+      <div class="can-panel-header"><h3>Selected object</h3></div>
+      <div id="canEntryEditor"></div>
+    </div>
+
+    <div class="can-section">
+      <div class="can-panel-header"><h3>PDO byte packing</h3><span class="can-muted">Classic CANopen PDO payload budget: 8 bytes / 64 bits.</span></div>
+      <div class="can-pdo-grid" id="canPdoGrid"></div>
+    </div>
+  </section>
+
+  <aside class="can-panel" aria-label="CANopen validation and generated artifacts">
+    <div class="can-panel-header"><h2>Validate & Export</h2></div>
+    <div class="can-section" style="margin-top:0; padding-top:0; border-top:0">
+      <div class="can-label">Static checks</div>
+      <div class="can-validation-list" id="canValidation"></div>
+    </div>
+
+    <div class="can-section">
+      <div class="can-label">EDS / DCF / XDD / XDC text</div>
+      <textarea id="canOutputText" class="can-textarea can-json-box" spellcheck="false" placeholder="Export EDS/DCF/XDD/XDC here or paste text to import."></textarea>
+      <div class="can-actions">
+        <button class="btn" id="canExportEds" type="button">Export EDS</button>
+        <button class="btn" id="canExportDcf" type="button">Export DCF</button>
+        <button class="btn" id="canExportXdd" type="button">Export XDD</button>
+        <button class="btn" id="canExportXdc" type="button">Export XDC</button>
+        <button class="btn" id="canImportEds" type="button">Import pasted EDS</button>
+        <button class="btn" id="canImportXdd" type="button">Import pasted XDD</button>
+      </div>
+    </div>
+
+    <div class="can-section">
+      <div class="can-label">Generated bundle</div>
+      <div class="can-artifact-list" id="canArtifactList"><span class="can-muted">No artifacts generated yet.</span></div>
+      <div class="can-actions">
+        <button class="btn" id="canGenerateArtifacts" type="button">Preview files</button>
+        <button class="btn btn-accent" id="canDownloadBundle" type="button">Download bundle</button>
+      </div>
+    </div>
+
+    <div class="can-section">
+      <div class="can-label">Practical workflow</div>
+      <ol class="can-muted" style="padding-left:18px; display:flex; flex-direction:column; gap:6px">
+        <li>Import or create the OD, then keep app objects in 0x2000+ unless a CiA profile requires 0x6000+.</li>
+        <li>Mark only real-time variables as RPDO/TPDO mappable.</li>
+        <li>Keep each PDO under 64 bits and validate before writing SDO startup values.</li>
+        <li>Export EDS/DCF for INI tools, XDD/XDC for XML workflows, and the generated bundle for firmware review.</li>
+      </ol>
+    </div>
+  </aside>
+</div>
+</div><!-- /tab canopen-editor -->
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB: State Machine / CHSM Editor
+     ══════════════════════════════════════════════════════════ -->
+<div class="tab-content" data-app-content="state-machine">
+  <div class="chsm-workbench" aria-label="CHSM state machine editor">
+    <aside class="chsm-sidebar">
+      <div class="chsm-panel-head">
+        <h3>State Machine</h3>
+        <button class="btn" id="chsmBtnSample" type="button">Sample</button>
+      </div>
+      <input class="chsm-search" id="chsmSearch" type="text" placeholder="Search states, events, hooks..." aria-label="Search state machine">
+      <div class="chsm-stats" id="chsmStats" aria-live="polite"></div>
+      <div class="chsm-toolbar-grid" role="group" aria-label="State machine authoring tools">
+        <button class="btn" id="chsmBtnAddState" type="button">Add State</button>
+        <button class="btn" id="chsmBtnAddComposite" type="button">Add Composite</button>
+        <button class="btn" id="chsmBtnAddTransition" type="button">Add Transition</button>
+        <button class="btn" id="chsmBtnImport" type="button">Import File</button>
+        <button class="btn" id="chsmBtnImportPaste" type="button">Paste</button>
+        <button class="btn btn-accent" id="chsmBtnGenerate" type="button">Generate</button>
+        <input type="file" id="chsmImportFile" accept=".json,.chsm,.smjson,.txt,.puml,.mmd" style="display:none;">
+      </div>
+      <div class="chsm-history-row">
+        <button class="btn" id="chsmBtnUndo" type="button">Undo</button>
+        <button class="btn" id="chsmBtnRedo" type="button">Redo</button>
+      </div>
+      <h3>Outline</h3>
+      <div class="chsm-tree" id="chsmTree" role="tree" aria-label="State machine outline"></div>
+    </aside>
+
+    <section class="chsm-stage-shell">
+      <div class="chsm-stage-header">
+        <div>
+          <h2>State Machine / CHSM Workbench</h2>
+          <p>Unified hierarchical state-machine editor inspired by CHSM Cgen/CRF, with multi-language embedded code generation.</p>
+        </div>
+        <div class="chsm-badge-row">
+          <span>RTC dispatch</span><span>Hierarchy</span><span>Guards</span><span>Actions</span><span>Zephyr SMF</span><span>HDL</span><span>Simulation</span>
+        </div>
+      </div>
+      <div class="chsm-canvas-wrap">
+        <svg id="chsmCanvas" class="chsm-canvas" role="img" aria-label="State machine diagram"></svg>
+      </div>
+      <div class="chsm-bottom-grid">
+        <div class="chsm-panel">
+          <div class="chsm-panel-head"><h3>Validation</h3><span id="chsmValidationSummary">Checking...</span></div>
+          <div id="chsmValidationList" class="chsm-validation-list"></div>
+        </div>
+        <div class="chsm-panel">
+          <div class="chsm-panel-head"><h3>Simulator</h3><span>event-driven</span></div>
+          <div id="chsmSimulator" class="chsm-simulator"></div>
+        </div>
+        <div class="chsm-panel chsm-code-panel">
+          <div class="chsm-panel-head">
+            <h3>Code Preview</h3>
+            <select id="chsmCodeTarget" aria-label="CHSM code target">
+              <option value="c-source">C source</option>
+              <option value="c-header">C header</option>
+              <option value="c-hooks">C hooks</option>
+              <option value="arduino">Arduino sketch</option>
+              <option value="zephyr-smf-c">Zephyr SMF source</option>
+              <option value="zephyr-smf-h">Zephyr SMF header</option>
+              <option value="zephyr-prj-conf">Zephyr prj.conf</option>
+              <option value="systemverilog">SystemVerilog</option>
+              <option value="verilog">Verilog</option>
+              <option value="vhdl">VHDL</option>
+              <option value="python">Python</option>
+              <option value="javascript">JavaScript</option>
+              <option value="java">Java</option>
+              <option value="mermaid">Mermaid</option>
+              <option value="plantuml">PlantUML</option>
+              <option value="dot">Graphviz DOT</option>
+              <option value="model-json">Model JSON</option>
+            </select>
+          </div>
+          <pre id="chsmCodePreview" class="chsm-code-preview">Generate output to preview code.</pre>
+        </div>
+      </div>
+    </section>
+
+    <aside class="chsm-inspector" id="chsmInspector" aria-label="State machine inspector">
+      <div class="empty-state">Select a state or transition.</div>
+    </aside>
+  </div>
+</div><!-- /tab state-machine -->
+
+<!-- ══════════════════════════════════════════════════════════════
+     TAB: FPGA Bring-up / Configure
+     ══════════════════════════════════════════════════════════ -->
+<div class="tab-content" data-app-content="fpga-bringup">
+<div class="fpga-bringup" id="fpgaBringupRoot">
+  <section class="fpga-panel" aria-label="FPGA target configuration">
+    <div class="fpga-panel-header">
+      <h3>Target & programmer</h3><span class="spacer"></span>
+      <button class="btn fpga-btn-small" id="fpgaRefreshTools" type="button">Refresh tools</button>
+    </div>
+    <div class="fpga-section">
+      <div class="fpga-section-title">Host toolchain</div>
+      <div class="fpga-tool-grid" id="fpgaToolGrid"><div class="fpga-muted">Tool discovery not run yet.</div></div>
+    </div>
+    <div class="fpga-section">
+      <div class="fpga-section-title">Device profile</div>
+      <div class="fpga-grid">
+        <div class="fpga-field"><label for="fpgaVendor">Vendor</label>
+          <select id="fpgaVendor">
+            <option value="amd">AMD / Xilinx</option><option value="intel">Intel / Altera</option>
+            <option value="lattice">Lattice</option><option value="gowin">Gowin</option>
+            <option value="efinix">Efinix</option><option value="anlogic">Anlogic</option>
+            <option value="colognechip">Cologne Chip</option><option value="generic">Generic</option>
+          </select>
+        </div>
+        <div class="fpga-field"><label for="fpgaPart">FPGA part/package</label><input id="fpgaPart" placeholder="xc7a35tfgg484"></div>
+        <div class="fpga-field"><label for="fpgaBoard">openFPGALoader board</label><input id="fpgaBoard" placeholder="optional board id"></div>
+        <div class="fpga-field"><label for="fpgaCable">JTAG cable</label><input id="fpgaCable" placeholder="digilent_hs3 / cmsisdap"></div>
+        <div class="fpga-field"><label for="fpgaJtagFreq">JTAG frequency (Hz)</label><input id="fpgaJtagFreq" type="number" min="0" step="100000" value="6000000"></div>
+        <div class="fpga-field"><label for="fpgaChainIndex">Chain index</label><input id="fpgaChainIndex" type="number" min="0" max="255" value="0"></div>
+      </div>
+    </div>
+    <div class="fpga-section">
+      <div class="fpga-section-title">Probe selection</div>
+      <div class="fpga-grid">
+        <div class="fpga-field full"><label for="fpgaToolPath">openFPGALoader executable override</label><input id="fpgaToolPath" placeholder="Leave blank to use PATH"></div>
+        <div class="fpga-field"><label for="fpgaUsbSerial">USB serial</label><input id="fpgaUsbSerial" placeholder="optional"></div>
+        <div class="fpga-field"><label for="fpgaBusDev">USB bus:device</label><input id="fpgaBusDev" placeholder="1:4"></div>
+        <div class="fpga-field"><label for="fpgaVid">VID</label><input id="fpgaVid" placeholder="0x0403"></div>
+        <div class="fpga-field"><label for="fpgaPid">PID</label><input id="fpgaPid" placeholder="0x6010"></div>
+        <div class="fpga-field full"><label for="fpgaPins">Manual JTAG pins TDI:TDO:TCK:TMS</label><input id="fpgaPins" placeholder="optional bit-bang pin map"></div>
+      </div>
+    </div>
+    <div class="fpga-section">
+      <div class="fpga-section-title">Configuration image</div>
+      <div class="fpga-field full">
+        <label>Bitstream / programming image</label>
+        <div class="fpga-inline"><input id="fpgaBitstreamDisplay" readonly placeholder="Choose .bit/.bin/.mcs/.sof/.pof/.jic/.fs/.jed"><button class="btn fpga-btn-small" id="fpgaChooseBitstream" type="button">Browse</button></div>
+        <input id="fpgaBitstreamFile" type="file" accept=".bit,.bin,.mcs,.svf,.sof,.pof,.jic,.fs,.jed" hidden>
+      </div>
+      <div id="fpgaImageCard" class="fpga-image-card" style="margin-top:7px"><span class="fpga-muted">No configuration image loaded.</span></div>
+      <div class="fpga-grid" style="margin-top:8px">
+        <div class="fpga-field"><label for="fpgaFlashOffset">Flash offset</label><input id="fpgaFlashOffset" value="0x0"></div>
+        <div class="fpga-field"><label for="fpgaTargetFlash">Target flash</label><select id="fpgaTargetFlash"><option value="">Default</option><option value="primary">Primary</option><option value="secondary">Secondary</option><option value="both">Both</option></select></div>
+      </div>
+      <div class="fpga-check-row" style="margin-top:8px">
+        <label><input id="fpgaExternalFlash" type="checkbox"> external flash</label>
+        <label><input id="fpgaVerify" type="checkbox" checked> verify</label>
+        <label><input id="fpgaResetAfter" type="checkbox" checked> reset after</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="fpga-panel" aria-label="FPGA live bring-up operations">
+    <div class="fpga-panel-header">
+      <h3>Bring-up sequence</h3><span class="spacer"></span><span id="fpgaLiveStatus" class="fpga-status-pill">idle</span>
+    </div>
+    <div class="fpga-section">
+      <div class="fpga-section-title">Safe-first hardware ladder</div>
+      <div class="fpga-actions">
+        <button class="fpga-action" data-fpga-operation="scan_usb"><span class="fpga-action-index">1</span><span><strong>Scan USB probes</strong><small>Discover connected programming cables before touching the target.</small></span></button>
+        <button class="fpga-action" data-fpga-operation="detect"><span class="fpga-action-index">2</span><span><strong>Detect JTAG chain</strong><small>Read device identification and confirm chain order.</small></span></button>
+        <button class="fpga-action" data-fpga-operation="detect_flash"><span class="fpga-action-index">3</span><span><strong>Detect configuration flash</strong><small>Identify attached configuration memory before programming it.</small></span></button>
+        <button class="fpga-action" data-fpga-operation="program_sram"><span class="fpga-action-index">4</span><span><strong>Configure SRAM</strong><small>Volatile first-load path for safe board and bitstream validation.</small></span></button>
+        <button class="fpga-action danger" data-fpga-operation="program_flash"><span class="fpga-action-index">5</span><span><strong>Program flash + verify</strong><small>Write nonvolatile configuration only after SRAM bring-up passes.</small></span></button>
+        <button class="fpga-action" data-fpga-operation="reset"><span class="fpga-action-index">6</span><span><strong>Reset FPGA</strong><small>Reload configuration and validate post-program startup.</small></span></button>
+      </div>
+    </div>
+    <div class="fpga-section">
+      <div class="fpga-section-title">AMD/Xilinx diagnostics</div>
+      <div class="fpga-actions">
+        <button class="fpga-action" data-fpga-operation="read_dna"><span class="fpga-action-index">D</span><span><strong>Read Device DNA</strong><small>Read the device-specific silicon identifier where supported.</small></span></button>
+        <button class="fpga-action" data-fpga-operation="read_xadc"><span class="fpga-action-index">A</span><span><strong>Read XADC</strong><small>Inspect on-chip temperature and supply-monitor data where supported.</small></span></button>
+      </div>
+      <div class="fpga-inline" style="margin-top:7px"><input id="fpgaRegister" placeholder="status register name/value"><button class="btn fpga-btn-small" id="fpgaReadRegister" type="button">Read register</button></div>
+    </div>
+    <div class="fpga-section">
+      <div class="fpga-section-title">Generated operation plan</div>
+      <div id="fpgaPlan" class="fpga-plan"><span class="fpga-muted">Edit the profile to generate a reproducible command plan.</span></div>
+    </div>
+    <div class="fpga-section">
+      <div class="fpga-section-title">Programmer log <span class="spacer"></span><button class="btn fpga-btn-small" id="fpgaClearLog" type="button">Clear</button></div>
+      <pre id="fpgaLog" class="fpga-log">FPGA bring-up console ready.\n</pre>
+    </div>
+  </section>
+
+  <section class="fpga-panel" aria-label="FPGA smoke test and bundle generation">
+    <div class="fpga-panel-header"><h3>I/O smoke test & bundle</h3><span class="spacer"></span><button class="btn fpga-btn-small" id="fpgaGenerateArtifacts" type="button">Preview files</button></div>
+    <div class="fpga-section">
+      <div class="fpga-section-title">Minimal hardware test design</div>
+      <p class="fpga-muted" style="margin-bottom:8px">Generates SystemVerilog, Verilog and VHDL blink/loopback logic plus XDC, QSF/SDC, LPF, CST and generic PCF constraints.</p>
+      <div class="fpga-grid">
+        <div class="fpga-field"><label for="fpgaClockPin">Clock package pin</label><input id="fpgaClockPin" placeholder="e.g. E3"></div>
+        <div class="fpga-field"><label for="fpgaClockHz">Clock frequency (Hz)</label><input id="fpgaClockHz" type="number" min="1" value="50000000"></div>
+        <div class="fpga-field"><label for="fpgaLedPin">LED package pin</label><input id="fpgaLedPin" placeholder="e.g. H5"></div>
+        <div class="fpga-field"><label for="fpgaResetPin">Reset package pin</label><input id="fpgaResetPin" placeholder="optional"></div>
+        <div class="fpga-field"><label for="fpgaIoStandard">I/O standard</label><input id="fpgaIoStandard" value="LVCMOS33"></div>
+        <div class="fpga-field"><label>Reset polarity</label><select id="fpgaResetPolarity"><option value="low">active low</option><option value="high">active high</option></select></div>
+      </div>
+    </div>
+    <div class="fpga-section">
+      <div class="fpga-section-title">Loopback pairs <span class="spacer"></span><button class="btn fpga-btn-small" id="fpgaAddLoopback" type="button">+ pair</button></div>
+      <div id="fpgaLoopbacks" class="fpga-loopback-list"><span class="fpga-muted">No loopback pairs. Add only pins that are physically safe to loop externally.</span></div>
+    </div>
+    <div class="fpga-section">
+      <div class="fpga-section-title">Generated bundle</div>
+      <div id="fpgaArtifactList" class="fpga-artifact-list"><span class="fpga-muted">No artifact preview generated.</span></div>
+      <button class="btn btn-accent" id="fpgaDownloadBundle" type="button" style="width:100%; margin-top:9px">Download bring-up bundle</button>
+      <p class="fpga-muted" style="margin-top:7px">The default scripts deliberately omit nonvolatile flash programming. Flash write remains an explicit live action.</p>
+    </div>
+  </section>
+</div>
+</div><!-- /tab fpga-bringup -->
 
 <!-- ══════════════════════════════════════════════════════════════
      TAB: Protocol Editor
@@ -5766,11 +6276,11 @@ input[type="checkbox"], input[type="radio"] {
     <div class="zcatalog-detail" id="arduinoWorkspaceDetail">
       <div class="zcatalog-detail-head">
         <div>
-          <h2>Arduino Import Workspace</h2>
+          <h2>Arduino / PlatformIO Import Workspace</h2>
           <div class="zcatalog-detail-meta" id="arduinoBoardSummary">No board loaded.</div>
         </div>
         <div class="zcatalog-actions">
-          <button class="btn" id="arduinoBtnGenerate">Generate Arduino Output</button>
+          <button class="btn" id="arduinoBtnGenerate">Generate Arduino + PlatformIO</button>
         </div>
       </div>
 
@@ -5780,7 +6290,25 @@ input[type="checkbox"], input[type="radio"] {
       </div>
 
       <div class="zcatalog-detail-section">
-        <h3>Generated Arduino Files</h3>
+        <h3>Generated Arduino / PlatformIO Files</h3>
+        <div class="zcatalog-note" style="margin-bottom:12px;">
+          <strong>Build target mapping</strong><br>
+          Raspberry Pi Pico is mapped automatically. For generic MCU/package definitions, provide the exact Arduino FQBN and/or PlatformIO board mapping before generating.
+        </div>
+        <div class="zcatalog-controls" style="margin-bottom:12px;">
+          <div class="path-input-row">
+            <input type="text" id="arduinoFqbn" aria-label="Arduino board FQBN" placeholder="Arduino FQBN, e.g. arduino:mbed_rp2040:pico">
+          </div>
+          <div class="path-input-row">
+            <input type="text" id="platformioPlatform" aria-label="PlatformIO platform" placeholder="PlatformIO platform, e.g. raspberrypi">
+            <input type="text" id="platformioBoard" aria-label="PlatformIO board ID" placeholder="Board ID, e.g. pico">
+          </div>
+          <div class="path-input-row">
+            <input type="text" id="platformioFramework" aria-label="PlatformIO framework" placeholder="Framework (default: arduino)">
+            <input type="text" id="platformioMonitorSpeed" aria-label="PlatformIO monitor speed" placeholder="Monitor baud (optional, e.g. 115200)">
+          </div>
+          <div id="multitargetBuildStatus" class="zcatalog-note" aria-live="polite">Generate output to inspect target buildability.</div>
+        </div>
         <div class="zcatalog-controls" style="margin-bottom:12px;">
           <div class="path-input-row">
             <input type="text" id="arduinoOutputPath" placeholder="C:\GIT\WORK\arduino\locator_base_bridge">
@@ -5789,6 +6317,11 @@ input[type="checkbox"], input[type="radio"] {
           <div class="path-input-row">
             <input type="text" id="arduinoSketchName" placeholder="Sketch name (defaults to folder name)">
             <button class="btn" id="arduinoBtnExportProject">Export Arduino Project</button>
+          </div>
+          <div class="path-input-row">
+            <input type="text" id="platformioOutputPath" aria-label="PlatformIO output directory" placeholder="C:\GIT\WORK\platformio\locator_base_bridge">
+            <button class="btn" type="button" id="platformioBtnBrowseOutputPath">Browse</button>
+            <button class="btn" id="platformioBtnExportProject">Export PlatformIO Project</button>
           </div>
           <div class="path-input-row">
             <input type="text" id="arduinoValidationPath" placeholder="C:\GIT\WORK\renode\locator_base_validation">
@@ -5812,7 +6345,7 @@ input[type="checkbox"], input[type="radio"] {
                   <button class="output-files-action" data-code-review-download type="button">Download</button>
                 </div>
               </div>
-              <pre class="output-files-fallback" data-code-review-fallback>Generate output to preview the Arduino sketch and helper files for the active board.</pre>
+              <pre class="output-files-fallback" data-code-review-fallback>Generate output to preview the Arduino sketch; PlatformIO files are available in the main Generated Files view.</pre>
             </div>
           </div>
         </div>
@@ -6034,7 +6567,7 @@ input[type="checkbox"], input[type="radio"] {
     <h3>Catalog Source</h3>
     <div class="zcatalog-controls">
       <div class="path-input-row">
-        <input type="text" id="zephyrCatalogRoot" aria-label="Zephyr source tree root" placeholder="Zephyr root, e.g. C:\GIT\WORK\codelayer\locator_base\zephyr">
+        <input type="text" id="zephyrCatalogRoot" aria-label="Zephyr source tree root" placeholder="Optional Zephyr 4.4 root; blank uses packaged database">
         <button class="btn" type="button" id="btnBrowseZephyrCatalogRoot">Browse</button>
       </div>
       <div class="zcatalog-actions">
@@ -6051,12 +6584,12 @@ input[type="checkbox"], input[type="radio"] {
       </select>
       <input type="text" id="zephyrCatalogSearch" placeholder="Search by name, compatible, vendor, or board..." aria-label="Search Zephyr catalog">
     </div>
-    <div class="zcatalog-summary" id="zephyrCatalogSummary">Load the local Zephyr tree to browse supported boards and sensor bindings.</div>
+    <div class="zcatalog-summary" id="zephyrCatalogSummary">Browse the packaged Zephyr 4.4 MCU/sensor database, or point to a local Zephyr tree for exact regeneration.</div>
     <div class="zcatalog-list" id="zephyrCatalogList"></div>
   </div>
   <div class="zcatalog-main">
     <div class="zcatalog-detail" id="zephyrCatalogDetail">
-      <div class="zcatalog-empty">Select an MCU board or sensor binding to inspect its Zephyr parameters and send it into the current workflow.</div>
+      <div class="zcatalog-empty">Select an MCU board, sensor binding, or display binding to inspect Zephyr parameters, datasheet provenance, and workflow actions.</div>
     </div>
   </div>
 </div>
@@ -6195,6 +6728,12 @@ input[type="checkbox"], input[type="radio"] {
   <script src="lvgl-model.js?v=20260531g"></script>
   <script src="lvgl-build.js?v=20260531g"></script>
   <script src="lvgl-ui.js?v=20260531g"></script>
+  <script src="lvgl-studio.js?v=20260828a"></script>
+  <script src="lvgl-framework-export.js?v=20260828b"></script>
+  <script src="chsm-editor.js?v=20260828a"></script>
+  <script src="fpga-bringup.js?v=20260828a"></script>
+  <script src="neopixel-editor.js?v=20260828b"></script>
+  <script src="canopen-editor.js?v=20260828a"></script>
   <script src="protocol-editor.js?v=20260531g"></script>
   <script src="interrupt-configurator.js?v=20260531g"></script>
 </body>

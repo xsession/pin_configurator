@@ -13,15 +13,15 @@ import shutil
 import subprocess
 import pytest
 
-from project_bridge import generate_from_import
-from sensor_parser import (
+from src.project_bridge import generate_from_import
+from src.sensor_parser import (
     RegisterMap,
     SensorAddress,
     SensorDatasheetInfo,
     SensorRegister,
     SensorSummary,
 )
-from pdf_parser import DatasheetInfo, DeviceSummary, PackageInfo, PackagePin, PinMuxEntry
+from src.pdf_parser import DatasheetInfo, DeviceSummary, PackageInfo, PackagePin, PinMuxEntry
 
 
 def _write_temp_zephyr_tree(root: pathlib.Path) -> pathlib.Path:
@@ -119,7 +119,7 @@ class TestBoardEndpoints:
         assert len(data["cores"]) == 2
         assert data["cores"][0]["default"] is True
         assert {target["kind"] for target in data["output_targets"]} == {
-            "zephyr", "arduino", "baremetal"
+            "zephyr", "arduino", "platformio", "baremetal"
         }
         uart0 = next(peripheral for peripheral in data["peripherals"] if peripheral["name"] == "uart0")
         assert uart0["core_id"] == "core0"
@@ -255,7 +255,7 @@ class TestGenerateEndpoints:
         assert "CONFIG_GPIO=y" in conf
 
     def test_generate_multitarget_rpi_pico(self, client, sample_rpi_pico_assignments):
-        """POST /api/generate returns Zephyr, Arduino, and bare-metal outputs."""
+        """POST /api/generate returns Zephyr, Arduino, PlatformIO, and bare-metal outputs."""
         resp = client.post(
             "/api/generate",
             data=json.dumps(sample_rpi_pico_assignments),
@@ -263,12 +263,25 @@ class TestGenerateEndpoints:
         )
         assert resp.status_code == 200
         data = resp.get_json()
-        assert "UART0_TX_GP0" in data["overlay"]
+        assert "#include <zephyr/dt-bindings/pinctrl/rpi-pico-rp2040-pinctrl.h>" in data["overlay"]
+        assert "UART0_TX_P0" in data["overlay"]
+        assert "UART0_RX_P1" in data["overlay"]
+        assert "pcfg_uart0_default: pcfg_uart0_default" in data["overlay"]
+        assert "group1" in data["overlay"]
+        assert "pinctrl-0 = <&pcfg_uart0_default>;" in data["overlay"]
         assert "targets" in data
         assert "arduino" in data["targets"]
+        assert "platformio" in data["targets"]
         assert "baremetal" in data["targets"]
         assert "assigned-core: core1" in data["overlay"]
         assert "pinMode(PIN_UART0_TX, OUTPUT);" in data["targets"]["arduino"]["rpi_pico.ino"]
+        assert 'default_fqbn: "arduino:mbed_rp2040:pico"' in data["targets"]["arduino"]["sketch.yaml"]
+        assert "platform = raspberrypi" in data["targets"]["platformio"]["platformio.ini"]
+        assert "board = pico" in data["targets"]["platformio"]["platformio.ini"]
+        assert "framework = arduino" in data["targets"]["platformio"]["platformio.ini"]
+        assert "pinMode(PIN_UART0_TX, OUTPUT);" in data["targets"]["platformio"]["src/main.cpp"]
+        assert data["target_meta"]["arduino"]["buildable"] is True
+        assert data["target_meta"]["platformio"]["buildable"] is True
         assert "pin_config_apply" in data["targets"]["baremetal"]["pin_config.c"]
 
     def test_generate_preserves_custom_pin_aliases_in_human_facing_output(self, client, sample_rpi_pico_assignments):
@@ -292,7 +305,7 @@ class TestGenerateEndpoints:
         payload = {
             "board_id": "rpi_pico",
             "board": "rpi_pico",
-            "targets": ["zephyr", "arduino"],
+            "targets": ["zephyr", "arduino", "platformio"],
             "assignments": [
                 {
                     "pin_name": "GP4", "pincm": 5, "function_id": 3,
@@ -342,6 +355,89 @@ class TestGenerateEndpoints:
         assert "CONFIG_BME280=y" in data["prj_conf"]
         assert "#include <Wire.h>" in data["targets"]["arduino"]["rpi_pico.ino"]
         assert "Device: Bosch BME280 on i2c0 (0x76)" in data["targets"]["arduino"]["rpi_pico.ino"]
+        assert "#include <Wire.h>" in data["targets"]["platformio"]["src/main.cpp"]
+        assert "Device: Bosch BME280 on i2c0 (0x76)" in data["targets"]["platformio"]["src/main.cpp"]
+
+    def test_generate_accepts_explicit_arduino_and_platformio_target_mapping(self, client):
+        payload = {
+            "board": "custom_mcu",
+            "targets": ["arduino", "platformio"],
+            "target_options": {
+                "arduino": {"fqbn": "vendor:arch:board"},
+                "platformio": {
+                    "platform": "vendor-platform",
+                    "board": "vendor-board",
+                    "framework": "arduino",
+                    "environment": "custom",
+                    "monitor_speed": 115200,
+                },
+            },
+            "assignments": [],
+            "peripherals": [],
+        }
+
+        resp = client.post("/api/generate", data=json.dumps(payload), content_type="application/json")
+        assert resp.status_code == 200
+        data = resp.get_json()
+        assert set(data["targets"]) == {"arduino", "platformio"}
+        assert "zephyr" not in data["targets"]
+        assert 'default_fqbn: "vendor:arch:board"' in data["targets"]["arduino"]["sketch.yaml"]
+        ini = data["targets"]["platformio"]["platformio.ini"]
+        assert "[env:custom]" in ini
+        assert "platform = vendor-platform" in ini
+        assert "board = vendor-board" in ini
+        assert "monitor_speed = 115200" in ini
+        assert data["target_meta"]["platformio"]["buildable"] is True
+
+    def test_generate_rejects_unknown_target(self, client):
+        payload = {
+            "board": "rpi_pico",
+            "targets": ["zephyr", "not-a-target"],
+            "assignments": [],
+            "peripherals": [],
+        }
+        resp = client.post("/api/generate", data=json.dumps(payload), content_type="application/json")
+        assert resp.status_code == 400
+        assert "Unsupported output target" in resp.get_json()["error"]
+
+    def test_generate_rejects_empty_target_list(self, client):
+        payload = {
+            "board": "rpi_pico",
+            "targets": [],
+            "assignments": [],
+            "peripherals": [],
+        }
+        resp = client.post("/api/generate", data=json.dumps(payload), content_type="application/json")
+        assert resp.status_code == 400
+        assert "At least one output target" in resp.get_json()["error"]
+
+    def test_generate_rejects_non_array_targets(self, client):
+        payload = {
+            "board": "rpi_pico",
+            "targets": "zephyr",
+            "assignments": [],
+            "peripherals": [],
+        }
+        resp = client.post("/api/generate", data=json.dumps(payload), content_type="application/json")
+        assert resp.status_code == 400
+        assert resp.get_json()["error"] == "targets must be an array"
+
+    def test_generate_marks_unmapped_generic_targets(self, client):
+        payload = {
+            "board": "custom_mcu",
+            "targets": ["arduino", "platformio"],
+            "assignments": [],
+            "peripherals": [],
+        }
+        resp = client.post("/api/generate", data=json.dumps(payload), content_type="application/json")
+        assert resp.status_code == 200
+        data = resp.get_json()
+        assert "TARGET_MAPPING_REQUIRED.md" in data["targets"]["arduino"]
+        assert "sketch.yaml" not in data["targets"]["arduino"]
+        assert "platformio.ini.example" in data["targets"]["platformio"]
+        assert "platformio.ini" not in data["targets"]["platformio"]
+        assert data["target_meta"]["arduino"]["buildable"] is False
+        assert data["target_meta"]["platformio"]["buildable"] is False
 
 
 class TestImportEndpoints:
@@ -397,6 +493,40 @@ class TestArduinoProjectExport:
         assert resp.status_code == 400
         data = resp.get_json()
         assert "files" in data["error"]
+
+    def test_save_platformio_project_writes_nested_tree(self, client, tmp_path):
+        output_dir = tmp_path / "pio_demo"
+        resp = client.post(
+            "/api/save-platformio-project",
+            data=json.dumps({
+                "target": "platformio",
+                "output_dir": str(output_dir),
+                "files": {
+                    "platformio.ini": "[env:pico]\nboard = pico\n",
+                    "src/main.cpp": "void setup() {}\nvoid loop() {}\n",
+                    "include/pin_config.h": "#pragma once\n",
+                },
+            }),
+            content_type="application/json",
+        )
+        assert resp.status_code == 200
+        assert (output_dir / "platformio.ini").is_file()
+        assert (output_dir / "src" / "main.cpp").is_file()
+        assert (output_dir / "include" / "pin_config.h").is_file()
+
+    def test_save_platformio_project_rejects_path_traversal(self, client, tmp_path):
+        output_dir = tmp_path / "pio_demo"
+        resp = client.post(
+            "/api/save-platformio-project",
+            data=json.dumps({
+                "target": "platformio",
+                "output_dir": str(output_dir),
+                "files": {"../escaped.txt": "should not be written"},
+            }),
+            content_type="application/json",
+        )
+        assert resp.status_code == 400
+        assert not (tmp_path / "escaped.txt").exists()
 
     def test_real_blinky_round_trip_import_export_and_validation_bundle(self, client, tmp_path):
         sample_dir = pathlib.Path(__file__).resolve().parent.parent / "demo" / "real_blinky_import"
@@ -490,6 +620,24 @@ class TestZephyrCatalog:
         assert data["displays"][0]["buses"] == ["spi"]
         assert data["displays"][0]["display"] == {"label": "Demo SPI Panel", "width": 320, "height": 240}
 
+
+    def test_catalog_endpoint_without_root_uses_packaged_snapshot(self, client):
+        resp = client.get("/api/zephyr/catalog?refresh=1")
+
+        assert resp.status_code == 200
+        data = resp.get_json()
+        assert data["root"].startswith("packaged:")
+        assert data["summary"]["sensor_count"] >= 150
+        assert data["summary"]["mcu_count"] >= 50
+
+    def test_database_endpoint_returns_packaged_snapshot(self, client):
+        resp = client.get("/api/zephyr/database")
+
+        assert resp.status_code == 200
+        data = resp.get_json()
+        assert data["zephyr_version"] == "4.4.0"
+        assert data["summary"]["total_device_count"] >= 250
+
     def test_catalog_endpoint_rejects_missing_root(self, client, tmp_path):
         missing = tmp_path / "missing-zephyr"
         resp = client.get(f"/api/zephyr/catalog?zephyr_root={missing.as_posix()}&refresh=1")
@@ -549,7 +697,7 @@ class TestMcuIdentification:
 class TestPackageManagerParsing:
     def test_parse_pdf_rejects_empty_parse_result(self, client, monkeypatch):
         import server
-        from pdf_parser import DatasheetInfo
+        from src.pdf_parser import DatasheetInfo
 
         monkeypatch.setattr(server, "parse_datasheet", lambda *args, **kwargs: DatasheetInfo())
 
@@ -565,7 +713,7 @@ class TestPackageManagerParsing:
 
     def test_fetch_datasheet_rejects_result_without_packages(self, client, monkeypatch):
         import server
-        from pdf_parser import DatasheetInfo, DeviceSummary, PinMuxEntry
+        from src.pdf_parser import DatasheetInfo, DeviceSummary, PinMuxEntry
 
         info = DatasheetInfo(
             device=DeviceSummary(soc="DEMO_SOC", vendor="demo"),
@@ -967,6 +1115,126 @@ class TestLvglLayoutEndpoints:
         assert button["targetScreenId"] == "settings"
         assert button["styleMode"] == "shared"
         assert button["styleRefs"] == ["primarycard"]
+
+
+    def test_import_existing_gui_project_common_model(self, client):
+        payload = {
+            "source_kind": "gui-project",
+            "files": [
+                {
+                    "name": "ui_model.gui.json",
+                    "relative": "common/ui_model.gui.json",
+                    "content": json.dumps({
+                        "kind": "pin-configurator-gui-model",
+                        "screens": [
+                            {
+                                "id": "screen_root",
+                                "name": "main",
+                                "w": 320,
+                                "h": 240,
+                                "nodes": [
+                                    {
+                                        "id": "start",
+                                        "type": "button",
+                                        "name": "start_button",
+                                        "text": "Start",
+                                        "x": 16,
+                                        "y": 56,
+                                        "w": 100,
+                                        "h": 40,
+                                    }
+                                ],
+                            }
+                        ],
+                    }),
+                }
+            ],
+        }
+
+        resp = client.post("/api/lvgl/import", data=json.dumps(payload), content_type="application/json")
+
+        assert resp.status_code == 200
+        data = resp.get_json()
+        assert data["layout"]["importMeta"]["kind"] == "gui-project"
+        assert data["layout"]["importMeta"]["detectedFormat"] == "json"
+        assert data["layout"]["screens"][0]["nodes"][0]["type"] == "button"
+
+    def test_import_existing_gui_project_lvgl_c(self, client):
+        lvgl_c = """
+#include <lvgl.h>
+lv_obj_t * ui_build_main(void) {
+    lv_obj_t * screen = lv_obj_create(NULL);
+    lv_obj_set_size(screen, 480, 272);
+    lv_obj_set_style_bg_color(screen, lv_color_hex(0x0F172A), LV_PART_MAIN);
+    lv_obj_t * btn_start = lv_btn_create(screen);
+    lv_obj_set_pos(btn_start, 20, 30);
+    lv_obj_set_size(btn_start, 120, 48);
+    lv_obj_set_style_bg_color(btn_start, lv_color_hex(0x2563EB), LV_PART_MAIN);
+    lv_obj_set_style_radius(btn_start, 10, LV_PART_MAIN);
+    lv_obj_t * label = lv_label_create(btn_start);
+    lv_label_set_text(label, "Start");
+    lv_obj_t * sw_enable = lv_switch_create(screen);
+    lv_obj_set_pos(sw_enable, 160, 30);
+    lv_obj_set_size(sw_enable, 90, 48);
+    lv_obj_add_state(sw_enable, LV_STATE_CHECKED);
+    return screen;
+}
+""".strip()
+
+        resp = client.post(
+            "/api/lvgl/import",
+            data=json.dumps({"source_kind": "gui-project", "text": lvgl_c, "filename": "ui_layout.c"}),
+            content_type="application/json",
+        )
+
+        assert resp.status_code == 200
+        layout = resp.get_json()["layout"]
+        assert layout["importMeta"]["detectedFormat"] == "lvgl-c"
+        assert layout["screens"][0]["w"] == 480
+        assert [node["type"] for node in layout["screens"][0]["nodes"]] == ["button", "switch"]
+        assert layout["screens"][0]["nodes"][0]["text"] == "Start"
+        assert layout["screens"][0]["nodes"][1]["checked"] is True
+
+    def test_import_existing_gui_project_slint(self, client):
+        slint = 'export component PinConfiguratorUi inherits Window {\n    width: 320px;\n    height: 240px;\n    background: #0f172a;\n    Button { x: 16px; y: 56px; width: 100px; height: 40px; text: "Start"; }\n    ProgressIndicator { x: 16px; y: 116px; width: 220px; height: 26px; progress: 0.42; }\n}'
+
+        resp = client.post(
+            "/api/lvgl/import",
+            data=json.dumps({"source_kind": "gui-project", "text": slint, "filename": "ui.slint"}),
+            content_type="application/json",
+        )
+
+        assert resp.status_code == 200
+        layout = resp.get_json()["layout"]
+        assert layout["importMeta"]["detectedFormat"] == "slint"
+        assert [node["type"] for node in layout["screens"][0]["nodes"]] == ["button", "bar"]
+        assert layout["screens"][0]["nodes"][1]["value"] == 42
+
+    def test_import_existing_gui_project_directory_prefers_common_model(self, client, tmp_path):
+        project = tmp_path / "gui_project"
+        (project / "common").mkdir(parents=True)
+        (project / "src").mkdir()
+        (project / "common" / "ui_model.gui.json").write_text(json.dumps({
+            "kind": "pin-configurator-gui-model",
+            "screens": [
+                {"id": "screen_root", "name": "main", "w": 320, "h": 240, "nodes": [
+                    {"id": "mode", "type": "dropdown", "name": "mode", "text": "Mode", "options": "Auto\nManual", "x": 10, "y": 20, "w": 120, "h": 34}
+                ]}
+            ],
+        }), encoding="utf-8")
+        (project / "src" / "ui_layout.c").write_text("lv_obj_t * screen = lv_obj_create(NULL);", encoding="utf-8")
+
+        resp = client.post(
+            "/api/lvgl/import",
+            data=json.dumps({"source_kind": "gui-project", "file_path": str(project)}),
+            content_type="application/json",
+        )
+
+        assert resp.status_code == 200
+        layout = resp.get_json()["layout"]
+        assert layout["importMeta"]["detectedFormat"] == "json"
+        assert layout["importMeta"]["scannedFileCount"] >= 2
+        assert layout["screens"][0]["nodes"][0]["type"] == "dropdown"
 
     def test_import_lvgl_layout_from_zephyr_display_text(self, client):
         zephyr_text = """

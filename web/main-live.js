@@ -248,6 +248,12 @@ function lvglImportBrowseDialogOptions() {
       title: "Select Zephyr project directory",
     };
   }
+  if (mode === "gui-project") {
+    return {
+      dialogKind: "directory",
+      title: "Select existing GUI project directory",
+    };
+  }
   if (mode === "display-pdf") {
     return {
       dialogKind: "open-file",
@@ -262,7 +268,8 @@ function lvglImportBrowseDialogOptions() {
     dialogKind: "open-file",
     title: "Select LVGL layout source",
     fileTypes: [
-      { name: "Layout files", patterns: ["*.json", "*.lvgl", "*.zpinproj"] },
+      { name: "Layout files", patterns: ["*.json", "*.lvgl", "*.zpinproj", "*.eez-project"] },
+      { name: "GUI sources", patterns: ["*.c", "*.cpp", "*.h", "*.hpp", "*.ino", "*.slint", "*.qml", "*.zip"] },
       { name: "All files", patterns: ["*.*"] },
     ],
   };
@@ -1074,6 +1081,12 @@ function collectGeneratedFileEntries() {
     [generatedFragments.lvgl?.integration, "lvgl/ui_layout_integration.md"],
     [generatedFragments.lvgl?.validation, "lvgl/ui_layout_validation.md"],
     [generatedFragments.lvgl?.styleSchema, "lvgl/style_schema.json"],
+    [generatedFragments.lvgl?.projectJson, "lvgl/ui_project.lvgl.json"],
+    [generatedFragments.lvgl?.assetsManifest, "lvgl/assets_manifest.md"],
+    [generatedFragments.lvgl?.variablesHeader, "lvgl/ui_state.h"],
+    [generatedFragments.lvgl?.animationPlan, "lvgl/animation_plan.md"],
+    [generatedFragments.lvgl?.flowPlan, "lvgl/flow_plan.md"],
+    [generatedFragments.lvgl?.studioReadme, "lvgl/README_STUDIO.md"],
   ];
 
   optionalFragments.forEach(([content, path]) => {
@@ -1086,7 +1099,19 @@ function collectGeneratedFileEntries() {
     });
   });
 
-  for (const target of ["arduino", "baremetal"]) {
+  const lvglFrameworkExports = generatedFragments.lvgl?.frameworkExports || {};
+  Object.keys(lvglFrameworkExports).sort().forEach((path) => {
+    const content = lvglFrameworkExports[path];
+    if (!content) return;
+    files.push({
+      id: `generated:${path}`,
+      label: path,
+      path,
+      content,
+    });
+  });
+
+  for (const target of ["arduino", "platformio", "baremetal"]) {
     const targetFiles = generatedTargets[target] || {};
     Object.keys(targetFiles).sort().forEach((filename) => {
       files.push({
@@ -1104,6 +1129,9 @@ function collectGeneratedFileEntries() {
 function detectGeneratedFileLanguage(path) {
   const lowerPath = String(path || "").toLowerCase();
   if (lowerPath.endsWith(".c") || lowerPath.endsWith(".h")) return "c";
+  if (lowerPath.endsWith(".cpp") || lowerPath.endsWith(".hpp") || lowerPath.endsWith(".ino")) return "cpp";
+  if (lowerPath.endsWith(".qml")) return "qml";
+  if (lowerPath.endsWith(".slint")) return "plaintext";
   if (lowerPath.endsWith(".md")) return "markdown";
   if (lowerPath.endsWith(".json")) return "json";
   if (lowerPath.endsWith(".yaml") || lowerPath.endsWith(".yml")) return "yaml";
@@ -1119,6 +1147,7 @@ function generatedFileGroupLabel(path) {
   if (normalized === ".overlay" || normalized === "prj.conf") return "Zephyr";
   if (normalized.startsWith("protocols/")) return "Protocol Editor";
   if (normalized.startsWith("lvgl/")) return "LVGL Layout";
+  if (normalized.startsWith("frameworks/")) return "Embedded GUI Frameworks";
   if (normalized.startsWith("arduino/")) return "Arduino";
   if (normalized.startsWith("baremetal/")) return "Bare Metal";
   return "Generated";
@@ -2113,6 +2142,18 @@ function lvglWidgetSupportsAction(type) {
   return window.LvglRegistry?.widgetSupportsAction(type) || (type && type !== "screen");
 }
 
+const LVGL_C_RESERVED_IDENTIFIERS = new Set([
+  "auto", "break", "case", "char", "const", "continue", "default", "do", "double", "else", "enum", "extern",
+  "float", "for", "goto", "if", "inline", "int", "long", "register", "restrict", "return", "short", "signed",
+  "sizeof", "static", "struct", "switch", "typedef", "union", "unsigned", "void", "volatile", "while",
+  "alignas", "alignof", "bool", "false", "nullptr", "thread_local", "true",
+]);
+
+function lvglSafeCSymbol(symbol, fallback = "node") {
+  const normalized = String(symbol || fallback || "node").trim() || String(fallback || "node");
+  return LVGL_C_RESERVED_IDENTIFIERS.has(normalized.toLowerCase()) ? `${normalized}_obj` : normalized;
+}
+
 function lvglTransition(key) {
   return LVGL_SCREEN_TRANSITIONS[key] || LVGL_SCREEN_TRANSITIONS.move_left;
 }
@@ -2123,7 +2164,8 @@ function lvglCodeSymbol(name, fallback = "node") {
     .replace(/[^a-zA-Z0-9_]+/g, "_")
     .replace(/^_+/, "");
   const normalized = raw || fallback;
-  return /^[A-Za-z_]/.test(normalized) ? normalized : `_${normalized}`;
+  const cIdentifier = /^[A-Za-z_]/.test(normalized) ? normalized : `_${normalized}`;
+  return lvglSafeCSymbol(cIdentifier, fallback);
 }
 
 function lvglNodeEventType(node) {
@@ -2370,6 +2412,20 @@ const LVGL_IMPORT_MODES = {
     previewEmpty: "Load a display datasheet PDF to infer the panel resolution and seed the LVGL canvas.",
     allowPaste: false,
   },
+  "gui-project": {
+    sourceKind: "gui-project",
+    sourcePlaceholder: "C:\\GIT\\touchgfx_project, C:\\GIT\\ui_project.zip, C:\\GIT\\src\\ui_layout.c, or https://example.com/gui.zip",
+    sourceButton: "Load GUI Project",
+    pasteLabel: "Paste GUI Source",
+    pastePlaceholder: "Paste LVGL C, Slint, QML, Arduino/TFT draw code, or a Pin Configurator/EEZ-style JSON project...",
+    pasteButton: "Preview GUI Project",
+    fileAccept: ".json,.zpinproj,.lvgl,.eez-project,.slint,.qml,.c,.cpp,.h,.hpp,.ino,.zip,.txt",
+    fileHint: "Choose Project Files",
+    previewEmpty: "Load an existing GUI project folder, ZIP, or source files. The importer detects Pin Configurator/EEZ-style JSON, LVGL C, Slint, Qt/QML, Arduino/TFT draw code, and TouchGFX skeletons.",
+    allowPaste: true,
+    allowMultiple: true,
+    allowDirectoryUpload: true,
+  },
 };
 
 function lvglCurrentImportMode() {
@@ -2406,7 +2462,7 @@ function lvglUpdateImportModeUi(mode = lvglCurrentImportMode()) {
   const fileLabel = $("#lvglImportFileTrigger");
   if (source) source.placeholder = config.sourcePlaceholder;
   if (sourceBtn) sourceBtn.textContent = config.sourceButton;
-  if (browseBtn) browseBtn.textContent = mode === "zephyr" ? "Browse Folder" : "Browse File";
+  if (browseBtn) browseBtn.textContent = (mode === "zephyr" || mode === "gui-project") ? "Browse Folder" : "Browse File";
   if (pasteLabel) pasteLabel.textContent = config.pasteLabel;
   if (pasteInput) {
     pasteInput.placeholder = config.pastePlaceholder;
@@ -2418,7 +2474,17 @@ function lvglUpdateImportModeUi(mode = lvglCurrentImportMode()) {
     pasteBtn.disabled = !config.allowPaste;
     pasteBtn.hidden = !config.allowPaste;
   }
-  if (fileInput) fileInput.setAttribute("accept", config.fileAccept);
+  if (fileInput) {
+    fileInput.setAttribute("accept", config.fileAccept);
+    fileInput.multiple = !!config.allowMultiple;
+    if (config.allowDirectoryUpload) {
+      fileInput.setAttribute("webkitdirectory", "");
+      fileInput.setAttribute("directory", "");
+    } else {
+      fileInput.removeAttribute("webkitdirectory");
+      fileInput.removeAttribute("directory");
+    }
+  }
   if (fileLabel) fileLabel.textContent = config.fileHint;
   lvglClearImportPreview(mode);
 }
@@ -2442,6 +2508,8 @@ function lvglRenderImportPreview(layout, sourceLabel = "external source") {
   const issues = window.LvglModel?.validateState(normalized) || [];
   const widgetCount = (normalized.screens || []).reduce((total, screen) => total + ((screen.nodes || []).length), 0);
   const primaryScreen = normalized.screens?.[0] || null;
+  const importMeta = normalized.importMeta || {};
+  const importWarnings = Array.isArray(importMeta.warnings) ? importMeta.warnings.filter(Boolean) : [];
   preview.className = "";
   preview.innerHTML = `
     <div class="lvgl-layout-section">
@@ -2450,6 +2518,14 @@ function lvglRenderImportPreview(layout, sourceLabel = "external source") {
         <div class="lvgl-layout-field full">
           <label>Source</label>
           <input value="${escapeHtml(sourceLabel)}" disabled>
+        </div>
+        <div class="lvgl-layout-field">
+          <label>Detected</label>
+          <input value="${escapeHtml(importMeta.detectedFormat || importMeta.kind || "layout")}" disabled>
+        </div>
+        <div class="lvgl-layout-field">
+          <label>Scanned Files</label>
+          <input value="${Number(importMeta.scannedFileCount || (importMeta.files || []).length || 0)}" disabled>
         </div>
         <div class="lvgl-layout-field">
           <label>Screens</label>
@@ -2475,6 +2551,7 @@ function lvglRenderImportPreview(layout, sourceLabel = "external source") {
           <label>Startup Screen</label>
           <input value="${escapeHtml(normalized.startupScreenId || normalized.currentScreenId || "screen_root")}" disabled>
         </div>
+        ${importWarnings.length ? `<div class="lvgl-layout-field full"><label>Import Notes</label><textarea disabled>${escapeHtml(importWarnings.join("\n"))}</textarea></div>` : ""}
       </div>
     </div>
   `;
@@ -2507,19 +2584,39 @@ function lvglResetImportModal() {
   lvglUpdateImportModeUi("json");
 }
 
+function lvglBytesToBase64(bytes) {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let index = 0; index < bytes.length; index += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(index, index + chunkSize));
+  }
+  return btoa(binary);
+}
+
 async function lvglReadSelectedFile(file, mode = lvglCurrentImportMode()) {
+  const config = lvglImportModeConfig(mode);
   if (mode === "display-pdf") {
-    const buffer = await file.arrayBuffer();
-    const bytes = new Uint8Array(buffer);
-    let binary = "";
-    const chunkSize = 0x8000;
-    for (let index = 0; index < bytes.length; index += chunkSize) {
-      binary += String.fromCharCode(...bytes.subarray(index, index + chunkSize));
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    return {
+      source_kind: config.sourceKind,
+      binary_base64: lvglBytesToBase64(bytes),
+      filename: file.name,
+    };
+  }
+  if (mode === "gui-project") {
+    const relative = file.webkitRelativePath || file.name;
+    if (/\.zip$/i.test(file.name)) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      return {
+        name: file.name,
+        relative,
+        binary_base64: lvglBytesToBase64(bytes),
+      };
     }
     return {
-      source_kind: lvglImportModeConfig(mode).sourceKind,
-      binary_base64: btoa(binary),
-      filename: file.name,
+      name: file.name,
+      relative,
+      content: await file.text(),
     };
   }
   return await file.text();
@@ -6688,12 +6785,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
   $("#lvglImportFile")?.addEventListener("change", async (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    $("#lvglImportFileName").textContent = file.name;
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    const mode = lvglCurrentImportMode();
+    $("#lvglImportFileName").textContent = files.length === 1 ? files[0].name : `${files.length} files selected`;
     try {
-      const mode = lvglCurrentImportMode();
-      const result = await lvglReadSelectedFile(file, mode);
+      if (mode === "gui-project") {
+        const projectFiles = [];
+        for (const file of files) {
+          projectFiles.push(await lvglReadSelectedFile(file, mode));
+        }
+        await lvglPreviewImport({
+          source_kind: lvglImportModeConfig(mode).sourceKind,
+          source: files.length === 1 ? files[0].name : `${files.length} browser-selected GUI files`,
+          files: projectFiles,
+        });
+        return;
+      }
+      const result = await lvglReadSelectedFile(files[0], mode);
       if (typeof result === "string") {
         $("#lvglImportJson").value = result;
         await lvglPreviewImport({ text: result, source_kind: lvglImportModeConfig(mode).sourceKind });

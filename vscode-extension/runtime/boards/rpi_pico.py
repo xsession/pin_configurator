@@ -8,7 +8,7 @@ to Zephyr, Arduino, and bare-metal starter files.
 
 from __future__ import annotations
 
-from board_schema import (
+from src.board_schema import (
     AltFunction,
     BoardDef,
     Core,
@@ -136,22 +136,22 @@ def build_rpi_pico() -> BoardDef:
     ]
 
     peripherals = [
-        Peripheral("gpio0", "GPIO Bank 0", "raspberrypi,rp2040-gpio", ["pins"], dts_node="&gpio0", core_id="core0", available_cores=shared_cores),
-        Peripheral("uart0", "UART 0", "raspberrypi,rp2040-uart", ["tx", "rx", "cts", "rts"], dts_node="&uart0", core_id="core0", available_cores=shared_cores),
-        Peripheral("uart1", "UART 1", "raspberrypi,rp2040-uart", ["tx", "rx", "cts", "rts"], dts_node="&uart1", core_id="core0", available_cores=shared_cores),
-        Peripheral("i2c0", "I2C 0", "raspberrypi,rp2040-i2c", ["sda", "scl"], dts_node="&i2c0", core_id="core0", available_cores=shared_cores),
-        Peripheral("i2c1", "I2C 1", "raspberrypi,rp2040-i2c", ["sda", "scl"], dts_node="&i2c1", core_id="core0", available_cores=shared_cores),
-        Peripheral("spi0", "SPI 0", "raspberrypi,rp2040-spi", ["rx", "tx", "sck", "cs"], dts_node="&spi0", core_id="core0", available_cores=shared_cores),
-        Peripheral("spi1", "SPI 1", "raspberrypi,rp2040-spi", ["rx", "tx", "sck", "cs"], dts_node="&spi1", core_id="core0", available_cores=shared_cores),
-        Peripheral("pwm0", "PWM Slice 0", "raspberrypi,rp2040-pwm", ["a", "b"], dts_node="&pwm0", core_id="core0", available_cores=shared_cores),
-        Peripheral("pwm1", "PWM Slice 1", "raspberrypi,rp2040-pwm", ["a", "b"], dts_node="&pwm1", core_id="core0", available_cores=shared_cores),
-        Peripheral("pwm2", "PWM Slice 2", "raspberrypi,rp2040-pwm", ["a", "b"], dts_node="&pwm2", core_id="core0", available_cores=shared_cores),
-        Peripheral("pwm3", "PWM Slice 3", "raspberrypi,rp2040-pwm", ["a", "b"], dts_node="&pwm3", core_id="core0", available_cores=shared_cores),
-        Peripheral("pwm4", "PWM Slice 4", "raspberrypi,rp2040-pwm", ["a", "b"], dts_node="&pwm4", core_id="core0", available_cores=shared_cores),
-        Peripheral("pwm5", "PWM Slice 5", "raspberrypi,rp2040-pwm", ["a", "b"], dts_node="&pwm5", core_id="core0", available_cores=shared_cores),
-        Peripheral("pwm6", "PWM Slice 6", "raspberrypi,rp2040-pwm", ["a", "b"], dts_node="&pwm6", core_id="core0", available_cores=shared_cores),
-        Peripheral("pwm7", "PWM Slice 7", "raspberrypi,rp2040-pwm", ["a", "b"], dts_node="&pwm7", core_id="core0", available_cores=shared_cores),
-        Peripheral("adc0", "ADC", "raspberrypi,rp2040-adc", ["ch0", "ch1", "ch2"], dts_node="&adc", core_id="core0", available_cores=shared_cores),
+        Peripheral("gpio0", "GPIO Bank 0", "raspberrypi,pico-gpio-port", ["pins"], dts_node="&gpio0", core_id="core0", available_cores=shared_cores),
+        Peripheral("uart0", "UART 0", "raspberrypi,pico-uart", ["tx", "rx", "cts", "rts"], dts_node="&uart0", core_id="core0", available_cores=shared_cores),
+        Peripheral("uart1", "UART 1", "raspberrypi,pico-uart", ["tx", "rx", "cts", "rts"], dts_node="&uart1", core_id="core0", available_cores=shared_cores),
+        Peripheral("i2c0", "I2C 0", "raspberrypi,pico-i2c", ["sda", "scl"], dts_node="&i2c0", core_id="core0", available_cores=shared_cores),
+        Peripheral("i2c1", "I2C 1", "raspberrypi,pico-i2c", ["sda", "scl"], dts_node="&i2c1", core_id="core0", available_cores=shared_cores),
+        Peripheral("spi0", "SPI 0", "raspberrypi,pico-spi", ["rx", "tx", "sck", "cs"], dts_node="&spi0", core_id="core0", available_cores=shared_cores),
+        Peripheral("spi1", "SPI 1", "raspberrypi,pico-spi", ["rx", "tx", "sck", "cs"], dts_node="&spi1", core_id="core0", available_cores=shared_cores),
+        Peripheral("pwm0", "PWM Slice 0", "raspberrypi,pico-pwm", ["a", "b"], dts_node="&pwm", core_id="core0", available_cores=shared_cores),
+        Peripheral("pwm1", "PWM Slice 1", "raspberrypi,pico-pwm", ["a", "b"], dts_node="&pwm", core_id="core0", available_cores=shared_cores),
+        Peripheral("pwm2", "PWM Slice 2", "raspberrypi,pico-pwm", ["a", "b"], dts_node="&pwm", core_id="core0", available_cores=shared_cores),
+        Peripheral("pwm3", "PWM Slice 3", "raspberrypi,pico-pwm", ["a", "b"], dts_node="&pwm", core_id="core0", available_cores=shared_cores),
+        Peripheral("pwm4", "PWM Slice 4", "raspberrypi,pico-pwm", ["a", "b"], dts_node="&pwm", core_id="core0", available_cores=shared_cores),
+        Peripheral("pwm5", "PWM Slice 5", "raspberrypi,pico-pwm", ["a", "b"], dts_node="&pwm", core_id="core0", available_cores=shared_cores),
+        Peripheral("pwm6", "PWM Slice 6", "raspberrypi,pico-pwm", ["a", "b"], dts_node="&pwm", core_id="core0", available_cores=shared_cores),
+        Peripheral("pwm7", "PWM Slice 7", "raspberrypi,pico-pwm", ["a", "b"], dts_node="&pwm", core_id="core0", available_cores=shared_cores),
+        Peripheral("adc0", "ADC", "raspberrypi,pico-adc", ["ch0", "ch1", "ch2"], dts_node="&adc", core_id="core0", available_cores=shared_cores),
     ]
 
     return BoardDef(
@@ -168,12 +168,13 @@ def build_rpi_pico() -> BoardDef:
         ],
         output_targets=[
             OutputTarget(OutputKind.ZEPHYR, "Zephyr", [".overlay", "prj.conf"]),
-            OutputTarget(OutputKind.ARDUINO, "Arduino", [".ino", ".h"]),
+            OutputTarget(OutputKind.ARDUINO, "Arduino CLI", [".ino", ".h", "sketch.yaml"]),
+            OutputTarget(OutputKind.PLATFORMIO, "PlatformIO", ["platformio.ini", ".cpp", ".h"]),
             OutputTarget(OutputKind.BAREMETAL, "Bare Metal", [".c", ".h"]),
         ],
         dts_soc_include="<raspberrypi/rp2040.dtsi>",
-        dts_pinctrl_include="<zephyr/dt-bindings/pinctrl/rpi-pico-pinctrl.h>",
-        pinctrl_header="rpi-pico-pinctrl.h",
+        dts_pinctrl_include="<zephyr/dt-bindings/pinctrl/rpi-pico-rp2040-pinctrl.h>",
+        pinctrl_header="rpi-pico-rp2040-pinctrl.h",
         flash_size_kb=2048,
         sram_size_kb=264,
         clock_hz=133_000_000,

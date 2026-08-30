@@ -9,7 +9,7 @@ _PKG_DIR = pathlib.Path(__file__).resolve().parent.parent
 if str(_PKG_DIR) not in sys.path:
     sys.path.insert(0, str(_PKG_DIR))
 
-from sensor_parser import (
+from src.sensor_parser import (
     SensorDatasheetInfo,
     SensorSummary,
     SensorAddress,
@@ -721,6 +721,7 @@ class TestSensorAPI:
 
     @pytest.fixture
     def client(self):
+        pytest.importorskip("flask", reason="Flask dependency is required for sensor API endpoint tests")
         sys.path.insert(0, str(_PKG_DIR))
         from server import app
         app.config["TESTING"] = True

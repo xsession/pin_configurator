@@ -5,7 +5,7 @@ import json
 import sys
 import logging
 
-from sensor_parser import parse_sensor_datasheet
+from src.sensor_parser import parse_sensor_datasheet
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 

@@ -1,6 +1,6 @@
 import pytest
 
-from kconfig_values import coerce_bool
+from src.kconfig_values import coerce_bool
 
 
 @pytest.mark.parametrize("value", [True, 1, -1, "1", "true", "TRUE", "yes", "on", "y"])

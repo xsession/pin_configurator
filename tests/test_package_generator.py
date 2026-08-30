@@ -1,6 +1,6 @@
-from board_schema import BoardDef, ExternalDevice, board_to_frontend
-from package_generator import generate_board_file
-from pdf_parser import DatasheetInfo, DeviceSummary, PackageInfo, PackagePin, PinMuxEntry
+from src.board_schema import BoardDef, ExternalDevice, board_to_frontend
+from src.package_generator import generate_board_file
+from src.pdf_parser import DatasheetInfo, DeviceSummary, PackageInfo, PackagePin, PinMuxEntry
 
 
 def test_generate_board_file_with_external_devices():
@@ -53,6 +53,38 @@ def test_generate_board_file_with_external_devices():
     assert "id='bme280_i2c'" in source
     assert "frameworks=['zephyr', 'arduino']" in source
     assert "external_devices=external_devices" in source
+    compile(source, "<generated_mspm0_board>", "exec")
+
+
+def test_generate_non_ti_board_does_not_invent_mspm0_metadata():
+    source = generate_board_file(
+        device=DeviceSummary(
+            soc="STM32F427",
+            vendor="st",
+            flash_size_kb=2048,
+            sram_size_kb=256,
+            clock_hz=180_000_000,
+        ),
+        package=PackageInfo(
+            name="LQFP100",
+            pin_count=4,
+            pins=[
+                PackagePin(number=1, name="PA0", port="A", gpio_num=0),
+                PackagePin(number=2, name="PA1", port="A", gpio_num=1),
+                PackagePin(number=3, name="VDD", kind="power"),
+                PackagePin(number=4, name="VSS", kind="ground"),
+            ],
+        ),
+        pin_mux={
+            "PA0": [PinMuxEntry("PA0", 0, 7, "USART2_CTS", "usart2", "cts", "in")],
+        },
+    )
+
+    assert "ti,mspm0" not in source
+    assert 'dts_soc_include=""' in source
+    assert 'pinctrl_header=""' in source
+    assert 'Peripheral("usart2", "USART2", ""' in source
+    compile(source, "<generated_stm32_board>", "exec")
 
 
 def test_board_to_frontend_includes_external_devices():

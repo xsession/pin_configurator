@@ -734,6 +734,7 @@ let boardEditorDrafts = [];
 let generatedOverlay = "";
 let generatedConf    = "";
 let generatedTargets = {};
+let generatedTargetMeta = {};
 let generatedFragments = {
   pin: { overlay: "", prj_conf: "" },
   modules: { overlay: "", prj_conf: "" },
@@ -741,6 +742,7 @@ let generatedFragments = {
   clock: { overlay: "", prj_conf: "" },
   protocols: { overlay: "", prj_conf: "", code: "", header: "", integration: "" },
   lvgl: { overlay: "", prj_conf: "", code: "", header: "", hooksHeader: "", hooks: "", integration: "" },
+  chsm: { files: {} },
 };
 const LVGL_LAYOUT_PRESETS = {
   phone: { width: 360, height: 640, label: "Phone 360 x 640" },
@@ -796,7 +798,7 @@ let zephyrCatalogRoot = "";
 let zephyrCatalogActiveKey = "";
 let zephyrCatalogFilter = "all";
 let zephyrCatalogSearch = "";
-let zephyrCatalogSummary = { mcu_count: 0, sensor_count: 0, display_count: 0 };
+let zephyrCatalogSummary = { mcu_count: 0, sensor_count: 0, display_count: 0, soc_count: 0, datasheet_enrichment_count: 0 };
 let arduinoWorkspaceState = createArduinoWorkspaceState();
 let monacoLoadPromise = null;
 let generatedFilesOverviewSelection = "";
@@ -983,6 +985,12 @@ function lvglImportBrowseDialogOptions() {
       title: "Select Zephyr project directory",
     };
   }
+  if (mode === "gui-project") {
+    return {
+      dialogKind: "directory",
+      title: "Select existing GUI project directory",
+    };
+  }
   if (mode === "display-pdf") {
     return {
       dialogKind: "open-file",
@@ -997,7 +1005,8 @@ function lvglImportBrowseDialogOptions() {
     dialogKind: "open-file",
     title: "Select LVGL layout source",
     fileTypes: [
-      { name: "Layout files", patterns: ["*.json", "*.lvgl", "*.zpinproj"] },
+      { name: "Layout files", patterns: ["*.json", "*.lvgl", "*.zpinproj", "*.eez-project"] },
+      { name: "GUI sources", patterns: ["*.c", "*.cpp", "*.h", "*.hpp", "*.ino", "*.slint", "*.qml", "*.zip"] },
       { name: "All files", patterns: ["*.*"] },
     ],
   };
@@ -1054,8 +1063,14 @@ function createArduinoWorkspaceState() {
   return {
     projectPath: "",
     outputPath: "",
+    platformioOutputPath: "",
     validationPath: "",
     sketchName: "",
+    arduinoFqbn: "",
+    platformioPlatform: "",
+    platformioBoard: "",
+    platformioFramework: "",
+    platformioMonitorSpeed: "",
     scannedFiles: [],
     importPreview: null,
     generatedFiles: {},
@@ -1080,8 +1095,14 @@ function arduinoSerializeState() {
   return {
     project_path: arduinoWorkspaceState.projectPath,
     output_path: arduinoWorkspaceState.outputPath,
+    platformio_output_path: arduinoWorkspaceState.platformioOutputPath,
     validation_path: arduinoWorkspaceState.validationPath,
     sketch_name: arduinoWorkspaceState.sketchName,
+    arduino_fqbn: arduinoWorkspaceState.arduinoFqbn,
+    platformio_platform: arduinoWorkspaceState.platformioPlatform,
+    platformio_board: arduinoWorkspaceState.platformioBoard,
+    platformio_framework: arduinoWorkspaceState.platformioFramework,
+    platformio_monitor_speed: arduinoWorkspaceState.platformioMonitorSpeed,
     scanned_files: arduinoWorkspaceState.scannedFiles.map((file) => ({
       path: file.path,
       relative: file.relative,
@@ -1202,6 +1223,49 @@ function arduinoRenderGeneratedFiles() {
   });
 }
 
+function arduinoRenderTargetStatus() {
+  const status = $("#multitargetBuildStatus");
+  if (!status) return;
+  const arduinoMeta = generatedTargetMeta.arduino || {};
+  const pioMeta = generatedTargetMeta.platformio || {};
+  if (!Object.keys(arduinoMeta).length && !Object.keys(pioMeta).length) {
+    status.textContent = "Generate output to inspect target buildability.";
+    return;
+  }
+  const arduinoText = arduinoMeta.buildable
+    ? `Arduino ready (${arduinoMeta.fqbn || "mapped FQBN"})`
+    : "Arduino source generated; exact FQBN mapping still required";
+  const pioText = pioMeta.buildable
+    ? `PlatformIO ready (${pioMeta.platform || "platform"} / ${pioMeta.board || "board"})`
+    : "PlatformIO source generated; platform + board mapping still required";
+  status.textContent = `${arduinoText}. ${pioText}.`;
+}
+
+function arduinoTargetOptions() {
+  const fqbn = $("#arduinoFqbn")?.value.trim() || arduinoWorkspaceState.arduinoFqbn || "";
+  const platform = $("#platformioPlatform")?.value.trim() || arduinoWorkspaceState.platformioPlatform || "";
+  const board = $("#platformioBoard")?.value.trim() || arduinoWorkspaceState.platformioBoard || "";
+  const framework = $("#platformioFramework")?.value.trim() || arduinoWorkspaceState.platformioFramework || "";
+  const monitorSpeed = $("#platformioMonitorSpeed")?.value.trim() || arduinoWorkspaceState.platformioMonitorSpeed || "";
+
+  arduinoWorkspaceState.arduinoFqbn = fqbn;
+  arduinoWorkspaceState.platformioPlatform = platform;
+  arduinoWorkspaceState.platformioBoard = board;
+  arduinoWorkspaceState.platformioFramework = framework;
+  arduinoWorkspaceState.platformioMonitorSpeed = monitorSpeed;
+
+  const options = {};
+  if (fqbn) options.arduino = { fqbn };
+  if (platform || board || framework || monitorSpeed) {
+    options.platformio = {};
+    if (platform) options.platformio.platform = platform;
+    if (board) options.platformio.board = board;
+    if (framework) options.platformio.framework = framework;
+    if (monitorSpeed) options.platformio.monitor_speed = monitorSpeed;
+  }
+  return options;
+}
+
 function arduinoRenderModulePreview() {
   const pre = $("#arduinoModulePreview");
   if (!pre) return;
@@ -1221,16 +1285,29 @@ function arduinoRender() {
   if (pathInput) pathInput.value = arduinoWorkspaceState.projectPath || "";
   const outputInput = $("#arduinoOutputPath");
   if (outputInput) outputInput.value = arduinoWorkspaceState.outputPath || "";
+  const platformioOutputInput = $("#platformioOutputPath");
+  if (platformioOutputInput) platformioOutputInput.value = arduinoWorkspaceState.platformioOutputPath || "";
   const validationInput = $("#arduinoValidationPath");
   if (validationInput) validationInput.value = arduinoWorkspaceState.validationPath || "";
   const sketchInput = $("#arduinoSketchName");
   if (sketchInput) sketchInput.value = arduinoWorkspaceState.sketchName || "";
+  const fqbnInput = $("#arduinoFqbn");
+  if (fqbnInput) fqbnInput.value = arduinoWorkspaceState.arduinoFqbn || "";
+  const pioPlatformInput = $("#platformioPlatform");
+  if (pioPlatformInput) pioPlatformInput.value = arduinoWorkspaceState.platformioPlatform || "";
+  const pioBoardInput = $("#platformioBoard");
+  if (pioBoardInput) pioBoardInput.value = arduinoWorkspaceState.platformioBoard || "";
+  const pioFrameworkInput = $("#platformioFramework");
+  if (pioFrameworkInput) pioFrameworkInput.value = arduinoWorkspaceState.platformioFramework || "";
+  const pioMonitorInput = $("#platformioMonitorSpeed");
+  if (pioMonitorInput) pioMonitorInput.value = arduinoWorkspaceState.platformioMonitorSpeed || "";
   const boardSummary = $("#arduinoBoardSummary");
   if (boardSummary) boardSummary.textContent = formatAsciiBoardSummary(boardData);
   arduinoRenderScannedFiles();
   arduinoRenderImportPreview();
   arduinoRenderGeneratedFiles();
   arduinoRenderModulePreview();
+  arduinoRenderTargetStatus();
 }
 
 function arduinoRestoreState(state) {
@@ -1238,8 +1315,14 @@ function arduinoRestoreState(state) {
   arduinoWorkspaceState = createArduinoWorkspaceState();
   arduinoWorkspaceState.projectPath = String(source.project_path || "");
   arduinoWorkspaceState.outputPath = String(source.output_path || "");
+  arduinoWorkspaceState.platformioOutputPath = String(source.platformio_output_path || "");
   arduinoWorkspaceState.validationPath = String(source.validation_path || "");
   arduinoWorkspaceState.sketchName = String(source.sketch_name || "");
+  arduinoWorkspaceState.arduinoFqbn = String(source.arduino_fqbn || "");
+  arduinoWorkspaceState.platformioPlatform = String(source.platformio_platform || "");
+  arduinoWorkspaceState.platformioBoard = String(source.platformio_board || "");
+  arduinoWorkspaceState.platformioFramework = String(source.platformio_framework || "");
+  arduinoWorkspaceState.platformioMonitorSpeed = String(source.platformio_monitor_speed || "");
   arduinoWorkspaceState.scannedFiles = Array.isArray(source.scanned_files)
     ? source.scanned_files.map(normalizeArduinoScannedFile)
     : [];
@@ -1258,6 +1341,7 @@ function arduinoHandleBoardChanged() {
   arduinoWorkspaceState.importPreview = null;
   arduinoWorkspaceState.generatedFiles = {};
   arduinoWorkspaceState.activeFile = "";
+  generatedTargetMeta = {};
   if (!arduinoWorkspaceState.sketchName && boardData?.board) {
     arduinoWorkspaceState.sketchName = boardData.board;
   }
@@ -1452,6 +1536,41 @@ async function arduinoExportProject() {
   }
 }
 
+async function platformioExportProject() {
+  const files = generatedTargets.platformio || {};
+  if (!Object.keys(files).length) {
+    toast("Generate PlatformIO output before exporting a project");
+    return;
+  }
+
+  const outputPath = $("#platformioOutputPath")?.value.trim() || arduinoWorkspaceState.platformioOutputPath || "";
+  if (!outputPath) {
+    toast("Choose a PlatformIO project directory first");
+    return;
+  }
+  arduinoWorkspaceState.platformioOutputPath = outputPath;
+
+  try {
+    const res = await fetch("/api/save-platformio-project", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        target: "platformio",
+        output_dir: outputPath,
+        files,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      toast(data.error || "Failed to export PlatformIO project");
+      return;
+    }
+    toast(`PlatformIO project exported to ${data.output_dir}`);
+  } catch (err) {
+    toast(err.message || "Failed to export PlatformIO project");
+  }
+}
+
 async function arduinoExportValidationBundle() {
   if (!generatedOverlay && !generatedConf) {
     toast("Generate output before exporting a Renode validation bundle");
@@ -1512,6 +1631,9 @@ function arduinoInit() {
   $("#arduinoBtnExportProject")?.addEventListener("click", () => {
     void arduinoExportProject();
   });
+  $("#platformioBtnExportProject")?.addEventListener("click", () => {
+    void platformioExportProject();
+  });
   $("#arduinoBtnExportValidation")?.addEventListener("click", () => {
     void arduinoExportValidationBundle();
   });
@@ -1524,11 +1646,29 @@ function arduinoInit() {
   $("#arduinoOutputPath")?.addEventListener("change", (event) => {
     arduinoWorkspaceState.outputPath = event.target.value.trim();
   });
+  $("#platformioOutputPath")?.addEventListener("change", (event) => {
+    arduinoWorkspaceState.platformioOutputPath = event.target.value.trim();
+  });
   $("#arduinoValidationPath")?.addEventListener("change", (event) => {
     arduinoWorkspaceState.validationPath = event.target.value.trim();
   });
   $("#arduinoSketchName")?.addEventListener("change", (event) => {
     arduinoWorkspaceState.sketchName = event.target.value.trim();
+  });
+  $("#arduinoFqbn")?.addEventListener("change", (event) => {
+    arduinoWorkspaceState.arduinoFqbn = event.target.value.trim();
+  });
+  $("#platformioPlatform")?.addEventListener("change", (event) => {
+    arduinoWorkspaceState.platformioPlatform = event.target.value.trim();
+  });
+  $("#platformioBoard")?.addEventListener("change", (event) => {
+    arduinoWorkspaceState.platformioBoard = event.target.value.trim();
+  });
+  $("#platformioFramework")?.addEventListener("change", (event) => {
+    arduinoWorkspaceState.platformioFramework = event.target.value.trim();
+  });
+  $("#platformioMonitorSpeed")?.addEventListener("change", (event) => {
+    arduinoWorkspaceState.platformioMonitorSpeed = event.target.value.trim();
   });
   arduinoRender();
 }
@@ -1826,6 +1966,12 @@ function collectGeneratedFileEntries() {
     [generatedFragments.lvgl?.integration, "lvgl/ui_layout_integration.md"],
     [generatedFragments.lvgl?.validation, "lvgl/ui_layout_validation.md"],
     [generatedFragments.lvgl?.styleSchema, "lvgl/style_schema.json"],
+    [generatedFragments.lvgl?.projectJson, "lvgl/ui_project.lvgl.json"],
+    [generatedFragments.lvgl?.assetsManifest, "lvgl/assets_manifest.md"],
+    [generatedFragments.lvgl?.variablesHeader, "lvgl/ui_state.h"],
+    [generatedFragments.lvgl?.animationPlan, "lvgl/animation_plan.md"],
+    [generatedFragments.lvgl?.flowPlan, "lvgl/flow_plan.md"],
+    [generatedFragments.lvgl?.studioReadme, "lvgl/README_STUDIO.md"],
   ];
 
   optionalFragments.forEach(([content, path]) => {
@@ -1838,7 +1984,31 @@ function collectGeneratedFileEntries() {
     });
   });
 
-  for (const target of ["arduino", "baremetal"]) {
+  const lvglFrameworkExports = generatedFragments.lvgl?.frameworkExports || {};
+  Object.keys(lvglFrameworkExports).sort().forEach((path) => {
+    const content = lvglFrameworkExports[path];
+    if (!content) return;
+    files.push({
+      id: `generated:${path}`,
+      label: path,
+      path,
+      content,
+    });
+  });
+
+  const chsmFiles = generatedFragments.chsm?.files || {};
+  Object.keys(chsmFiles).sort().forEach((path) => {
+    const content = chsmFiles[path];
+    if (!content) return;
+    files.push({
+      id: `generated:${path}`,
+      label: path,
+      path,
+      content,
+    });
+  });
+
+  for (const target of ["arduino", "platformio", "baremetal"]) {
     const targetFiles = generatedTargets[target] || {};
     Object.keys(targetFiles).sort().forEach((filename) => {
       files.push({
@@ -1856,10 +2026,13 @@ function collectGeneratedFileEntries() {
 function detectGeneratedFileLanguage(path) {
   const lowerPath = String(path || "").toLowerCase();
   if (lowerPath.endsWith(".c") || lowerPath.endsWith(".h")) return "c";
+  if (lowerPath.endsWith(".cpp") || lowerPath.endsWith(".hpp") || lowerPath.endsWith(".ino")) return "cpp";
+  if (lowerPath.endsWith(".qml")) return "qml";
+  if (lowerPath.endsWith(".slint")) return "plaintext";
   if (lowerPath.endsWith(".md")) return "markdown";
   if (lowerPath.endsWith(".json")) return "json";
   if (lowerPath.endsWith(".yaml") || lowerPath.endsWith(".yml")) return "yaml";
-  if (lowerPath.endsWith(".conf") || lowerPath.endsWith("prj.conf")) return "ini";
+  if (lowerPath.endsWith(".conf") || lowerPath.endsWith(".ini") || lowerPath.endsWith("prj.conf")) return "ini";
   if (lowerPath.endsWith(".kicad_mod")) return "kicad footprint";
   if (lowerPath.endsWith(".wrl")) return "vrml";
   if (lowerPath.endsWith(".overlay") || lowerPath.endsWith(".dts") || lowerPath.endsWith(".dtsi")) return "plaintext";
@@ -1871,6 +2044,7 @@ function generatedFileGroupLabel(path) {
   if (normalized === ".overlay" || normalized === "prj.conf") return "Zephyr";
   if (normalized.startsWith("protocols/")) return "Protocol Editor";
   if (normalized.startsWith("lvgl/")) return "LVGL Layout";
+  if (normalized.startsWith("frameworks/")) return "Embedded GUI Frameworks";
   if (normalized.startsWith("arduino/")) return "Arduino";
   if (normalized.startsWith("baremetal/")) return "Bare Metal";
   return "Generated";
@@ -3160,8 +3334,8 @@ function zephyrCatalogRenderSummary() {
   const summary = $("#zephyrCatalogSummary");
   if (!summary) return;
   summary.textContent = zephyrCatalogItems.length
-    ? `Root: ${zephyrCatalogRoot} - ${zephyrCatalogSummary.mcu_count} MCU boards - ${zephyrCatalogSummary.sensor_count} sensors - ${zephyrCatalogSummary.display_count || 0} displays`
-    : "Load the local Zephyr tree to browse supported boards and sensor bindings.";
+    ? `Source: ${zephyrCatalogRoot} - ${zephyrCatalogSummary.mcu_count} MCU boards - ${zephyrCatalogSummary.soc_count || 0} SoCs - ${zephyrCatalogSummary.sensor_count} sensors - ${zephyrCatalogSummary.display_count || 0} displays - ${zephyrCatalogSummary.datasheet_enrichment_count || 0} local datasheets indexed`
+    : "Browse the packaged Zephyr 4.4 database, or enter a Zephyr root to regenerate from local sources.";
 }
 
 function zephyrCatalogRender() {
@@ -3177,9 +3351,13 @@ const APP_SECTION_META = {
   clock: ["Clock Configurator", "Inspect clock paths, sources, dividers, and derived frequencies."],
   interrupts: ["Interrupt Configurator", "Review interrupt-sensitive paths, priorities, and latency risks."],
   protocols: ["Protocol Editor", "Compose Bluetooth, USB, and serial interface building blocks."],
+  "canopen-editor": ["CANopen Editor", "Edit CANopen Object Dictionaries, PDO maps, EDS/DCF files, and generated CANopenNode/Zephyr starter artifacts."],
   configurator: ["Pin Configurator", "Assign pin functions, inspect conflicts, and generate Zephyr files."],
   "board-editor": ["Board Editor", "Edit, validate, preview, and reuse board definitions."],
   "lvgl-layout": ["LVGL Layout", "Design embedded screens visually and generate starter LVGL code."],
+  "neopixel-patterns": ["NeoPixel Patterns", "Design segmented addressable-LED strip and matrix patterns, simulate WLED-like 1D/2D effects, and export WLED, Zephyr, and Arduino bundles."],
+  "state-machine": ["State Machine / CHSM", "Design hierarchical event-driven firmware logic and generate C, Arduino, Python, JavaScript, Java, and diagram artifacts."],
+  "fpga-bringup": ["FPGA Bring-up", "Discover programmers, validate the JTAG chain, configure SRAM/flash, run device diagnostics, and generate I/O smoke tests."],
   "arduino-workspace": ["Arduino Importer", "Analyze Arduino projects and prepare a Zephyr migration workspace."],
   packages: ["Package Manager", "Extract MCU package data and generate board and CAD artifacts."],
   sensors: ["Sensor Parser", "Extract register maps and code scaffolding from sensor datasheets."],
@@ -3230,6 +3408,18 @@ async function openAppTab(target) {
   if (target === "lvgl-layout") {
     lvglRender();
     window.requestAnimationFrame(() => window.LvglUi?.fitCanvasView?.());
+  }
+  if (target === "state-machine") {
+    window.ChsmEditor?.render?.();
+  }
+  if (target === "neopixel-patterns") {
+    window.NeopixelEditor?.render?.();
+  }
+  if (target === "fpga-bringup") {
+    window.FpgaBringup?.render?.();
+  }
+  if (target === "canopen-editor") {
+    window.CanopenEditor?.render?.();
   }
   if (target === "protocols") {
     protocolRender();
@@ -3405,7 +3595,7 @@ async function zephyrCatalogLoad(options = {}) {
     }
     const payload = parsed.payload;
     zephyrCatalogRoot = payload.root || root;
-    zephyrCatalogSummary = payload.summary || { mcu_count: 0, sensor_count: 0, display_count: 0 };
+    zephyrCatalogSummary = payload.summary || { mcu_count: 0, sensor_count: 0, display_count: 0, soc_count: 0, datasheet_enrichment_count: 0 };
     zephyrCatalogItems = [
       ...(payload.mcus || []),
       ...(payload.sensors || []),
@@ -3422,7 +3612,7 @@ async function zephyrCatalogLoad(options = {}) {
   } catch (error) {
     zephyrCatalogItems = [];
     zephyrCatalogActiveKey = "";
-    zephyrCatalogSummary = { mcu_count: 0, sensor_count: 0, display_count: 0 };
+    zephyrCatalogSummary = { mcu_count: 0, sensor_count: 0, display_count: 0, soc_count: 0, datasheet_enrichment_count: 0 };
     zephyrCatalogRender();
     const detail = $("#zephyrCatalogDetail");
     if (detail) {
@@ -3503,6 +3693,18 @@ function lvglWidgetSupportsAction(type) {
   return window.LvglRegistry?.widgetSupportsAction(type) || (type && type !== "screen");
 }
 
+const LVGL_C_RESERVED_IDENTIFIERS = new Set([
+  "auto", "break", "case", "char", "const", "continue", "default", "do", "double", "else", "enum", "extern",
+  "float", "for", "goto", "if", "inline", "int", "long", "register", "restrict", "return", "short", "signed",
+  "sizeof", "static", "struct", "switch", "typedef", "union", "unsigned", "void", "volatile", "while",
+  "alignas", "alignof", "bool", "false", "nullptr", "thread_local", "true",
+]);
+
+function lvglSafeCSymbol(symbol, fallback = "node") {
+  const normalized = String(symbol || fallback || "node").trim() || String(fallback || "node");
+  return LVGL_C_RESERVED_IDENTIFIERS.has(normalized.toLowerCase()) ? `${normalized}_obj` : normalized;
+}
+
 function lvglTransition(key) {
   return LVGL_SCREEN_TRANSITIONS[key] || LVGL_SCREEN_TRANSITIONS.move_left;
 }
@@ -3513,7 +3715,8 @@ function lvglCodeSymbol(name, fallback = "node") {
     .replace(/[^a-zA-Z0-9_]+/g, "_")
     .replace(/^_+/, "");
   const normalized = raw || fallback;
-  return /^[A-Za-z_]/.test(normalized) ? normalized : `_${normalized}`;
+  const cIdentifier = /^[A-Za-z_]/.test(normalized) ? normalized : `_${normalized}`;
+  return lvglSafeCSymbol(cIdentifier, fallback);
 }
 
 function lvglNodeEventType(node) {
@@ -3760,6 +3963,20 @@ const LVGL_IMPORT_MODES = {
     previewEmpty: "Load a display datasheet PDF to infer the panel resolution and seed the LVGL canvas.",
     allowPaste: false,
   },
+  "gui-project": {
+    sourceKind: "gui-project",
+    sourcePlaceholder: "C:\\GIT\\touchgfx_project, C:\\GIT\\ui_project.zip, C:\\GIT\\src\\ui_layout.c, or https://example.com/gui.zip",
+    sourceButton: "Load GUI Project",
+    pasteLabel: "Paste GUI Source",
+    pastePlaceholder: "Paste LVGL C, Slint, QML, Arduino/TFT draw code, or a Pin Configurator/EEZ-style JSON project...",
+    pasteButton: "Preview GUI Project",
+    fileAccept: ".json,.zpinproj,.lvgl,.eez-project,.slint,.qml,.c,.cpp,.h,.hpp,.ino,.zip,.txt",
+    fileHint: "Choose Project Files",
+    previewEmpty: "Load an existing GUI project folder, ZIP, or source files. The importer detects Pin Configurator/EEZ-style JSON, LVGL C, Slint, Qt/QML, Arduino/TFT draw code, and TouchGFX skeletons.",
+    allowPaste: true,
+    allowMultiple: true,
+    allowDirectoryUpload: true,
+  },
 };
 
 function lvglCurrentImportMode() {
@@ -3796,7 +4013,7 @@ function lvglUpdateImportModeUi(mode = lvglCurrentImportMode()) {
   const fileLabel = $("#lvglImportFileTrigger");
   if (source) source.placeholder = config.sourcePlaceholder;
   if (sourceBtn) sourceBtn.textContent = config.sourceButton;
-  if (browseBtn) browseBtn.textContent = mode === "zephyr" ? "Browse Folder" : "Browse File";
+  if (browseBtn) browseBtn.textContent = (mode === "zephyr" || mode === "gui-project") ? "Browse Folder" : "Browse File";
   if (pasteLabel) pasteLabel.textContent = config.pasteLabel;
   if (pasteInput) {
     pasteInput.placeholder = config.pastePlaceholder;
@@ -3808,7 +4025,17 @@ function lvglUpdateImportModeUi(mode = lvglCurrentImportMode()) {
     pasteBtn.disabled = !config.allowPaste;
     pasteBtn.hidden = !config.allowPaste;
   }
-  if (fileInput) fileInput.setAttribute("accept", config.fileAccept);
+  if (fileInput) {
+    fileInput.setAttribute("accept", config.fileAccept);
+    fileInput.multiple = !!config.allowMultiple;
+    if (config.allowDirectoryUpload) {
+      fileInput.setAttribute("webkitdirectory", "");
+      fileInput.setAttribute("directory", "");
+    } else {
+      fileInput.removeAttribute("webkitdirectory");
+      fileInput.removeAttribute("directory");
+    }
+  }
   if (fileLabel) fileLabel.textContent = config.fileHint;
   lvglClearImportPreview(mode);
 }
@@ -3832,6 +4059,8 @@ function lvglRenderImportPreview(layout, sourceLabel = "external source") {
   const issues = window.LvglModel?.validateState(normalized) || [];
   const widgetCount = (normalized.screens || []).reduce((total, screen) => total + ((screen.nodes || []).length), 0);
   const primaryScreen = normalized.screens?.[0] || null;
+  const importMeta = normalized.importMeta || {};
+  const importWarnings = Array.isArray(importMeta.warnings) ? importMeta.warnings.filter(Boolean) : [];
   preview.className = "";
   preview.innerHTML = `
     <div class="lvgl-layout-section">
@@ -3840,6 +4069,14 @@ function lvglRenderImportPreview(layout, sourceLabel = "external source") {
         <div class="lvgl-layout-field full">
           <label>Source</label>
           <input value="${escapeHtml(sourceLabel)}" disabled>
+        </div>
+        <div class="lvgl-layout-field">
+          <label>Detected</label>
+          <input value="${escapeHtml(importMeta.detectedFormat || importMeta.kind || "layout")}" disabled>
+        </div>
+        <div class="lvgl-layout-field">
+          <label>Scanned Files</label>
+          <input value="${Number(importMeta.scannedFileCount || (importMeta.files || []).length || 0)}" disabled>
         </div>
         <div class="lvgl-layout-field">
           <label>Screens</label>
@@ -3865,6 +4102,7 @@ function lvglRenderImportPreview(layout, sourceLabel = "external source") {
           <label>Startup Screen</label>
           <input value="${escapeHtml(normalized.startupScreenId || normalized.currentScreenId || "screen_root")}" disabled>
         </div>
+        ${importWarnings.length ? `<div class="lvgl-layout-field full"><label>Import Notes</label><textarea disabled>${escapeHtml(importWarnings.join("\n"))}</textarea></div>` : ""}
       </div>
     </div>
   `;
@@ -3897,19 +4135,39 @@ function lvglResetImportModal() {
   lvglUpdateImportModeUi("json");
 }
 
+function lvglBytesToBase64(bytes) {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let index = 0; index < bytes.length; index += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(index, index + chunkSize));
+  }
+  return btoa(binary);
+}
+
 async function lvglReadSelectedFile(file, mode = lvglCurrentImportMode()) {
+  const config = lvglImportModeConfig(mode);
   if (mode === "display-pdf") {
-    const buffer = await file.arrayBuffer();
-    const bytes = new Uint8Array(buffer);
-    let binary = "";
-    const chunkSize = 0x8000;
-    for (let index = 0; index < bytes.length; index += chunkSize) {
-      binary += String.fromCharCode(...bytes.subarray(index, index + chunkSize));
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    return {
+      source_kind: config.sourceKind,
+      binary_base64: lvglBytesToBase64(bytes),
+      filename: file.name,
+    };
+  }
+  if (mode === "gui-project") {
+    const relative = file.webkitRelativePath || file.name;
+    if (/\.zip$/i.test(file.name)) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      return {
+        name: file.name,
+        relative,
+        binary_base64: lvglBytesToBase64(bytes),
+      };
     }
     return {
-      source_kind: lvglImportModeConfig(mode).sourceKind,
-      binary_base64: btoa(binary),
-      filename: file.name,
+      name: file.name,
+      relative,
+      content: await file.text(),
     };
   }
   return await file.text();
@@ -4034,6 +4292,7 @@ async function applyBoardDefinition(nextBoard, options = {}) {
   generatedOverlay = "";
   generatedConf = "";
   generatedTargets = {};
+  generatedTargetMeta = {};
   generatedFragments = {
     pin: { overlay: "", prj_conf: "" },
     modules: { overlay: "", prj_conf: "" },
@@ -7955,23 +8214,31 @@ async function generateOutput() {
       assignments: assignments,
       peripherals: periphs,
       external_devices: selectedExternalDevices(),
+      targets: ["zephyr", "arduino", "platformio", "baremetal"],
+      target_options: arduinoTargetOptions(),
     }),
   });
 
   const result = await res.json();
+  if (!res.ok) {
+    toast(result.error || "Failed to generate outputs");
+    return;
+  }
   generatedFragments.pin.overlay = result.overlay || "";
   generatedFragments.pin.prj_conf = result.prj_conf || "";
   generatedTargets = result.targets || {};
+  generatedTargetMeta = result.target_meta || {};
 
   refreshGeneratedOutputs();
   arduinoWorkspaceState.generatedFiles = { ...(generatedTargets.arduino || {}) };
   arduinoEnsureActiveFile();
   arduinoRenderGeneratedFiles();
   arduinoRenderModulePreview();
+  arduinoRenderTargetStatus();
 
   showOutput(activeTab);
   outputBar.classList.remove("collapsed");
-  toast("Generated Zephyr, Arduino, and bare-metal outputs");
+  toast("Generated Zephyr, Arduino, PlatformIO, and bare-metal outputs");
 }
 
 // ── Output bar ───────────────────────────────────────────────────────
@@ -8183,6 +8450,7 @@ async function saveProjectFile(filePath) {
       mcu_jobs: pkgJobsData,
       mcu_selected: pkgSelectedJob || "",
       arduino_workspace: arduinoSerializeState(),
+      chsm_workspace: window.chsmSerializeState ? window.chsmSerializeState() : null,
     }),
   });
   const result = await res.json();
@@ -8277,11 +8545,13 @@ async function loadProjectFile(filePath) {
     clock: { overlay: "", prj_conf: "" },
     protocols: { overlay: "", prj_conf: "", code: "", header: "", integration: "" },
     lvgl: { overlay: "", prj_conf: "", code: "", header: "", hooksHeader: "", hooks: "", integration: "" },
+    chsm: { files: {} },
     ...(project.generated_fragments || {}),
   };
   generatedOverlay = project.generated_overlay || "";
   generatedConf = project.generated_conf || "";
   generatedTargets = {};
+  generatedTargetMeta = {};
   refreshGeneratedOutputs();
   if (generatedOverlay || generatedConf) {
     showOutput(activeTab);
@@ -8298,6 +8568,9 @@ async function loadProjectFile(filePath) {
     protocolRender();
   }
   arduinoRestoreState(project.arduino_workspace || null);
+  if (project.chsm_workspace && window.chsmRestoreState) {
+    window.chsmRestoreState(project.chsm_workspace);
+  }
 
   // Re-render everything
   renderPeripherals();
@@ -8614,12 +8887,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
   $("#lvglImportFile")?.addEventListener("change", async (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    $("#lvglImportFileName").textContent = file.name;
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    const mode = lvglCurrentImportMode();
+    $("#lvglImportFileName").textContent = files.length === 1 ? files[0].name : `${files.length} files selected`;
     try {
-      const mode = lvglCurrentImportMode();
-      const result = await lvglReadSelectedFile(file, mode);
+      if (mode === "gui-project") {
+        const projectFiles = [];
+        for (const file of files) {
+          projectFiles.push(await lvglReadSelectedFile(file, mode));
+        }
+        await lvglPreviewImport({
+          source_kind: lvglImportModeConfig(mode).sourceKind,
+          source: files.length === 1 ? files[0].name : `${files.length} browser-selected GUI files`,
+          files: projectFiles,
+        });
+        return;
+      }
+      const result = await lvglReadSelectedFile(files[0], mode);
       if (typeof result === "string") {
         $("#lvglImportJson").value = result;
         await lvglPreviewImport({ text: result, source_kind: lvglImportModeConfig(mode).sourceKind });
@@ -8681,6 +8966,12 @@ document.addEventListener("DOMContentLoaded", () => {
     title: "Select Arduino sketch directory",
   }, async (input) => {
     arduinoWorkspaceState.outputPath = input.value.trim();
+  });
+  bindPathBrowseButton("#platformioBtnBrowseOutputPath", "#platformioOutputPath", {
+    dialogKind: "directory",
+    title: "Select PlatformIO project directory",
+  }, async (input) => {
+    arduinoWorkspaceState.platformioOutputPath = input.value.trim();
   });
   bindPathBrowseButton("#arduinoBtnBrowseValidationPath", "#arduinoValidationPath", {
     dialogKind: "directory",

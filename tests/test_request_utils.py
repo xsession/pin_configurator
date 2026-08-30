@@ -1,6 +1,6 @@
 import pytest
 
-from request_utils import JsonBodyError, require_json_object
+from src.request_utils import JsonBodyError, require_json_object
 
 
 class FakeRequest:

@@ -17,10 +17,10 @@ This bundle makes `xsession/pin_configurator` a standalone project in documentat
 From the repository root:
 
 ```bash
-python scripts/python/independence_refactor.py \
+python /path/to/independence_refactor.py \
   --root . \
   --readme /path/to/README.md
-python scripts/python/check_independence.py
+python /path/to/check_independence.py
 ```
 
 Review the result:

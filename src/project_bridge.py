@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from dataclasses import asdict
 import pathlib
+import re
 from typing import Iterable
 
-from board_schema import board_to_frontend
+from .board_schema import board_to_frontend
 from boards import BOARDS
-from dts_generator import ExternalDeviceConfig, PinAssignment, PeripheralConfig, generate
-from overlay_parser import ImportResult, import_result_to_json, parse_import
+from .dts_generator import ExternalDeviceConfig, PinAssignment, PeripheralConfig, generate
+from .file_utils import atomic_write_text
+from .overlay_parser import ImportResult, import_result_to_json, parse_import
 
 
 def get_board_definition(board_ref: str):
@@ -161,8 +163,14 @@ def _match_peripherals(board_payload: dict, parsed_result: dict) -> list[Periphe
     return peripherals
 
 
-def generate_from_import(board_ref: str, imported_result: dict, *, targets: list[str] | None = None,
-                         external_devices: Iterable[dict] | None = None):
+def generate_from_import(
+    board_ref: str,
+    imported_result: dict,
+    *,
+    targets: list[str] | None = None,
+    external_devices: Iterable[dict] | None = None,
+    target_options: dict[str, dict[str, str]] | None = None,
+):
     board = get_board_definition(board_ref)
     if board is None:
         raise KeyError(f"Unknown board: {board_ref}")
@@ -189,24 +197,53 @@ def generate_from_import(board_ref: str, imported_result: dict, *, targets: list
         board_name=board.board,
         targets=targets,
         external_devices=device_configs,
+        target_options=target_options,
     )
     return generated
 
 
+def _safe_generated_relative_path(filename: str) -> pathlib.PurePosixPath:
+    normalized = str(filename).strip().replace("\\", "/")
+    path = pathlib.PurePosixPath(normalized)
+    if (
+        not normalized
+        or path.is_absolute()
+        or any(part in {"", ".", ".."} for part in path.parts)
+        or re.match(r"^[A-Za-z]:", normalized)
+    ):
+        raise ValueError(f"Unsafe generated filename: {filename!r}")
+    return path
+
+
+def _safe_sketch_name(sketch_name: str, fallback: str) -> str:
+    candidate = sketch_name.strip() or fallback.strip() or "sketch"
+    if candidate in {".", ".."} or "/" in candidate or "\\" in candidate:
+        raise ValueError("sketch_name must be a single directory/file name")
+    return candidate
+
+
 def export_generated_target(target_dir: str | pathlib.Path, files: dict[str, str], *, sketch_name: str = "") -> dict:
-    destination = pathlib.Path(target_dir)
+    """Materialize generated target files below *target_dir* safely and atomically.
+
+    Nested paths such as ``src/main.cpp`` and ``include/pin_config.h`` are
+    supported for PlatformIO. Absolute paths and traversal components are
+    rejected so generated payloads cannot escape the selected directory.
+    """
+    destination = pathlib.Path(target_dir).expanduser().resolve()
     destination.mkdir(parents=True, exist_ok=True)
 
-    normalized_name = sketch_name.strip() or destination.name.strip() or "sketch"
+    normalized_name = _safe_sketch_name(sketch_name, destination.name)
     written: dict[str, str] = {}
     for filename, content in files.items():
-        output_name = filename
-        if filename.lower().endswith(".ino"):
-            output_name = f"{normalized_name}.ino"
-        output_path = destination / output_name
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(content, encoding="utf-8")
-        written[output_name] = str(output_path)
+        relative = _safe_generated_relative_path(filename)
+        if relative.name.lower().endswith(".ino"):
+            relative = relative.with_name(f"{normalized_name}.ino")
+
+        output_path = destination.joinpath(*relative.parts).resolve()
+        if output_path != destination and destination not in output_path.parents:
+            raise ValueError(f"Generated filename escapes destination: {filename!r}")
+        atomic_write_text(output_path, str(content))
+        written[relative.as_posix()] = str(output_path)
 
     return written
 
@@ -216,4 +253,5 @@ def describe_generated_output(generated) -> dict:
         "overlay": generated.overlay,
         "prj_conf": generated.prj_conf,
         "targets": generated.targets,
+        "target_meta": generated.target_meta,
     }

@@ -9,18 +9,20 @@ _PKG_DIR = pathlib.Path(__file__).resolve().parent.parent
 if str(_PKG_DIR) not in sys.path:
     sys.path.insert(0, str(_PKG_DIR))
 
-from pdf_parser import (
+from src.pdf_parser import (
     DatasheetInfo,
     DeviceSummary,
     PackageInfo,
     PackagePin,
     PinMuxEntry,
     _decode_stm32_package_label,
+    _extract_summary,
     _finalize_packages,
     _generic_parse_package_table,
     _generic_parse_pinmux_table,
     _norm_periph,
     _stm32_parse_af,
+    _stm32_parse_pindef,
 )
 
 
@@ -96,7 +98,7 @@ class TestVendorDetection:
     def _import_module(self):
         """Import the module for vendor detection tests."""
         try:
-            from datasheet_fetcher import identify_vendor
+            from src.datasheet_fetcher import identify_vendor
             self.identify_vendor = identify_vendor
         except ImportError:
             pytest.skip("datasheet_fetcher not available")
@@ -130,6 +132,34 @@ class TestGenericFamilyTables:
     def test_decode_stm32_package_label_uses_longest_reversed_digit_group(self):
         assert _decode_stm32_package_label(")2(671AGBFU") == "UFBGA176"
         assert _decode_stm32_package_label("612AGBFT") == "TFBGA216"
+
+    def test_decode_stm32_package_label_keeps_normal_digit_order(self):
+        assert _decode_stm32_package_label("UFBGA176(2)") == "UFBGA176"
+        assert _decode_stm32_package_label("TFBGA216") == "TFBGA216"
+
+    def test_summary_prefers_main_sram_over_backup_sram(self):
+        texts = [
+            "STM32F427xx high performance MCU. Up to 4 Kbytes of backup SRAM.",
+            "The devices incorporate up to 256 Kbytes of SRAM and up to 2 Mbytes Flash memory.",
+        ]
+        summary = _extract_summary(texts, "st")
+        assert summary.sram_size_kb == 256
+
+    def test_stm32_pindef_rejoins_wrapped_alt_function_tokens(self):
+        tables = [[
+            ["Pin number", "Pin name", "", ""],
+            ["UFBGA176", "", "Alternate function", ""],
+            ["A1", "PA0", "TIM1_\nCH3N,RTC_\nREFIN", ""],
+        ]]
+
+        packages, pinmux = _stm32_parse_pindef(tables)
+
+        assert packages and packages[0].name == "UFBGA176"
+        names = {entry.function_name for entry in pinmux["PA0"]}
+        assert "TIM1_CH3N" in names
+        assert "RTC_REFIN" in names
+        assert "TIM1_" not in names
+        assert "CH3N" not in names
 
     def test_stm32_parse_af_keeps_slash_delimited_functions_whole(self):
         tables = [[

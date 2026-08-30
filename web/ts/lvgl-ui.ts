@@ -1,5 +1,17 @@
 // @ts-nocheck
 (() => {
+  const UI_C_RESERVED_IDENTIFIERS = new Set([
+    "auto", "break", "case", "char", "const", "continue", "default", "do", "double", "else", "enum", "extern",
+    "float", "for", "goto", "if", "inline", "int", "long", "register", "restrict", "return", "short", "signed",
+    "sizeof", "static", "struct", "switch", "typedef", "union", "unsigned", "void", "volatile", "while",
+    "alignas", "alignof", "bool", "false", "nullptr", "thread_local", "true",
+  ]);
+
+  function safeUiCSymbol(symbol, fallback = "node") {
+    const normalized = String(symbol || fallback || "node").trim() || String(fallback || "node");
+    return UI_C_RESERVED_IDENTIFIERS.has(normalized.toLowerCase()) ? `${normalized}_obj` : normalized;
+  }
+
   type LayoutSnapshot = LayoutState;
   type LayoutRestoreState = (Partial<LayoutState> & { nodes?: LayoutNode[] }) | null;
 
@@ -267,6 +279,27 @@
         });
       }, { rebuildCode: true, logMessage: `Nudged ${moveNodes.length > 1 ? `${moveNodes.length} widgets` : moveNodes[0].name}` });
       event.preventDefault();
+      return;
+    }
+    if (event.key === "Delete" || event.key === "Backspace") {
+      if (deleteSelectedWidgets()) {
+        event.preventDefault();
+      }
+      return;
+    }
+    if ((event.key === "]" || event.key === "[") && selectedWidgetNodes().length) {
+      reorderSelectedWidgets(event.key === "]" ? "forward" : "backward");
+      event.preventDefault();
+      return;
+    }
+    if (event.key === "Escape") {
+      const state = window.lvglEnsureState();
+      const screen = window.lvglCurrentDesignScreen();
+      if (screen) {
+        setSingleSelection(state, screen.id);
+        render();
+        event.preventDefault();
+      }
     }
   }
 
@@ -358,6 +391,105 @@
     }, { rebuildCode: true, logMessage: `Duplicated ${duplicateName}` });
     return true;
   }
+
+  function deleteSelectedWidgets(): boolean {
+    const targets = selectedWidgetNodes();
+    if (!targets.length) return false;
+    const removalIds = new Set(targets.map(node => node.id));
+    applyMutation((state: LayoutState) => {
+      const currentScreen = window.lvglCurrentDesignScreen();
+      state.screens.forEach((screen: ScreenNode) => {
+        screen.nodes = (screen.nodes || []).filter(node => !removalIds.has(node.id));
+      });
+      const nextScreenId = currentScreen?.id || state.currentScreenId || state.screens[0]?.id || "screen_root";
+      syncSelectionState(state, [nextScreenId], nextScreenId);
+    }, { rebuildCode: true, logMessage: `Deleted ${targets.length} widget${targets.length === 1 ? "" : "s"}` });
+    return true;
+  }
+
+  function reorderNodeList(nodes: LayoutNode[], selectedSet: Set<string>, action: string): LayoutNode[] {
+    if (!nodes.some(node => selectedSet.has(node.id))) return nodes;
+    if (action === "front") {
+      return [...nodes.filter(node => !selectedSet.has(node.id)), ...nodes.filter(node => selectedSet.has(node.id))];
+    }
+    if (action === "back") {
+      return [...nodes.filter(node => selectedSet.has(node.id)), ...nodes.filter(node => !selectedSet.has(node.id))];
+    }
+    const next = [...nodes];
+    if (action === "forward") {
+      for (let index = next.length - 2; index >= 0; index -= 1) {
+        if (selectedSet.has(next[index].id) && !selectedSet.has(next[index + 1].id)) {
+          [next[index], next[index + 1]] = [next[index + 1], next[index]];
+        }
+      }
+    }
+    if (action === "backward") {
+      for (let index = 1; index < next.length; index += 1) {
+        if (selectedSet.has(next[index].id) && !selectedSet.has(next[index - 1].id)) {
+          [next[index], next[index - 1]] = [next[index - 1], next[index]];
+        }
+      }
+    }
+    return next;
+  }
+
+  function reorderSelectedWidgets(action: string): boolean {
+    const targets = selectedWidgetNodes();
+    if (!targets.length) return false;
+    const selectedSet = new Set(targets.map(node => node.id));
+    const label = {
+      front: "Brought to front",
+      forward: "Brought forward",
+      backward: "Sent backward",
+      back: "Sent to back",
+    }[action] || "Reordered";
+    applyMutation((state: LayoutState) => {
+      state.screens.forEach((screen: ScreenNode) => {
+        screen.nodes = reorderNodeList(screen.nodes || [], selectedSet, action);
+      });
+    }, { rebuildCode: true, logMessage: `${label} ${targets.length} widget${targets.length === 1 ? "" : "s"}` });
+    return true;
+  }
+
+  function selectedWidgetEntriesOnPrimaryScreen(state: LayoutState = window.lvglEnsureState()): LvglNodeLookup[] {
+    const entries = selectedNodeEntries(state).filter(entry => !entry.isScreen);
+    if (!entries.length) return [];
+    const primaryScreenId = entries[0].screen.id;
+    return entries.filter(entry => entry.screen.id === primaryScreenId);
+  }
+
+  function alignSelectedWidgets(action: string): boolean {
+    const entries = selectedWidgetEntriesOnPrimaryScreen();
+    if (!entries.length) return false;
+    const primary = entries.find(entry => entry.node.id === window.lvglEnsureState().selectedId) || entries[0];
+    const screen = primary.screen;
+    const primaryNode = primary.node as LayoutNode;
+    const reference = entries.length > 1
+      ? { x: primaryNode.x, y: primaryNode.y, w: primaryNode.w, h: primaryNode.h }
+      : { x: 0, y: 0, w: screen.w, h: screen.h };
+    const actionLabels: Record<string, string> = {
+      left: "Aligned left",
+      hcenter: "Aligned horizontal centers",
+      right: "Aligned right",
+      top: "Aligned top",
+      vcenter: "Aligned vertical centers",
+      bottom: "Aligned bottom",
+    };
+    applyMutation(() => {
+      entries.forEach(entry => {
+        const node = entry.node as LayoutNode;
+        if (action === "left") node.x = reference.x;
+        if (action === "hcenter") node.x = Math.round(reference.x + (reference.w - node.w) / 2);
+        if (action === "right") node.x = Math.round(reference.x + reference.w - node.w);
+        if (action === "top") node.y = reference.y;
+        if (action === "vcenter") node.y = Math.round(reference.y + (reference.h - node.h) / 2);
+        if (action === "bottom") node.y = Math.round(reference.y + reference.h - node.h);
+        window.lvglClampNode(node, screen);
+      });
+    }, { rebuildCode: true, logMessage: `${actionLabels[action] || "Aligned"} ${entries.length} widget${entries.length === 1 ? "" : "s"}` });
+    return true;
+  }
+
 
   function nextStyleId(state: LayoutState): string {
     const numericIds = (state.sharedStyles || []).map(style => {
@@ -987,6 +1119,10 @@
       return `
         <div class="lvgl-layout-node t-${node.type}${node.id === state.selectedId ? " selected" : ""}${nodeIsSelected(state, node.id) && node.id !== state.selectedId ? " multi-selected" : ""}${node.styleMode === "shared" ? " style-driven" : ""}"
              data-lvgl-node="${node.id}"
+             role="button"
+             tabindex="0"
+             aria-label="${window.escapeHtml(`${node.name || node.type} ${node.type} at ${node.x}, ${node.y}`)}"
+             title="${window.escapeHtml(`${node.name || node.type} • ${node.type} • ${node.x},${node.y} • ${node.w}x${node.h}`)}"
              style="left:${node.x}px;top:${node.y}px;width:${node.w}px;height:${node.h}px;background:${visual.bg};color:${visual.color};border-radius:${visual.radius}px;">
           <div class="lvgl-layout-node-label">${escapeNodeLabel(node)}</div>
           ${styleBadges.length ? `<div class="lvgl-layout-node-style-badges">${styleBadges.map(style => `<span class="lvgl-layout-node-style-badge">${window.escapeHtml(style.name)}</span>`).join("")}</div>` : ""}
@@ -1030,6 +1166,11 @@
           }
         }
         render();
+      });
+      nodeEl.addEventListener("keydown", (event) => {
+        if (!["Enter", " "].includes(event.key)) return;
+        event.preventDefault();
+        nodeEl.click();
       });
       nodeEl.addEventListener("mousedown", (event) => {
         if (state.simulation.running || canvasView.tool === "hand") return;
@@ -1126,7 +1267,8 @@
   }
 
   function codeSymbol(name, fallback = "node") {
-    return window.lvglCodeSymbol ? window.lvglCodeSymbol(name, fallback) : fallback;
+    const symbol = window.lvglCodeSymbol ? window.lvglCodeSymbol(name, fallback) : fallback;
+    return safeUiCSymbol(symbol, fallback);
   }
 
   function normalizedNameSeed(name, fallback = "item") {
@@ -1419,6 +1561,15 @@
       `;
     }
 
+    if (field.type === "checkbox") {
+      return `
+        <label class="lvgl-layout-field lvgl-layout-check-field${fullClass}">
+          <span>${label}</span>
+          <input type="checkbox" data-lvgl-prop="${field.key}" ${value ? "checked" : ""} ${disabled}>
+        </label>
+      `;
+    }
+
     return `
       <div class="lvgl-layout-field${fullClass}">
         <label>${label}</label>
@@ -1430,8 +1581,32 @@
   function renderNodeActions(node, state) {
     if (!node) return "";
     const isScreen = node.type === "screen";
+    const selectedCount = selectedWidgetNodes(state).length;
+    const widgetTools = !isScreen ? `
+      <div class="lvgl-layout-field full">
+        <label>Layer Order</label>
+        <div class="lvgl-layout-action-grid compact" aria-label="Layer order actions">
+          <button class="btn" type="button" data-lvgl-layer-action="front">Front</button>
+          <button class="btn" type="button" data-lvgl-layer-action="forward">Forward</button>
+          <button class="btn" type="button" data-lvgl-layer-action="backward">Backward</button>
+          <button class="btn" type="button" data-lvgl-layer-action="back">Back</button>
+        </div>
+      </div>
+      <div class="lvgl-layout-field full">
+        <label>Align ${selectedCount > 1 ? `${selectedCount} selected widgets` : "to screen"}</label>
+        <div class="lvgl-layout-action-grid" aria-label="Alignment actions">
+          <button class="btn" type="button" data-lvgl-align-action="left">Left</button>
+          <button class="btn" type="button" data-lvgl-align-action="hcenter">Center X</button>
+          <button class="btn" type="button" data-lvgl-align-action="right">Right</button>
+          <button class="btn" type="button" data-lvgl-align-action="top">Top</button>
+          <button class="btn" type="button" data-lvgl-align-action="vcenter">Center Y</button>
+          <button class="btn" type="button" data-lvgl-align-action="bottom">Bottom</button>
+        </div>
+      </div>
+      <div class="lvgl-layout-field full"><button class="btn" id="lvglBtnDeleteNode">Delete Widget${selectedCount > 1 ? `s (${selectedCount})` : ""}</button></div>
+    ` : "";
     return [
-      !isScreen ? '<div class="lvgl-layout-field full"><button class="btn" id="lvglBtnDeleteNode">Delete Widget</button></div>' : "",
+      widgetTools,
       isScreen && node.id !== state.startupScreenId ? '<div class="lvgl-layout-field full"><button class="btn" id="lvglBtnSetStartupScreen">Use As Startup Screen</button></div>' : "",
       isScreen && state.screens.length > 1 ? '<div class="lvgl-layout-field full"><button class="btn" id="lvglBtnDeleteScreen">Delete Screen</button></div>' : "",
     ].filter(Boolean).join("");
@@ -1447,7 +1622,8 @@
         applyMutation(() => {
           const currentNode = window.lvglFindNode(node.id)?.node;
           if (!currentNode) return;
-          currentNode[key] = window.LvglRegistry?.normalizeFieldValue(field || { type: input.type }, input.value);
+          const rawValue = input.type === "checkbox" ? input.checked : input.value;
+          currentNode[key] = window.LvglRegistry?.normalizeFieldValue(field || { type: input.type }, rawValue);
           if (key === "action" && currentNode.action !== "goto") {
             currentNode.targetScreenId = "";
             currentNode.transition = "move_left";
@@ -1507,21 +1683,16 @@
   function bindActionButtons(panel, node, found) {
     const deleteBtn = panel.querySelector("#lvglBtnDeleteNode");
     if (deleteBtn) {
-      deleteBtn.addEventListener("click", () => {
-        const parentScreen = found?.screen;
-        if (!parentScreen || !node) return;
-        const removalIds = new Set(selectedWidgetNodes().map(entry => entry.id));
-        if (!removalIds.size) {
-          removalIds.add(node.id);
-        }
-        applyMutation(state => {
-          const currentParent = state.screens.find(screen => screen.id === parentScreen.id);
-          if (!currentParent) return;
-          currentParent.nodes = (currentParent.nodes || []).filter(entry => !removalIds.has(entry.id));
-          syncSelectionState(state, [currentParent.id], currentParent.id);
-        }, { rebuildCode: true, logMessage: `Removed ${removalIds.size > 1 ? `${removalIds.size} widgets` : `widget ${node.name}`}` });
-      });
+      deleteBtn.addEventListener("click", deleteSelectedWidgets);
     }
+
+    panel.querySelectorAll("[data-lvgl-layer-action]").forEach(button => {
+      button.addEventListener("click", () => reorderSelectedWidgets(button.dataset.lvglLayerAction || "front"));
+    });
+
+    panel.querySelectorAll("[data-lvgl-align-action]").forEach(button => {
+      button.addEventListener("click", () => alignSelectedWidgets(button.dataset.lvglAlignAction || "left"));
+    });
 
     const startupBtn = panel.querySelector("#lvglBtnSetStartupScreen");
     if (startupBtn) {
@@ -1998,6 +2169,9 @@
     copySelectedWidget,
     pasteClipboard,
     duplicateSelectedWidget,
+    deleteSelectedWidgets,
+    reorderSelectedWidgets,
+    alignSelectedWidgets,
     undo,
     redo,
     fitCanvasView,

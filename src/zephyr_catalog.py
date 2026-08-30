@@ -346,7 +346,27 @@ def build_display_catalog(zephyr_root: pathlib.Path) -> list[dict]:
 
 
 def load_zephyr_catalog(preferred_root: str | os.PathLike[str] | None = None, refresh: bool = False) -> dict:
-    zephyr_root = detect_zephyr_root(preferred_root)
+    """Load the Zephyr catalog from a local tree, with a packaged 4.4 fallback.
+
+    Passing ``preferred_root`` is strict and still reports an error when the
+    requested tree is missing. Omitting it now returns the packaged Zephyr 4.4
+    MCU/sensor/display database when no local tree is discoverable, so the UI
+    remains useful immediately after unpacking the project.
+    """
+    try:
+        zephyr_root = detect_zephyr_root(preferred_root)
+    except FileNotFoundError:
+        if preferred_root:
+            raise
+        from .zephyr44_database import load_packaged_database
+
+        cache_key = "packaged:zephyr-4.4"
+        if not refresh and cache_key in _CATALOG_CACHE:
+            return _CATALOG_CACHE[cache_key]
+        catalog = load_packaged_database()
+        _CATALOG_CACHE[cache_key] = catalog
+        return catalog
+
     cache_key = str(zephyr_root)
     if not refresh and cache_key in _CATALOG_CACHE:
         return _CATALOG_CACHE[cache_key]
@@ -354,16 +374,33 @@ def load_zephyr_catalog(preferred_root: str | os.PathLike[str] | None = None, re
     mcus = build_mcu_catalog(zephyr_root)
     sensors = build_sensor_catalog(zephyr_root)
     displays = build_display_catalog(zephyr_root)
+    try:
+        from .zephyr44_database import attach_board_usage_to_socs, build_soc_catalog
+
+        socs = attach_board_usage_to_socs(build_soc_catalog(zephyr_root), mcus)
+    except Exception:
+        socs = []
     catalog = {
+        "schema_version": 1,
+        "zephyr_version": "4.4.0",
         "root": cache_key,
         "summary": {
             "mcu_count": len(mcus),
             "sensor_count": len(sensors),
             "display_count": len(displays),
+            "soc_count": len(socs),
+            "datasheet_enrichment_count": 0,
+            "total_device_count": len(mcus) + len(sensors) + len(displays) + len(socs),
         },
         "mcus": mcus,
+        "socs": socs,
         "sensors": sensors,
         "displays": displays,
+        "datasheet_enrichments": [],
+        "provenance": {
+            "mode": "local-zephyr-tree",
+            "redistribution_note": "Manufacturer datasheet PDFs are not redistributed by Pin Configurator.",
+        },
     }
     _CATALOG_CACHE[cache_key] = catalog
     return catalog

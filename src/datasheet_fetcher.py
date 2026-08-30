@@ -754,7 +754,7 @@ def fetch_and_parse(
         On success, parsed_result is the DatasheetInfo dict.
     """
     # Lazy import to avoid circular dependency
-    from pdf_parser import parse_datasheet
+    from .pdf_parser import parse_datasheet
 
     pdf_path, msg = download_datasheet(part_number, output_dir, url)
     if pdf_path is None:

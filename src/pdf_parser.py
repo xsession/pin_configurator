@@ -28,7 +28,7 @@ Supported vendor families (auto-detected)
 
 Usage
 -----
-    from pdf_parser import parse_datasheet
+    from .pdf_parser import parse_datasheet
     info = parse_datasheet("MSPM0G3507.pdf")
     info = parse_datasheet("stm32l476rg.pdf")
     info = parse_datasheet("nrf52840.pdf")
@@ -38,6 +38,8 @@ from __future__ import annotations
 
 import re
 import logging
+import shutil
+import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Optional
@@ -382,7 +384,15 @@ def _decode_stm32_package_label(header: str) -> str | None:
             continue
         nums = re.findall(r'\d+', normalized)
         if nums:
-            count = int(max(nums, key=len)[::-1])
+            count_text = max(nums, key=len)
+            # pdfplumber can return STM32 table headers in visual order
+            # (for example ``)2(671AGBFU`` for ``UFBGA176(2)``).  Only
+            # reverse the digits when the *package marker* is also reversed;
+            # otherwise normal headers such as ``UFBGA176(2)`` would become
+            # the bogus package ``UFBGA671``.
+            if key != real:
+                count_text = count_text[::-1]
+            count = int(count_text)
             return f"{real}{count}"
         return real
     return None
@@ -529,13 +539,44 @@ def _generic_parse_package_table(tbl: list[list[object]], page_text: str, fallba
 
 # ──────────────────── speed: batch page text ─────────────────────────
 
-def _extract_all_text(pdf: pdfplumber.PDF, max_workers: int = 1) -> list[str]:
-    """Extract text from all pages.
-    
-    Note: pdfplumber is NOT thread-safe (shared internal state), so we
-    default to sequential extraction with per-page error handling.
+def _extract_all_text(
+    pdf: pdfplumber.PDF,
+    max_workers: int = 1,
+    pdf_path: str | None = None,
+) -> list[str]:
+    """Extract page text with a fast CLI path and a portable fallback.
+
+    ``pdfplumber`` is excellent for the table extraction used later in this
+    parser, but extracting text from every page of a 300-500 page reference
+    manual can take minutes.  When Poppler's ``pdftotext`` is installed, use
+    it only for the page-selection text pass; table extraction still goes
+    through pdfplumber.  This keeps the parser portable while making large ST
+    manuals practical in desktop/CI environments that provide Poppler.
     """
     n = len(pdf.pages)
+    if pdf_path:
+        executable = shutil.which("pdftotext")
+        if executable:
+            try:
+                result = subprocess.run(
+                    [executable, "-layout", str(pdf_path), "-"],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                    errors="replace",
+                    timeout=90,
+                )
+                pages = result.stdout.split("\f")
+                if pages and not pages[-1].strip():
+                    pages.pop()
+                if len(pages) < n:
+                    pages.extend([""] * (n - len(pages)))
+                return pages[:n]
+            except (OSError, subprocess.SubprocessError) as exc:
+                log.warning("pdftotext fast path failed, falling back to pdfplumber: %s", exc)
+
+    # pdfplumber is NOT thread-safe (shared internal state), so use sequential
+    # extraction with per-page error handling as the universal fallback.
     texts: list[str] = [""] * n
     for idx in range(n):
         try:
@@ -544,7 +585,6 @@ def _extract_all_text(pdf: pdfplumber.PDF, max_workers: int = 1) -> list[str]:
             log.warning("Page %d text extraction failed: %s", idx + 1, exc)
             texts[idx] = ""
     return texts
-
 
 def _extract_front_text(pdf: pdfplumber.PDF, pages: int = 12) -> list[str]:
     texts: list[str] = []
@@ -642,20 +682,36 @@ def _extract_summary(texts: list[str], vendor: str) -> DeviceSummary:
             summary.flash_size_kb = v
             break
 
-    # SRAM (KB or MB)
-    for pat in [
-        r'(\d+)\s*[-]?\s*(?:KB|Kbyte|KiB)\s+(?:of\s+)?(?:SRAM|RAM|data\s+memory)',
-        r'(?:SRAM|RAM)[:\s]+(?:up\s+to\s+)?(\d+)\s*[-]?\s*(?:KB|MB)',
-        r'(\d+)\s*[-]?\s*(?:MB|Mbyte)\s+(?:of\s+)?(?:SRAM|RAM)',
-    ]:
-        m = re.search(pat, scan, re.I)
-        if m:
-            v = int(m.group(1))
-            matched_text = m.group(0).upper()
-            if ("MB" in matched_text or "MBYTE" in matched_text) and v < 32:
-                v *= 1024
-            summary.sram_size_kb = v
-            break
+    # SRAM (KB or MB).  Datasheets commonly mention small retention/backup
+    # SRAM before the main SRAM figure (STM32F427 is a representative case:
+    # 4 KiB backup SRAM and up to 256 KiB main SRAM).  Picking the first match
+    # therefore silently under-reports memory.  Collect every plausible match,
+    # prefer non-backup contexts, and select the largest main-memory candidate.
+    sram_patterns = [
+        r'(\d+)\s*[-]?\s*(KB|Kbytes?|KiB)\s+(?:of\s+)?(?:SRAM|RAM|data\s+memory)',
+        r'(?:SRAM|RAM)[:\s]+(?:up\s+to\s+)?(\d+)\s*[-]?\s*(KB|MB|Kbytes?|Mbytes?)',
+        r'(\d+)\s*[-]?\s*(MB|Mbytes?)\s+(?:of\s+)?(?:SRAM|RAM)',
+        r'(\d+)\s*[-]?\s*(KB|Kbytes?|KiB)\s+(?:of\s+)?backup\s+(?:SRAM|RAM)',
+    ]
+    main_sram: list[int] = []
+    backup_sram: list[int] = []
+    for pat in sram_patterns:
+        for m in re.finditer(pat, scan, re.I):
+            value = int(m.group(1))
+            unit = m.group(2).upper()
+            if unit.startswith("MB") and value < 32:
+                value *= 1024
+            context = scan[max(0, m.start() - 48): min(len(scan), m.end() + 48)].lower()
+            if "backup" in context or "retention" in context:
+                backup_sram.append(value)
+            else:
+                main_sram.append(value)
+    if main_sram:
+        summary.sram_size_kb = max(main_sram)
+    elif backup_sram:
+        # Some low-power MCUs only describe retention SRAM.  Preserve the old
+        # best-effort behavior when no main-memory candidate exists.
+        summary.sram_size_kb = max(backup_sram)
 
     # Clock (MHz) — prefer qualified "up to N MHz CPU/system"
     for pat in [
@@ -1006,7 +1062,14 @@ def _stm32_parse_pindef(tables: list[list[list[str]]]) -> tuple[list[PackageInfo
             if alt_col >= 0 and alt_col < len(row):
                 at = str(row[alt_col]).strip() if row[alt_col] else ""
                 if at and at not in ("-", "–", "—"):
-                    for fn in re.split(r'[,\n]', at):
+                    # PDF table extraction may wrap a single alternate function
+                    # after an underscore, e.g. ``TIM1_\nCH3N`` or
+                    # ``RTC_\nREFIN``.  Join those continuations before treating
+                    # remaining newlines as separators, then reuse the AF-cell
+                    # splitter so slash aliases are expanded consistently.
+                    normalized_at = re.sub(r'_\s*\n\s*', '_', at)
+                    normalized_at = re.sub(r'\s*\n\s*', ',', normalized_at)
+                    for fn in _split_stm32_af_cell(normalized_at):
                         fn = re.sub(r'\s+', '_', fn.strip())
                         if not fn or fn in ("-", "–", "—"):
                             continue
@@ -1361,7 +1424,7 @@ def parse_datasheet(pdf_path: str, verbose: bool = False) -> DatasheetInfo:
             log.info("Extracted Nordic front matter and pin-assignment pages from %d-page PDF", len(texts))
             return _parse_nordic(pdf, texts)
 
-        texts = _extract_all_text(pdf)
+        texts = _extract_all_text(pdf, pdf_path=pdf_path)
         log.info("Extracted text from %d pages", len(texts))
 
         if vendor == "ti":

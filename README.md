@@ -14,12 +14,15 @@ The project is maintained independently in the `xsession/pin_configurator` repos
 
 - Interactive pin assignment and conflict detection
 - Zephyr devicetree overlay and `prj.conf` generation
-- Arduino and bare-metal export targets
+- Zephyr, Arduino, PlatformIO, and bare-metal export targets
 - MCU datasheet parsing and board-package generation
 - Peripheral, clock-tree, and Kconfig module configuration
 - Existing overlay and Zephyr-project import
 - Zephyr driver scaffolding
 - LVGL layout generation
+- CHSM / hierarchical state-machine editor and multi-language generator
+- CANopen Object Dictionary, PDO, EDS/DCF, and CANopenNode/Zephyr starter bundle editor
+- FPGA bring-up, JTAG/programmer command planning, configuration-image inspection, and smoke-test bundle generation
 - Renode and Robot Framework testbench integration
 - Web, Electron, and VS Code user interfaces
 
@@ -29,6 +32,8 @@ The project is maintained independently in the `xsession/pin_configurator` repos
 - Node.js and npm for frontend, Electron, or VS Code extension development
 - Zephyr SDK and a west workspace for compile-backed Zephyr validation
 - Renode 1.15 or newer for simulation workflows
+- openFPGALoader for live FPGA probe detection, SRAM configuration, flash programming, and diagnostics
+- Vendor FPGA tools such as Vivado or Quartus when using generated vendor-native programming scripts
 
 ## Quick start
 
@@ -70,12 +75,6 @@ On Windows, the bundled launcher can prepare the environment and start the appli
 ```bat
 start.bat
 start.bat --port 5100
-```
-
-Build a packaged Windows application:
-
-```bat
-build_install.bat
 ```
 
 ## Command-line entry point
@@ -120,6 +119,38 @@ start_electron.bat
 
 For direct Electron development, use the scripts defined in the `electron` package.
 
+
+
+## CANopen Object Dictionary / PDO Editor
+
+The **CANopen Editor** tab provides a dense three-pane workflow for embedded CANopen node bring-up. It edits node identity, heartbeat/SYNC settings, object dictionary entries, access/data types, RPDO/TPDO mapping, and classic CANopen 64-bit PDO payload budgets. It can import EDS/DCF text, import/export clean-room XDD/XDC XML, insert reusable communication/CiA 401/CiA 402 starter profile templates, generate single-node or network PDO reports, create a python-canopen SDO startup script, emit a readable CANopenNode OD snapshot, and package Zephyr CANopenNode starter notes.
+
+The tab is intentionally offline-first and clean-room. It models public CANopen concepts such as EDS, DCF, XDD, XDC, Object Dictionary, SDO, PDO, NMT, heartbeat, SYNC, and communication/profile index ranges, but the UI, validator, importer, XML round-tripper, profile inserter, and generated files are local Pin Configurator implementations. See `docs/CANOPEN_EDITOR_LAYOUT_RESEARCH.md` and `docs/CANOPENEDITOR_CLEANROOM_IMPLEMENTATION.md` for the researched layout model and implementation boundaries.
+
+## FPGA Bring-up / Configure workflow
+
+The **FPGA Bring-up** tab provides a safe-first lab workflow for board configuration and early hardware validation. It can discover installed programmer tools, inspect uploaded configuration images, generate reproducible openFPGALoader command plans, run allowlisted live operations, and build a downloadable bring-up bundle. The generated bundle contains shell and PowerShell scripts, a manifest, optional Vivado/Quartus command files, and a tiny LED/loopback smoke-test design in SystemVerilog, Verilog, and VHDL with XDC, QSF/SDC, LPF, CST, and PCF constraints.
+
+The default generated scripts intentionally avoid nonvolatile flash programming. Use volatile SRAM configuration first, then run flash program/erase actions only after the detected JTAG chain and flash device match the board schematic/BOM.
+
+## State Machine / CHSM workbench
+
+The **State Machine / CHSM** tab provides a Pin Configurator-native editor for hierarchical state machines inspired by the CHSM projects. It stores a unified `chsm_workspace` model inside the project file, validates hierarchy and transition rules, simulates event dispatch, and generates a portable CHSM bundle:
+
+- C99 header/source plus hook template
+- Arduino sketch starter
+- Zephyr SMF starter project with `prj.conf`, `CMakeLists.txt`, and generated `src/` files
+- synthesizable SystemVerilog, Verilog-2001, and VHDL FSM modules
+- Python, JavaScript, and Java reference implementations
+- PlantUML, Mermaid, and Graphviz DOT diagrams
+- canonical `model.chsm.json` for round-trip editing
+
+Run the standalone generator check with:
+
+```bash
+python scripts/validate_chsm_codegen.py
+```
+
 ## West extension
 
 The repository contains a west command implementation under `scripts/west/`. Register its command descriptor from the repository path in your workspace manifest, then use:
@@ -163,35 +194,29 @@ npm test --if-present
 
 Backend and extension checks should be run from their respective package directories using the scripts declared in their `package.json` files.
 
-## Python maintenance scripts
-
-Repository maintenance and refactor scripts are organized under `scripts/python/`.
-
-Examples:
-
-```bash
-python scripts/python/generate_package.py path/to/MSPM0G3507.pdf
-python scripts/python/check_independence.py
-python scripts/python/independence_refactor.py --root .
-```
-
 ## Repository layout
 
 ```text
 pin_configurator/
-├── src/                    Shared Python modules (parsers, generators, registries)
-├── server.py              Flask API and application server
+├── src/                   Python implementation modules: parsers, generators, registries
+├── server.py              Thin Flask API entry point using src/ modules
 ├── run.py                 Python launcher and CLI entry point
-├── build_install.bat       Windows packaging launcher
-├── boards/                Board definitions and registry
-├── backend_ts/            TypeScript backend
+├── boards/                Board definitions and board registry data
+├── backend_ts/            TypeScript backend and generated TS snapshots
 ├── web/                   Browser frontend and TypeScript sources
-├── vscode-extension/      VS Code integration
+├── vscode-extension/      VS Code integration and synchronized runtime bundle
 ├── electron/              Desktop wrapper
-├── docs/                  Project documentation and images
-├── scripts/               Release, west, Python maintenance, and validation tooling
+├── docs/                  User/dev docs, reports, notes, and generated-review evidence
+│   ├── reports/           Review, merge, verification, and completion reports
+│   └── notes/             Handoff notes and design templates
+├── scripts/               Release, west, Python maintenance, validation, and debug tooling
+│   ├── python/            Datasheet/package maintenance scripts
+│   ├── debug/             Parser/debug helper scripts
+│   ├── maintenance/       One-off maintenance scripts kept out of repository root
+│   └── west/              Zephyr west command extension
+├── review_artifacts/      Reproducible review logs, screenshots, and generated fixtures
 ├── testbench/             Renode and Robot Framework integration
-├── tests/                 Python tests
+├── tests/                 Automated tests; manual checks live in tests/manual/
 ├── pyproject.toml         Python package metadata
 └── VERSION                Project version
 ```
@@ -206,9 +231,12 @@ Depending on the selected workflow, the configurator can generate:
 - peripheral and clock configuration
 - driver skeletons
 - LVGL C sources and headers
-- Arduino pin definitions
+- state-machine C/Arduino/Python/JavaScript/Java and diagram outputs
+- Arduino CLI sketches
+- PlatformIO projects
 - bare-metal pin configuration files
 - simulation and testbench assets
+- FPGA bring-up bundles with programmer scripts, manifests, smoke-test HDL, and constraints
 
 Review generated output before using it in production firmware, and validate Zephyr output with a real `west build` for the intended board and Zephyr revision.
 
@@ -231,3 +259,21 @@ Do not report security-sensitive findings in a public issue. Use GitHub's privat
 ## License
 
 Licensed under the Apache License 2.0. See [LICENSE](LICENSE).
+
+
+### NeoPixel Pattern Editor
+
+The web UI now includes a clean-room WLED-like NeoPixel Pattern / Matrix Editor tab. It supports segmented addressable-LED strips and 2D matrices, common matrix presets such as 8x8, 16x16, 32x8, 32x32 and 64x8, deterministic strip/matrix simulation, WLED JSON import/export, generated `presets.json`, matrix `ledmap.json`, Zephyr `led_strip` starter code, and Arduino/FastLED starter sketches. See `docs/NEOPIXEL_PATTERN_EDITOR_CLEANROOM_SPEC.md` and `docs/NEOPIXEL_MATRIX_SIMULATOR_RESEARCH.md` for the compatibility model, research notes and implementation boundaries.
+
+### Zephyr 4.4 MCU/Sensor Database
+
+Pin Configurator now includes a packaged Zephyr 4.4 MCU/sensor/display database and a reproducible builder for exact local refreshes. The database is generated from Zephyr board, SoC, and devicetree binding metadata, with optional indexing/enrichment of locally supplied datasheet PDFs. Vendor datasheet PDFs are not redistributed in the repo; records keep provenance, compatible strings, buses, binding properties, and datasheet lookup/cache metadata.
+
+Use the **Zephyr Catalog** tab with an empty root path to browse the packaged database immediately, or point it at a local Zephyr 4.4 checkout to regenerate from upstream source. For CLI refresh:
+
+```bash
+python3 scripts/build_zephyr44_database.py --seed-only --summary
+python3 scripts/build_zephyr44_database.py --zephyr-root /path/to/zephyr --datasheet-dir /path/to/datasheets
+```
+
+See `docs/reports/ZEPHYR44_DATABASE_REPORT.md` for the design, counts, and limitations.

@@ -23,11 +23,8 @@ __version__ = "0.1.0"
 
 # Make sure package modules are importable
 _HERE = pathlib.Path(__file__).resolve().parent
-_SRC = _HERE / "src"
 if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
-if str(_SRC) not in sys.path:
-    sys.path.insert(0, str(_SRC))
 
 
 def _print_banner(url: str, ui_path: str) -> None:

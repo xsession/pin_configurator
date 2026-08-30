@@ -1,0 +1,13 @@
+{
+  "widgets": [
+    "checkbox",
+    "switch",
+    "dropdown",
+    "textarea",
+    "arc"
+  ],
+  "issues": [],
+  "issueCount": 0,
+  "generatedCodeBytes": 5861,
+  "generatedHeaderBytes": 1098
+}

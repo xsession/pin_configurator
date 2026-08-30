@@ -43,6 +43,12 @@ interface LayoutNode {
   bg?: string;
   color?: string;
   radius?: number;
+  value?: number;
+  min?: number;
+  max?: number;
+  checked?: boolean;
+  options?: string;
+  placeholder?: string;
   entryActionName?: string;
   action?: string;
   targetScreenId?: string;
@@ -83,6 +89,8 @@ interface LayoutHelpers {
 }
 
 interface LvglRegistryApi {
+  definitions?: Record<string, unknown>;
+  getWidgetDefinition?: (type?: string) => Record<string, unknown>;
   widgetSupportsAction?: (type?: string) => boolean;
   nodeEventType?: (node: LayoutNode) => string;
   widgetCtor?: (type: string) => string;
@@ -123,6 +131,9 @@ interface LvglUiApi {
   resetLayout?: () => unknown;
   applyPreset?: (presetKey: string) => unknown;
   addWidget?: (type: string) => unknown;
+  deleteSelectedWidgets?: () => unknown;
+  reorderSelectedWidgets?: (action: string) => unknown;
+  alignSelectedWidgets?: (action: string) => unknown;
   serializeState?: () => LayoutState;
   restoreState?: (nextState: Partial<LayoutState>, options?: Record<string, unknown>) => unknown;
   init?: () => unknown;

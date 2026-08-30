@@ -1,0 +1,46 @@
+/*
+ * Auto-generated DTS overlay for rpi_pico
+ * Created by Zephyr Pin Configurator
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/pinctrl/rpi-pico-rp2040-pinctrl.h>
+#include <zephyr/dt-bindings/i2c/i2c.h>
+
+&pinctrl {
+	pcfg_i2c0_default: pcfg_i2c0_default {
+		group1 {
+			pinmux = <I2C0_SDA_P4>;
+			input-enable;
+		};
+		group2 {
+			pinmux = <I2C0_SCL_P5>;
+			input-enable;
+		};
+	};
+
+	pcfg_uart0_default: pcfg_uart0_default {
+		group1 {
+			pinmux = <UART0_TX_P0>;
+		};
+		group2 {
+			pinmux = <UART0_RX_P1>;
+			input-enable;
+		};
+	};
+};
+
+&i2c0 {
+	status = "okay";
+	pinctrl-0 = <&pcfg_i2c0_default>;
+	pinctrl-names = "default";
+	clock-frequency = <I2C_BITRATE_STANDARD>;
+};
+
+&uart0 {
+	status = "okay";
+	pinctrl-0 = <&pcfg_uart0_default>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+};

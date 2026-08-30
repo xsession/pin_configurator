@@ -1,30 +1,34 @@
-# Pin Configurator Delivery Status
+# Pin Configurator delivery status
 
-- Generated: 2026-08-26T06:58:35.134389+00:00
-- Finalization completed: no
-- Recovered edited working tree: no
-- Checks: 0 passed, 0 failed, 0 skipped
+Date: 2026-08-27
 
-## Artifact integrity
+## Current state
 
-- OK — Findings report: `/mnt/data/pin_configurator-review-findings.md` (9398 bytes)
-- OK — Verification report: `/mnt/data/pin_configurator-verification.md` (1563 bytes)
-- OK — Unified patch: `/mnt/data/pin_configurator-fixes.patch` (18962 bytes)
-- OK — Repaired source directory: `/mnt/data/pin_configurator-fixed`
-- OK — Repaired ZIP archive: `/mnt/data/pin_configurator-fixed.zip` (104611776 bytes)
+The output-review blockers and incomplete repository tasks have been corrected in this revised package. The package is internally consistent and passes the available local verification suite from the exact source tree used for packaging.
 
-## Finalization error
+## Completed fixes
 
-`Finalization state file was not created.`
+- Module schema normalized from `text` to `string`.
+- Kconfig string output quoted and escaped in Python and TypeScript.
+- TypeScript string boolean coercion fixed.
+- RP2040 Zephyr overlays suppress unsupported `drive-open-drain;`.
+- External-device and peripheral-registry deprecated `label` output converted to comments.
+- TypeScript backend CORS restricted to loopback origins by default.
+- VS Code extension runtime synchronized with current source and static `web/` frontend.
+- Generated Zephyr, Arduino, PlatformIO, and bare-metal fixtures refreshed.
+- Final verification logs regenerated and stored under `review_artifacts/output_fix_logs/`.
 
-## Verification checks
+## Verification
 
-| Check | Result | Exit code | Note |
-|---|---:|---:|---|
-| No check results available | FAIL | — | See finalization error above. |
+- Python compile: PASS
+- JavaScript syntax: PASS
+- Static multi-target codegen: PASS
+- Host C++ syntax check: PASS
+- Non-browser pytest: PASS (`230 passed, 85 skipped`)
+- Editable install: PASS
+- Zephyr validation fixture generation: PASS
+- Native `west build`: BLOCKED by missing `west`/Zephyr workspace in this container
+- Arduino CLI compile: SKIPPED because `arduino-cli` is not installed
+- PlatformIO build: SKIPPED because `pio`/`platformio` is not installed
 
-## Fix-evidence signals
-
-```json
-{}
-```
+See `OUTPUT_REVIEW_FIXES.md` and `VERIFICATION.md` for details.

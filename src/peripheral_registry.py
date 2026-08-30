@@ -1194,7 +1194,7 @@ def generate_peripheral_config(
                 if key == "status":
                     dts_props.append(f'\tstatus = "{val}";')
                 elif key == "label" and val:
-                    dts_props.append(f'\tlabel = "{val}";')
+                    dts_props.append(f'\t/* label: {_dts_comment_text(val)} */')
                 elif prop["type"] == "bool":
                     if val:
                         dts_props.append(f"\t{key};")

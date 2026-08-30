@@ -15,7 +15,7 @@ from .stm32f411_lqfp100 import build_stm32f411_lqfp100
 from .stm32f411_ufbga100 import build_stm32f411_ufbga100
 
 
-from .stm32f427_ufbga2 import build_stm32f427_ufbga2
+from .stm32f427_ufbga176 import build_stm32f427_ufbga176
 from .stm32f427_lqfp100 import build_stm32f427_lqfp100
 from .stm32f427_wlcsp143 import build_stm32f427_wlcsp143
 from .stm32f427_lqfp144 import build_stm32f427_lqfp144
@@ -23,6 +23,8 @@ from .stm32f427_ufbga169 import build_stm32f427_ufbga169
 from .stm32f427_lqfp176 import build_stm32f427_lqfp176
 from .stm32f427_lqfp208 import build_stm32f427_lqfp208
 from .stm32f427_bga216 import build_stm32f427_bga216
+
+from .stm32f411_lqfp64 import build_stm32f411_lqfp64
 
 BOARDS = {
     "mspm0g3507": build_mspm0g3507_48qfp,
@@ -38,7 +40,9 @@ BOARDS = {
     "stm32f411_wlcsp49": build_stm32f411_wlcsp49,
     "stm32f411_lqfp100": build_stm32f411_lqfp100,
     "stm32f411_ufbga100": build_stm32f411_ufbga100,
-    "stm32f427_ufbga2": build_stm32f427_ufbga2,
+    "stm32f427_ufbga176": build_stm32f427_ufbga176,
+    # Backward-compatible alias for projects saved before the package-label parser fix.
+    "stm32f427_ufbga2": build_stm32f427_ufbga176,
     "stm32f427_lqfp100": build_stm32f427_lqfp100,
     "stm32f427_wlcsp143": build_stm32f427_wlcsp143,
     "stm32f427_lqfp144": build_stm32f427_lqfp144,
@@ -46,4 +50,5 @@ BOARDS = {
     "stm32f427_lqfp176": build_stm32f427_lqfp176,
     "stm32f427_lqfp208": build_stm32f427_lqfp208,
     "stm32f427_bga216": build_stm32f427_bga216,
+    "stm32f411_lqfp64": build_stm32f411_lqfp64,
 }

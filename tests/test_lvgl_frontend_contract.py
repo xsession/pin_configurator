@@ -74,6 +74,9 @@ def test_index_includes_lvgl_editor_surface(client):
     assert 'src="lvgl-model.js"' in html
     assert 'src="lvgl-build.js"' in html
     assert 'src="lvgl-ui.js"' in html
+    for widget_type in ["checkbox", "switch", "dropdown", "textarea", "arc"]:
+        assert f'data-lvgl-add="{widget_type}"' in html
+    assert 'lvgl-layout-palette-section' in html
 
 
 def test_lvgl_frontend_scripts_expose_new_contract_points():
@@ -140,6 +143,58 @@ def test_lvgl_frontend_scripts_expose_new_contract_points():
     assert "activateAppTab" in main_js
     assert "zephyrCatalogUseSensorInConfigurator" in main_js
     assert "zephyrCatalogUseSensorInBoardEditor" in main_js
+    assert "deleteSelectedWidgets" in ui_js
+    assert "reorderSelectedWidgets" in ui_js
+    assert "alignSelectedWidgets" in ui_js
+    assert "lvglSafeCSymbol" in MAIN_JS.read_text(encoding="utf-8")
+    assert "safeCSymbol" in LVGL_BUILD_TS.read_text(encoding="utf-8")
+    assert "switch_obj" in LVGL_BUILD_JS.read_text(encoding="utf-8") or "safeCSymbol" in LVGL_BUILD_JS.read_text(encoding="utf-8")
+    assert "data-lvgl-layer-action" in ui_js
+    assert "data-lvgl-align-action" in ui_js
+    assert "lv_textarea_create(screen)" in build_js or "lv_textarea_create(screen)" in (ROOT / "web" / "lvgl-registry.js").read_text(encoding="utf-8")
+
+
+
+def test_lvgl_editor_widget_palette_and_codegen_featureup_contract():
+    html = INDEX_HTML.read_text(encoding="utf-8")
+    registry_js = (ROOT / "web" / "lvgl-registry.js").read_text(encoding="utf-8")
+    ui_js = LVGL_UI_JS.read_text(encoding="utf-8")
+    css = (ROOT / "web" / "styles.css").read_text(encoding="utf-8")
+
+    for widget_type, ctor in {
+        "checkbox": "lv_checkbox_create(screen)",
+        "switch": "lv_switch_create(screen)",
+        "dropdown": "lv_dropdown_create(screen)",
+        "textarea": "lv_textarea_create(screen)",
+        "arc": "lv_arc_create(screen)",
+    }.items():
+        assert f'data-lvgl-add="{widget_type}"' in html
+        assert f'{widget_type}: {{' in registry_js
+        assert ctor in registry_js
+        assert f't-{widget_type}' in css
+
+    for generated_call in [
+        "lv_checkbox_set_text",
+        "lv_dropdown_set_options",
+        "lv_textarea_set_placeholder_text",
+        "lv_arc_set_range",
+        "lv_slider_set_range",
+        "lv_bar_set_range",
+    ]:
+        assert generated_call in registry_js
+
+    model_js = LVGL_MODEL_JS.read_text(encoding="utf-8")
+    for preserved_field in ["normalizeOptionalNumber", "normalizeOptionalBoolean", "placeholder:", "checked:", "options:"]:
+        assert preserved_field in model_js
+
+    assert "lvglSafeCSymbol" in MAIN_JS.read_text(encoding="utf-8")
+    assert "safeCSymbol" in LVGL_BUILD_TS.read_text(encoding="utf-8")
+    assert "switch_obj" in LVGL_BUILD_JS.read_text(encoding="utf-8") or "safeCSymbol" in LVGL_BUILD_JS.read_text(encoding="utf-8")
+    assert "data-lvgl-layer-action" in ui_js
+    assert "data-lvgl-align-action" in ui_js
+    assert "Delete Widget" in ui_js
+    assert "Escape" in ui_js
+    assert "Backspace" in ui_js
 
 
 def test_lvgl_static_files_exist():

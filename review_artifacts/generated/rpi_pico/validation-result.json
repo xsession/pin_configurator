@@ -1,0 +1,24 @@
+{
+  "board": "rpi_pico",
+  "targets": [
+    "arduino",
+    "baremetal",
+    "platformio",
+    "zephyr"
+  ],
+  "zephyr_static_contract": "passed",
+  "arduino_mapping": {
+    "buildable": true,
+    "fqbn": "arduino:mbed_rp2040:pico"
+  },
+  "platformio_mapping": {
+    "buildable": true,
+    "platform": "raspberrypi",
+    "board": "pico",
+    "framework": "arduino"
+  },
+  "host_cpp_syntax": {
+    "status": "passed",
+    "compiler": "/usr/bin/g++"
+  }
+}

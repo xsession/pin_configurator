@@ -2,7 +2,7 @@
 import sys, time
 sys.path.insert(0, r"c:\GIT\pyontrust\gui_app\pin_configurator")
 
-from sensor_parser import parse_sensor_datasheet, sensor_info_to_json, identify_sensor
+from src.sensor_parser import parse_sensor_datasheet, sensor_info_to_json, identify_sensor
 
 # Quick identify test
 print("Identify MPR121:", identify_sensor("MPR121"))

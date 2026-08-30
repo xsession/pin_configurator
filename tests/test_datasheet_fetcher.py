@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-from datasheet_fetcher import _build_search_queries, _candidate_matches_part, _catalog_terms, _extract_search_urls, _prefer_search_before_direct, _score_search_url, identify_vendor
+from src.datasheet_fetcher import _build_search_queries, _candidate_matches_part, _catalog_terms, _extract_search_urls, _prefer_search_before_direct, _score_search_url, identify_vendor
 
 
 def test_extract_search_urls_prefers_decoded_duckduckgo_targets():

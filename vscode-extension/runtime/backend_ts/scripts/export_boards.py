@@ -12,11 +12,11 @@ def main() -> int:
     if str(root_dir) not in sys.path:
         sys.path.insert(0, str(root_dir))
 
-    from board_schema import board_to_frontend
+    from src.board_schema import board_to_frontend
     from boards import BOARDS
-    from clock_registry import get_all_clock_trees, get_clock_tree
-    from module_registry import get_all_modules
-    from peripheral_registry import get_all_peripheral_templates
+    from src.clock_registry import get_all_clock_trees, get_clock_tree
+    from src.module_registry import get_all_modules
+    from src.peripheral_registry import get_all_peripheral_templates
 
     summaries: list[dict[str, object]] = []
     by_id: dict[str, dict[str, object]] = {}
