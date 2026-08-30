@@ -1,0 +1,25 @@
+{
+  "kind": "pin-configurator-gui-model",
+  "version": 1,
+  "screens": [
+    {
+      "id": "screen_root",
+      "name": "main",
+      "w": 320,
+      "h": 240,
+      "nodes": [
+        {
+          "id": "mode",
+          "type": "dropdown",
+          "name": "mode",
+          "text": "Mode",
+          "options": "Auto\nManual\nService",
+          "x": 10,
+          "y": 20,
+          "w": 150,
+          "h": 36
+        }
+      ]
+    }
+  ]
+}

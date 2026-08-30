@@ -13,7 +13,9 @@ def main() -> int:
         sys.path.insert(0, str(root_dir))
 
     from src.board_schema import board_to_frontend
-    from boards import BOARDS
+    from src.board_registry_runtime import load_boards
+
+    BOARDS = load_boards()
     from src.clock_registry import get_all_clock_trees, get_clock_tree
     from src.module_registry import get_all_modules
     from src.peripheral_registry import get_all_peripheral_templates

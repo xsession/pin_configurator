@@ -77,6 +77,30 @@ start.bat
 start.bat --port 5100
 ```
 
+The launcher changes into the repository directory and sets `PYTHONPATH` before importing the Flask server. If startup reports `ModuleNotFoundError: No module named 'boards'`, re-extract the full archive and make sure the `boards/` directory is present next to `server.py`; the current launcher and runtime loader also fall back to that filesystem path when normal imports are unavailable.
+
+### Windows Zephyr environment assistant
+
+`start.bat` now checks the Zephyr environment before launching. If `ZEPHYR_BASE`, `ZEPHYR_TOOLCHAIN_VARIANT`, or the Zephyr-SDK-specific `ZEPHYR_SDK_INSTALL_DIR` value is missing, it starts an interactive assistant instead of only printing a warning. The assistant asks where each dependency is installed, shows default install locations, and writes `.pin_configurator_zephyr_env.bat` so the next launcher run can reuse the selected paths.
+
+Recommended default Windows layout:
+
+```text
+%USERPROFILE%\zephyrproject\zephyr    -> ZEPHYR_BASE
+%USERPROFILE%\zephyr-sdk                -> ZEPHYR_SDK_INSTALL_DIR
+zephyr                                  -> ZEPHYR_TOOLCHAIN_VARIANT
+```
+
+If Zephyr or the SDK is not installed yet, type `skip` or choose offline/catalog mode. Pin Configurator will still run for editing, catalog browsing, and generated-artifact workflows; live `west build` flows remain unavailable until the paths are configured. Delete `.pin_configurator_zephyr_env.bat` to rerun the assistant.
+
+You can also run the assistant directly:
+
+```bat
+.venv\Scripts\python.exe scripts\setup_zephyr_env.py --batch-out .pin_configurator_zephyr_env.bat
+```
+
+To persist the configured variables into your Windows user environment, add `--persist-user` or answer yes when the assistant asks about `setx`. Open a new terminal after persisting environment variables.
+
 ## Command-line entry point
 
 After installation, start the application with:

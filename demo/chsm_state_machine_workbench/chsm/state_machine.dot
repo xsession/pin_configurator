@@ -1,0 +1,16 @@
+digraph TrafficLightController {
+  rankdir=LR;
+  node [shape=rounded];
+  __start [shape=point];
+  __start -> idle;
+  idle [label="Idle"];
+  active [label="Active"];
+  green [label="Green"];
+  yellow [label="Yellow"];
+  red [label="Red"];
+  idle -> green [label="START"];
+  green -> yellow [label="TIMER [timer_elapsed]"];
+  yellow -> red [label="TIMER [timer_elapsed]"];
+  red -> green [label="TIMER [timer_elapsed]"];
+  active -> idle [label="STOP"];
+}

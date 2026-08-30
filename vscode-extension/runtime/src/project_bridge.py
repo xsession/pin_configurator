@@ -8,7 +8,9 @@ import re
 from typing import Iterable
 
 from .board_schema import board_to_frontend
-from boards import BOARDS
+from .board_registry_runtime import load_boards
+
+BOARDS = load_boards()
 from .dts_generator import ExternalDeviceConfig, PinAssignment, PeripheralConfig, generate
 from .file_utils import atomic_write_text
 from .overlay_parser import ImportResult, import_result_to_json, parse_import

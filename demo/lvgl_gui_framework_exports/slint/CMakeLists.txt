@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.21)
+project(pin_configurator_slint_ui LANGUAGES CXX)
+find_package(Slint REQUIRED)
+add_executable(pin_configurator_slint main.cpp)
+slint_target_sources(pin_configurator_slint ui.slint)
+target_link_libraries(pin_configurator_slint PRIVATE Slint::Slint)

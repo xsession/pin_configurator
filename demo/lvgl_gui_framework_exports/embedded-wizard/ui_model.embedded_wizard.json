@@ -1,0 +1,76 @@
+{
+  "kind": "embedded-wizard-model",
+  "version": 1,
+  "source": "pin-configurator-lvgl-studio",
+  "note": "Starter exchange model. Import/recreate controls in Embedded Wizard Studio and bind the listed properties.",
+  "screens": [
+    {
+      "name": "screen_main",
+      "width": 320,
+      "height": 240,
+      "background": "#0f172a",
+      "widgets": [
+        {
+          "type": "label",
+          "name": "title_label",
+          "text": "Controller",
+          "x": 12,
+          "y": 12,
+          "width": 180,
+          "height": 30,
+          "background": "#0f172a",
+          "foreground": "#ffffff",
+          "binding": ""
+        },
+        {
+          "type": "button",
+          "name": "start_button",
+          "text": "Start",
+          "x": 16,
+          "y": 56,
+          "width": 100,
+          "height": 40,
+          "background": "#2563eb",
+          "foreground": "#ffffff",
+          "binding": ""
+        },
+        {
+          "type": "switch",
+          "name": "enable_switch",
+          "text": "Enable: ON",
+          "x": 132,
+          "y": 56,
+          "width": 120,
+          "height": 40,
+          "background": "#334155",
+          "foreground": "#ffffff",
+          "binding": ""
+        },
+        {
+          "type": "bar",
+          "name": "temperature_bar",
+          "text": "Temp: 42",
+          "x": 16,
+          "y": 116,
+          "width": 220,
+          "height": 26,
+          "background": "#1e293b",
+          "foreground": "#f8fafc",
+          "binding": "state.temperature"
+        },
+        {
+          "type": "dropdown",
+          "name": "mode_select",
+          "text": "Mode",
+          "x": 16,
+          "y": 158,
+          "width": 150,
+          "height": 36,
+          "background": "#312e81",
+          "foreground": "#ffffff",
+          "binding": ""
+        }
+      ]
+    }
+  ]
+}

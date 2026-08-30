@@ -42,7 +42,9 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 from src.board_schema import board_to_frontend
-from boards import BOARDS
+from src.board_registry_runtime import load_boards, reload_boards
+
+BOARDS = load_boards()
 from src.config_merge import merge_prj_conf
 from src.demo_app_generator import materialize_demo_app
 from src.dts_generator import ExternalDeviceConfig, PinAssignment, PeripheralConfig, generate
@@ -2662,12 +2664,9 @@ def list_parse_jobs():
 
 
 def _reload_boards():
-    """Reload the boards module to pick up newly generated definitions."""
-    import importlib
-    import boards as boards_mod
-    importlib.reload(boards_mod)
+    """Reload the board catalog to pick up newly generated definitions."""
     global BOARDS
-    from boards import BOARDS
+    BOARDS = reload_boards()
     _BOARD_CACHE.clear()
 
 

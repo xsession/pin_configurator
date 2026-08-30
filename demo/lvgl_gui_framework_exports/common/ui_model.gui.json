@@ -1,0 +1,112 @@
+{
+  "kind": "pin-configurator-gui-model",
+  "version": 1,
+  "screens": [
+    {
+      "id": "screen_root",
+      "name": "screen_main",
+      "w": 320,
+      "h": 240,
+      "bg": "#0f172a",
+      "color": "#f8fafc",
+      "radius": 0,
+      "nodes": [
+        {
+          "id": "title",
+          "type": "label",
+          "name": "title_label",
+          "text": "Controller",
+          "x": 12,
+          "y": 12,
+          "w": 180,
+          "h": 30,
+          "bg": "#0f172a",
+          "color": "#ffffff",
+          "radius": 0
+        },
+        {
+          "id": "start",
+          "type": "button",
+          "name": "start_button",
+          "text": "Start",
+          "x": 16,
+          "y": 56,
+          "w": 100,
+          "h": 40,
+          "bg": "#2563eb",
+          "color": "#ffffff",
+          "radius": 10
+        },
+        {
+          "id": "enable",
+          "type": "switch",
+          "name": "enable_switch",
+          "text": "Enable",
+          "checked": true,
+          "x": 132,
+          "y": 56,
+          "w": 120,
+          "h": 40,
+          "bg": "#334155",
+          "color": "#ffffff",
+          "radius": 16
+        },
+        {
+          "id": "temperature",
+          "type": "bar",
+          "name": "temperature_bar",
+          "text": "Temp",
+          "value": 42,
+          "min": 0,
+          "max": 100,
+          "x": 16,
+          "y": 116,
+          "w": 220,
+          "h": 26,
+          "bg": "#1e293b",
+          "color": "#f8fafc",
+          "radius": 8,
+          "bind": "state.temperature"
+        },
+        {
+          "id": "mode",
+          "type": "dropdown",
+          "name": "mode_select",
+          "text": "Mode",
+          "options": "Auto\nManual\nService",
+          "value": 0,
+          "x": 16,
+          "y": 158,
+          "w": 150,
+          "h": 36,
+          "bg": "#312e81",
+          "color": "#ffffff",
+          "radius": 8
+        }
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "asset_logo",
+      "type": "image",
+      "name": "Logo",
+      "symbol": "img_logo",
+      "source": "assets/logo.c"
+    }
+  ],
+  "variables": [
+    {
+      "id": "var_temperature",
+      "name": "temperature",
+      "type": "int32",
+      "initial": "23"
+    }
+  ],
+  "animations": [],
+  "projectSettings": {
+    "name": "demo_gui",
+    "exportTarget": "arduino-gfx",
+    "lvglVersion": "9"
+  }
+}

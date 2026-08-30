@@ -1,0 +1,166 @@
+{
+  "description": "Generated sample hierarchical state machine.",
+  "displayName": "TrafficLightController",
+  "events": [
+    "START",
+    "STOP",
+    "TIMER"
+  ],
+  "hooks": [
+    "on_active_entry",
+    "on_active_exit",
+    "on_green_entry",
+    "on_idle_entry",
+    "on_idle_exit",
+    "on_red_entry",
+    "on_yellow_entry",
+    "set_green",
+    "set_red",
+    "set_yellow",
+    "start_timer",
+    "stop_timer",
+    "timer_elapsed"
+  ],
+  "initial": "idle",
+  "name": "TrafficLightController",
+  "settings": {
+    "dispatch": "run_to_completion",
+    "languageProfile": "embedded-c",
+    "queue": "single_consumer"
+  },
+  "states": [
+    {
+      "defer": [],
+      "do": "",
+      "entry": "on_idle_entry",
+      "exit": "on_idle_exit",
+      "height": 72,
+      "id": "idle",
+      "name": "Idle",
+      "notes": "",
+      "parent": "",
+      "type": "normal",
+      "width": 150,
+      "x": 120,
+      "y": 120
+    },
+    {
+      "defer": [],
+      "do": "",
+      "entry": "on_active_entry",
+      "exit": "on_active_exit",
+      "height": 72,
+      "id": "active",
+      "name": "Active",
+      "notes": "",
+      "parent": "",
+      "type": "composite",
+      "width": 150,
+      "x": 340,
+      "y": 100
+    },
+    {
+      "defer": [],
+      "do": "",
+      "entry": "on_green_entry",
+      "exit": "",
+      "height": 72,
+      "id": "green",
+      "name": "Green",
+      "notes": "",
+      "parent": "active",
+      "type": "normal",
+      "width": 150,
+      "x": 380,
+      "y": 170
+    },
+    {
+      "defer": [],
+      "do": "",
+      "entry": "on_yellow_entry",
+      "exit": "",
+      "height": 72,
+      "id": "yellow",
+      "name": "Yellow",
+      "notes": "",
+      "parent": "active",
+      "type": "normal",
+      "width": 150,
+      "x": 380,
+      "y": 280
+    },
+    {
+      "defer": [],
+      "do": "",
+      "entry": "on_red_entry",
+      "exit": "",
+      "height": 72,
+      "id": "red",
+      "name": "Red",
+      "notes": "",
+      "parent": "active",
+      "type": "normal",
+      "width": 150,
+      "x": 380,
+      "y": 390
+    }
+  ],
+  "transitions": [
+    {
+      "action": "start_timer",
+      "defer": false,
+      "event": "START",
+      "guard": "",
+      "id": "t_start",
+      "internal": false,
+      "notes": "",
+      "source": "idle",
+      "target": "green"
+    },
+    {
+      "action": "set_yellow",
+      "defer": false,
+      "event": "TIMER",
+      "guard": "timer_elapsed",
+      "id": "t_next_green",
+      "internal": false,
+      "notes": "",
+      "source": "green",
+      "target": "yellow"
+    },
+    {
+      "action": "set_red",
+      "defer": false,
+      "event": "TIMER",
+      "guard": "timer_elapsed",
+      "id": "t_next_yellow",
+      "internal": false,
+      "notes": "",
+      "source": "yellow",
+      "target": "red"
+    },
+    {
+      "action": "set_green",
+      "defer": false,
+      "event": "TIMER",
+      "guard": "timer_elapsed",
+      "id": "t_next_red",
+      "internal": false,
+      "notes": "",
+      "source": "red",
+      "target": "green"
+    },
+    {
+      "action": "stop_timer",
+      "defer": false,
+      "event": "STOP",
+      "guard": "",
+      "id": "t_stop",
+      "internal": false,
+      "notes": "",
+      "source": "active",
+      "target": "idle"
+    }
+  ],
+  "version": 1
+}

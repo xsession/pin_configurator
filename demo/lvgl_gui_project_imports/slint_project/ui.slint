@@ -1,0 +1,9 @@
+import { Button, ProgressIndicator } from "std-widgets.slint";
+
+export component PinConfiguratorUi inherits Window {
+    width: 320px;
+    height: 240px;
+    background: #0f172a;
+    Button { x: 16px; y: 56px; width: 100px; height: 40px; text: "Start"; }
+    ProgressIndicator { x: 16px; y: 116px; width: 220px; height: 26px; progress: 0.42; }
+}

@@ -1,0 +1,15 @@
+@startuml
+title TrafficLightController
+[*] --> idle
+state idle as "Idle"
+state active {
+  state green as "Green"
+  state yellow as "Yellow"
+  state red as "Red"
+}
+idle --> green : START / start_timer
+green --> yellow : TIMER [timer_elapsed] / set_yellow
+yellow --> red : TIMER [timer_elapsed] / set_red
+red --> green : TIMER [timer_elapsed] / set_green
+active --> idle : STOP / stop_timer
+@enduml
