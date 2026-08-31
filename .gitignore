@@ -61,3 +61,5 @@ west/.west/
 .idea/
 .DS_Store
 Thumbs.db
+
+.pin_configurator_zephyr_env.bat

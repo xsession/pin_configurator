@@ -508,14 +508,17 @@ def generate_smoke_test(raw: dict[str, Any]) -> dict[str, str]:
     sv_ports, _ = _hdl_port_lines(config, "sv")
     v_ports, _ = _hdl_port_lines(config, "v")
     vh_ports, _ = _hdl_port_lines(config, "vhdl")
+    sv_port_block = ",\n  ".join(sv_ports)
+    v_port_block = ",\n  ".join(v_ports)
+    vh_port_block = ";\n    ".join(vh_ports)
     reset_cond = "!reset_n" if config["reset_pin"] and config["reset_active_low"] else ("reset_n" if config["reset_pin"] else "1'b0")
     loop_sv = "\n".join(f"  assign loop_out_{i} = loop_in_{i};" for i, _ in enumerate(config["loopbacks"]))
     loop_vhdl = "\n".join(f"  loop_out_{i} <= loop_in_{i};" for i, _ in enumerate(config["loopbacks"]))
 
-    sv = f"""// Generated FPGA bring-up smoke test.\nmodule fpga_bringup_smoke(\n  {',\n  '.join(sv_ports)}\n);\n  logic [27:0] counter = '0;\n  always_ff @(posedge clk) begin\n    if ({reset_cond}) counter <= '0;\n    else counter <= counter + 1'b1;\n  end\n  assign led = counter[25];\n{loop_sv}\nendmodule\n"""
-    verilog = f"""// Generated FPGA bring-up smoke test.\nmodule fpga_bringup_smoke(\n  {',\n  '.join(v_ports)}\n);\n  reg [27:0] counter = 28'd0;\n  always @(posedge clk) begin\n    if ({reset_cond}) counter <= 28'd0;\n    else counter <= counter + 1'b1;\n  end\n  assign led = counter[25];\n{loop_sv}\nendmodule\n"""
+    sv = f"""// Generated FPGA bring-up smoke test.\nmodule fpga_bringup_smoke(\n  {sv_port_block}\n);\n  logic [27:0] counter = '0;\n  always_ff @(posedge clk) begin\n    if ({reset_cond}) counter <= '0;\n    else counter <= counter + 1'b1;\n  end\n  assign led = counter[25];\n{loop_sv}\nendmodule\n"""
+    verilog = f"""// Generated FPGA bring-up smoke test.\nmodule fpga_bringup_smoke(\n  {v_port_block}\n);\n  reg [27:0] counter = 28'd0;\n  always @(posedge clk) begin\n    if ({reset_cond}) counter <= 28'd0;\n    else counter <= counter + 1'b1;\n  end\n  assign led = counter[25];\n{loop_sv}\nendmodule\n"""
     reset_vhdl = "reset_n = '0'" if config["reset_pin"] and config["reset_active_low"] else ("reset_n = '1'" if config["reset_pin"] else "false")
-    vhdl = f"""-- Generated FPGA bring-up smoke test.\nlibrary ieee;\nuse ieee.std_logic_1164.all;\nuse ieee.numeric_std.all;\n\nentity fpga_bringup_smoke is\n  port (\n    {';\n    '.join(vh_ports)}\n  );\nend entity;\n\narchitecture rtl of fpga_bringup_smoke is\n  signal counter : unsigned(27 downto 0) := (others => '0');\nbegin\n  process(clk)\n  begin\n    if rising_edge(clk) then\n      if {reset_vhdl} then\n        counter <= (others => '0');\n      else\n        counter <= counter + 1;\n      end if;\n    end if;\n  end process;\n  led <= counter(25);\n{loop_vhdl}\nend architecture;\n"""
+    vhdl = f"""-- Generated FPGA bring-up smoke test.\nlibrary ieee;\nuse ieee.std_logic_1164.all;\nuse ieee.numeric_std.all;\n\nentity fpga_bringup_smoke is\n  port (\n    {vh_port_block}\n  );\nend entity;\n\narchitecture rtl of fpga_bringup_smoke is\n  signal counter : unsigned(27 downto 0) := (others => '0');\nbegin\n  process(clk)\n  begin\n    if rising_edge(clk) then\n      if {reset_vhdl} then\n        counter <= (others => '0');\n      else\n        counter <= counter + 1;\n      end if;\n    end if;\n  end process;\n  led <= counter(25);\n{loop_vhdl}\nend architecture;\n"""
 
     artifacts = {
         "smoke_test/fpga_bringup_smoke.sv": sv,
