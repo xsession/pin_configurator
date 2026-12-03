@@ -96,7 +96,7 @@ jobs:
       - name: Packaging tools
         # rpm for the .rpm, libarchive-tools (bsdtar) and zstd for the Arch package.
         run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools zstd
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: backend-linux-x64
       - run: |
@@ -185,7 +185,7 @@ jobs:
         image: ["ubuntu:22.04", "ubuntu:24.04", "debian:12"]
     container: ${{ matrix.image }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: installers-linux
           path: pkg
@@ -233,7 +233,7 @@ jobs:
     timeout-minutes: 20
     container: fedora:latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: installers-linux
           path: pkg
@@ -261,7 +261,7 @@ jobs:
     timeout-minutes: 20
     container: archlinux:latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: installers-linux
           path: pkg
@@ -289,7 +289,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: installers-windows
           path: pkg
