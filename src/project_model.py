@@ -13,6 +13,10 @@ _RENODE_DEFAULTS = {
         "platform": "platforms/boards/ti/lp_mspm0g3507.repl",
         "uart": "sysbus.uart0",
     },
+    "lp_mspm0c1104": {
+        "platform": "platforms/boards/ti/lp_mspm0c1104.repl",
+        "uart": "sysbus.uart0",
+    },
     "rpi_pico": {
         "platform": "platforms/cpus/raspberrypi/rp2040.repl",
         "uart": "sysbus.uart0",

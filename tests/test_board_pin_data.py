@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+from boards.lp_mspm0c1104 import build_lp_mspm0c1104
 from boards.lp_mspm0g3507 import build_lp_mspm0g3507
 from boards.mspm0g3507_48qfp import build_mspm0g3507_48qfp
 from src.board_schema import PinKind
@@ -20,7 +21,7 @@ from src.ti_sysconfig import device_family, sysconfig_package
 
 DATA = json.loads((Path(__file__).resolve().parents[1] / "src" / "data" / "mspm0_pinmux.json").read_text())
 
-BOARDS = [build_mspm0g3507_48qfp, build_lp_mspm0g3507]
+BOARDS = [build_mspm0g3507_48qfp, build_lp_mspm0g3507, build_lp_mspm0c1104]
 
 
 def _ti_function(alt) -> str:

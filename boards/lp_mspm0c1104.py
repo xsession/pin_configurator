@@ -97,7 +97,13 @@ def build_lp_mspm0c1104() -> BoardDef:
             _AF(4, "TIMG8_CCP0", "timg8", "ccp0", "out"),
             _AF(5, "SPI0_CS1_POCI1", "spi0", "cs1", "out"),
         ]),
-        _spec(5, "PA1/NRST", L, "PA1/NRST"),
+        # PA1 shares the pin with NRST (reset) until NONMAIN configures it as I/O: keep it as NRST to debug and reset
+        _io(5, "PA1", "A", 1, L, 2, [
+            _GPIO("A", 1),
+            _AF(3, "I2C0_SCL", "i2c0", "scl", "io"),
+            _AF(4, "TIMG8_CCP1", "timg8", "ccp1", "out"),
+            _AF(7, "TIMA0_CCP1", "tima0", "ccp1", "out"),
+        ], default="NRST"),
         _pwr(6, "VDD", L),
         _gnd(7, "VSS", L),
         _io(8, "PA2", "A", 2, L, 3, [
