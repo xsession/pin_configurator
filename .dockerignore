@@ -35,3 +35,10 @@ htmlcov/
 
 # PDF backups
 pdf_parser_backup.py
+
+# Node / packaging output
+**/node_modules/
+electron/backend/
+.git/
+.github/
+.board-editor-drafts/

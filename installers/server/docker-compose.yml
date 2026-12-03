@@ -1,0 +1,20 @@
+# Zephyr Pin Configurator server with Docker Compose.
+#
+#   PIN_CONFIGURATOR_API_TOKEN=$(openssl rand -hex 24) docker compose up -d
+#
+# Then open http://localhost:5100 and enter the token. For remote use put a
+# TLS reverse proxy in front instead of publishing the port on all interfaces.
+services:
+  pin-configurator:
+    image: ghcr.io/xsession/pin_configurator:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5100:5100"
+    environment:
+      PIN_CONFIGURATOR_API_TOKEN: ${PIN_CONFIGURATOR_API_TOKEN:?set PIN_CONFIGURATOR_API_TOKEN}
+    volumes:
+      - pin-configurator-data:/data
+      # Zephyr projects to import and write to, opened as /projects/<name>.
+      - ${PIN_CONFIGURATOR_PROJECTS:-~/zephyr-projects}:/projects
+volumes:
+  pin-configurator-data:

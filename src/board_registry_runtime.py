@@ -18,11 +18,18 @@ from pathlib import Path
 from types import ModuleType
 from typing import Callable, Dict, Mapping
 
+try:
+    from src.runtime_paths import boards_dir, boards_dir_overridden
+except ModuleNotFoundError:  # imported as a top-level module with src/ on sys.path
+    from runtime_paths import boards_dir, boards_dir_overridden
+
 BoardFactory = Callable[[], object]
 BoardMap = Dict[str, BoardFactory]
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
-_BOARDS_DIR = _REPO_ROOT / "boards"
+# PIN_CONFIGURATOR_BOARDS_DIR moves the catalog to a writable folder (installed
+# app, Docker); see runtime_paths.
+_BOARDS_DIR = boards_dir()
 _BOARDS_INIT = _BOARDS_DIR / "__init__.py"
 _FALLBACK_PACKAGE_NAME = "_pin_configurator_boards_runtime"
 
@@ -80,6 +87,8 @@ def _load_from_filesystem(reload: bool = False) -> BoardMap:
 def load_boards(reload: bool = False) -> BoardMap:
     """Return the board factory mapping with a robust filesystem fallback."""
 
+    if boards_dir_overridden():
+        return _load_from_filesystem(reload=reload)
     try:
         return _load_from_regular_import(reload=reload)
     except ModuleNotFoundError as exc:

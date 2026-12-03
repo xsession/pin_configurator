@@ -1,13 +1,162 @@
 {
-  "name": "pin-configurator-electron",
+  "name": "pin-configurator",
+  "productName": "Pin Configurator",
+  "desktopName": "pin-configurator.desktop",
   "private": true,
   "version": "0.1.0",
-  "description": "Electron desktop shell for the Zephyr Pin Configurator",
+  "description": "Zephyr Pin Configurator: pin, clock and peripheral configuration and code generation for Zephyr RTOS and embedded projects",
+  "homepage": "https://github.com/xsession/pin_configurator",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "xsession contributors",
+    "email": "pin-configurator@users.noreply.github.com"
+  },
   "main": "main.cjs",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "backend": "python ../scripts/build_backend.py",
+    "dist": "electron-builder --publish never",
+    "dist:linux": "electron-builder --linux --publish never",
+    "dist:deb": "electron-builder --linux deb --publish never",
+    "dist:arch": "electron-builder --linux pacman --publish never",
+    "dist:appimage": "electron-builder --linux AppImage --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:dir": "electron-builder --dir --publish never"
   },
   "devDependencies": {
-    "electron": "^36.3.2"
+    "electron": "^36.3.2",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "io.github.xsession.pinconfigurator",
+    "productName": "Pin Configurator",
+    "copyright": "Copyright © xsession contributors",
+    "asar": true,
+    "directories": {
+      "output": "../release",
+      "buildResources": "resources"
+    },
+    "artifactName": "PinConfigurator-${version}-${os}-${arch}.${ext}",
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "backend",
+        "to": "backend",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm",
+        "pacman",
+        "tar.gz"
+      ],
+      "category": "Development",
+      "executableName": "pin-configurator",
+      "icon": "resources/icon.png",
+      "synopsis": "Pin, clock and peripheral configurator for Zephyr RTOS",
+      "description": "Assign MCU pins, configure peripherals, clocks and Zephyr modules, and generate devicetree overlays, prj.conf and project files.",
+      "desktop": {
+        "entry": {
+          "Name": "Zephyr Pin Configurator",
+          "StartupWMClass": "pin-configurator"
+        }
+      },
+      "syncDesktopName": true
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libgbm1",
+        "libasound2t64 | libasound2",
+        "libcups2"
+      ]
+    },
+    "rpm": {
+      "depends": [
+        "gtk3",
+        "nss",
+        "libXScrnSaver",
+        "libXtst",
+        "xdg-utils",
+        "mesa-libgbm",
+        "alsa-lib",
+        "cups-libs"
+      ]
+    },
+    "pacman": {
+      "depends": [
+        "gtk3",
+        "nss",
+        "libxss",
+        "libxtst",
+        "xdg-utils",
+        "at-spi2-core",
+        "util-linux-libs",
+        "mesa",
+        "alsa-lib",
+        "libcups"
+      ]
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "resources/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Zephyr Pin Configurator",
+      "artifactName": "PinConfigurator-Setup-${version}-${arch}.${ext}",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "PinConfigurator-${version}-portable.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.developer-tools",
+      "icon": "resources/icon.png",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "resources/entitlements.mac.plist",
+      "entitlementsInherit": "resources/entitlements.mac.plist"
+    },
+    "dmg": {
+      "artifactName": "PinConfigurator-${version}-mac-${arch}.${ext}"
+    }
   }
 }

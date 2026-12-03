@@ -1,0 +1,236 @@
+name: Release
+
+# Push a tag like v0.2.0 (matching VERSION) to publish:
+#   python scripts/sync_version.py 0.2.0 && git commit -am "Release 0.2.0" && git tag v0.2.0 && git push --follow-tags
+# Tags with a suffix (v1.0.0-rc.1) are published as pre-releases.
+#
+# Optional signing secrets (builds are unsigned without them):
+#   macOS:   CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID
+#   Windows: WIN_CSC_LINK, WIN_CSC_KEY_PASSWORD
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build, e.g. v0.2.0"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+  RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  verify:
+    name: Verify version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - id: version
+        run: |
+          python3 scripts/sync_version.py --check "$RELEASE_TAG"
+          version="$(python3 scripts/sync_version.py)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case "$version" in *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;; *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;; esac
+
+  # Windows (NSIS x64 + portable), Ubuntu/Debian (.deb), Fedora (.rpm), Arch
+  # Linux (.pacman), AppImage and .tar.gz, plus the Linux and Windows server
+  # archives; each desktop package is installed and uninstalled on a clean
+  # system before the release is published.
+  installers:
+    name: Installers
+    needs: verify
+    uses: ./.github/workflows/installers.yml
+    with:
+      ref: ${{ github.event.inputs.tag || github.ref_name }}
+    secrets: inherit
+
+  macos:
+    name: macOS (${{ matrix.arch }})
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The frozen backend is native code, so each architecture is built
+          # on its own runner.
+          - arch: x64
+            os: macos-15-intel
+          - arch: arm64
+            os: macos-15
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: electron/package-lock.json
+      - run: pip install -r requirements.txt pyinstaller
+      - name: Freeze the backend (includes a start-up smoke test)
+        run: python scripts/build_backend.py
+      - name: Server archive
+        run: python scripts/package_server.py
+      - name: Build the app
+        working-directory: electron
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "${CSC_LINK:-}" ]; then
+            unset CSC_LINK CSC_KEY_PASSWORD
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+          fi
+          npm ci --no-audit --no-fund
+          npx electron-builder --mac --${{ matrix.arch }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-mac-${{ matrix.arch }}
+          if-no-files-found: error
+          path: |
+            release/*.dmg
+            release/PinConfigurator-*-mac-*.zip
+            release/latest*.yml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-mac-${{ matrix.arch }}
+          if-no-files-found: error
+          path: release/pin-configurator-server-*.tar.gz
+
+  vscode-extension:
+    name: VS Code extension
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --no-audit --no-fund
+        working-directory: backend_ts
+      - working-directory: vscode-extension
+        run: |
+          npm ci --no-audit --no-fund
+          npm run package:vsix
+          mv dist/pin-configurator.vsix "dist/pin-configurator-${{ needs.verify.outputs.version }}.vsix"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vscode-extension
+          if-no-files-found: error
+          path: vscode-extension/dist/*.vsix
+
+  docker:
+    name: Docker image (GHCR)
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}},value=${{ env.RELEASE_TAG }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ env.RELEASE_TAG }},enable=${{ needs.verify.outputs.prerelease == 'false' }}
+            type=raw,value=latest,enable=${{ needs.verify.outputs.prerelease == 'false' }}
+      - uses: docker/build-push-action@v6
+        env:
+          # No build-record artifact: it is not a release file, and
+          # download-artifact cannot extract it, which would break the publish job.
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  publish:
+    name: Publish GitHub Release
+    needs: [verify, installers, macos, vscode-extension, docker]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Only the release files, by name: the backend tarball is an internal
+      # build step, and Docker's build record is not a downloadable file.
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: "{installers-*,desktop-*,server-*,vscode-extension}"
+          merge-multiple: true
+      - name: Checksums
+        working-directory: artifacts
+        run: |
+          ls -la
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: Zephyr Pin Configurator ${{ needs.verify.outputs.version }}
+          prerelease: ${{ needs.verify.outputs.prerelease == 'true' }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: artifacts/*
+          body: |
+            ## Downloads
+            The desktop app bundles its own backend: no Python needed.
+
+            | Platform | File |
+            |---|---|
+            | Windows installer (x64) | `PinConfigurator-Setup-${{ needs.verify.outputs.version }}-x64.exe` |
+            | Windows portable | `PinConfigurator-${{ needs.verify.outputs.version }}-portable.exe` |
+            | macOS (Intel / Apple silicon) | `PinConfigurator-${{ needs.verify.outputs.version }}-mac-*.dmg` |
+            | Ubuntu / Debian | `sudo apt install ./PinConfigurator-${{ needs.verify.outputs.version }}-linux-amd64.deb` |
+            | Fedora / openSUSE | `PinConfigurator-${{ needs.verify.outputs.version }}-linux-x86_64.rpm` |
+            | Arch Linux | `sudo pacman -U PinConfigurator-${{ needs.verify.outputs.version }}-linux-*.pacman` |
+            | Any Linux | `.AppImage` (`chmod +x` and run), `.tar.gz` |
+            | Headless server | `pin-configurator-server-${{ needs.verify.outputs.version }}-<os>-<arch>` archive, or `docker pull ghcr.io/${{ github.repository }}:${{ needs.verify.outputs.version }}` |
+            | VS Code extension | `pin-configurator-${{ needs.verify.outputs.version }}.vsix` (Extensions → … → Install from VSIX) |
+
+            One-line installs: `./install-linux.sh --release ${{ env.RELEASE_TAG }}` or `install-windows.bat -Tag ${{ env.RELEASE_TAG }}`.
+            Verify downloads with `SHA256SUMS.txt`.

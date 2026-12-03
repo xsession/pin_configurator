@@ -1,19 +1,38 @@
-const { app, BrowserWindow, dialog, shell } = require("electron");
+// Electron desktop shell for the Zephyr Pin Configurator.
+//
+// Installed builds start the frozen backend shipped in resources/backend
+// (built by scripts/build_backend.py): no Python needed. From a checkout
+// (`npm start` in electron/) it runs ../run.py with the project's virtualenv,
+// or python3/python from PATH.
+//
+// Each launch picks a free port and a random access token, so other local
+// programs and web pages cannot use the backend's file-writing API.
+//
+// Environment overrides:
+//   PIN_CONFIGURATOR_PORT     fixed port instead of a free one
+//   PIN_CONFIGURATOR_BACKEND  path to a backend executable to run instead
+//   PIN_CONFIGURATOR_PYTHON   python interpreter for checkout runs
+const { app, BrowserWindow, dialog, session, shell } = require("electron");
 const { spawn } = require("child_process");
+const crypto = require("crypto");
 const fs = require("fs");
 const http = require("http");
+const net = require("net");
 const path = require("path");
 
 const APP_ROOT = path.resolve(__dirname, "..");
 const BACKEND_HOST = "127.0.0.1";
-const BACKEND_PORT = Number.parseInt(process.env.PIN_CONFIGURATOR_PORT || "4124", 10);
-const BACKEND_URL = `http://${BACKEND_HOST}:${BACKEND_PORT}/`;
-const BACKEND_WAIT_TIMEOUT_MS = 30_000;
-const BACKEND_WAIT_STEP_MS = 500;
+const BACKEND_WAIT_TIMEOUT_MS = 60_000;
+const BACKEND_WAIT_STEP_MS = 300;
+const TOKEN_COOKIE = "pin_configurator_token";
+const BACKEND_EXE = process.platform === "win32" ? "pin-configurator-backend.exe" : "pin-configurator-backend";
 
 let mainWindow = null;
 let backendProcess = null;
+let backendUrl = null;
+let backendLog = "";
 let quitting = false;
+const apiToken = crypto.randomBytes(24).toString("hex");
 
 function fileExists(targetPath) {
   try {
@@ -23,21 +42,49 @@ function fileExists(targetPath) {
   }
 }
 
-function resolvePythonCommand() {
-  const venvPython = path.join(APP_ROOT, ".venv", "Scripts", "python.exe");
-  if (fileExists(venvPython)) {
-    return { command: venvPython, args: [] };
+function freePort() {
+  const fixed = Number.parseInt(process.env.PIN_CONFIGURATOR_PORT || "", 10);
+  if (Number.isInteger(fixed) && fixed > 0) {
+    return Promise.resolve(fixed);
   }
-  return { command: "python", args: [] };
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.unref();
+    server.on("error", reject);
+    server.listen(0, BACKEND_HOST, () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+  });
 }
 
-function requestOk(url) {
-  return new Promise((resolve) => {
-    const request = http.get(url, (response) => {
-      response.resume();
-      resolve(response.statusCode && response.statusCode >= 200 && response.statusCode < 500);
-    });
+// Returns { command, args, cwd } for the backend to run.
+function resolveBackend() {
+  if (process.env.PIN_CONFIGURATOR_BACKEND) {
+    return { command: process.env.PIN_CONFIGURATOR_BACKEND, args: [], cwd: undefined };
+  }
+  const bundled = app.isPackaged
+    ? path.join(process.resourcesPath, "backend", BACKEND_EXE)
+    : path.join(__dirname, "backend", BACKEND_EXE);
+  if (app.isPackaged || (fileExists(bundled) && process.env.PIN_CONFIGURATOR_USE_SOURCE !== "1")) {
+    return { command: bundled, args: [], cwd: path.dirname(bundled) };
+  }
+  const candidates = [
+    process.env.PIN_CONFIGURATOR_PYTHON,
+    path.join(APP_ROOT, ".venv", "Scripts", "python.exe"),
+    path.join(APP_ROOT, ".venv", "bin", "python"),
+  ].filter(Boolean);
+  const python =
+    candidates.find(fileExists) || (process.platform === "win32" ? "python" : "python3");
+  return { command: python, args: [path.join(APP_ROOT, "run.py")], cwd: APP_ROOT };
+}
 
+function requestHealth(url) {
+  return new Promise((resolve) => {
+    const request = http.get(new URL("api/health", url), (response) => {
+      response.resume();
+      resolve(response.statusCode === 200);
+    });
     request.on("error", () => resolve(false));
     request.setTimeout(2_000, () => {
       request.destroy();
@@ -49,7 +96,10 @@ function requestOk(url) {
 async function waitForBackend(url, timeoutMs) {
   const startedAt = Date.now();
   while (Date.now() - startedAt < timeoutMs) {
-    if (await requestOk(url)) {
+    if (!backendProcess) {
+      return false; // it exited: no point waiting
+    }
+    if (await requestHealth(url)) {
       return true;
     }
     await new Promise((resolve) => setTimeout(resolve, BACKEND_WAIT_STEP_MS));
@@ -61,7 +111,6 @@ function stopBackend() {
   if (!backendProcess || backendProcess.killed) {
     return;
   }
-
   try {
     backendProcess.kill();
   } catch {
@@ -69,54 +118,60 @@ function stopBackend() {
   }
 }
 
-function startBackend() {
-  if (backendProcess && !backendProcess.killed) {
-    return backendProcess;
-  }
+function keepLog(chunk, stream) {
+  stream.write(`[pin-configurator] ${chunk}`);
+  backendLog = (backendLog + chunk).slice(-4000);
+}
 
-  const python = resolvePythonCommand();
-  const runScript = path.join(APP_ROOT, "run.py");
-  const args = [
-    ...python.args,
-    runScript,
-    "--host",
-    BACKEND_HOST,
-    "--port",
-    String(BACKEND_PORT),
-    "--ui-path",
-    "/",
-  ];
+async function startBackend() {
+  const port = await freePort();
+  backendUrl = `http://${BACKEND_HOST}:${port}/`;
+  const backend = resolveBackend();
+  const dataDir = path.join(app.getPath("userData"), "data");
+  fs.mkdirSync(dataDir, { recursive: true });
 
-  backendProcess = spawn(python.command, args, {
-    cwd: APP_ROOT,
+  backendProcess = spawn(backend.command, [...backend.args, "--host", BACKEND_HOST, "--port", String(port), "--ui-path", "/"], {
+    cwd: backend.cwd,
     env: {
       ...process.env,
       PYTHONIOENCODING: "utf-8",
+      PIN_CONFIGURATOR_API_TOKEN: apiToken,
+      // Installed builds keep uploads, drafts and generated boards here;
+      // checkout runs keep using the checkout, as before.
+      ...(app.isPackaged ? { PIN_CONFIGURATOR_DATA_DIR: dataDir } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
     windowsHide: true,
   });
 
-  backendProcess.stdout.on("data", (chunk) => {
-    process.stdout.write(`[pin-configurator] ${chunk}`);
-  });
-  backendProcess.stderr.on("data", (chunk) => {
-    process.stderr.write(`[pin-configurator] ${chunk}`);
-  });
-  backendProcess.on("exit", (code) => {
-    if (!quitting && code !== 0 && mainWindow && !mainWindow.isDestroyed()) {
-      dialog.showErrorBox(
-        "Pin Configurator backend stopped",
-        `The Flask backend exited early with code ${code ?? "unknown"}.`,
-      );
-    }
+  backendProcess.stdout.on("data", (chunk) => keepLog(chunk, process.stdout));
+  backendProcess.stderr.on("data", (chunk) => keepLog(chunk, process.stderr));
+  backendProcess.on("error", (error) => {
+    keepLog(`${error.message}\n`, process.stderr);
     backendProcess = null;
   });
-
-  return backendProcess;
+  backendProcess.on("exit", (code) => {
+    backendProcess = null;
+    if (!quitting && mainWindow && !mainWindow.isDestroyed()) {
+      dialog.showErrorBox(
+        "Pin Configurator backend stopped",
+        `The backend exited with code ${code ?? "unknown"}.\n\n${backendLog.slice(-1500)}`,
+      );
+    }
+  });
 }
 
-function createMainWindow() {
+async function createMainWindow() {
+  // The backend requires the token; the window gets it as a cookie, so the
+  // web UI's requests carry it without any change.
+  await session.defaultSession.cookies.set({
+    url: backendUrl,
+    name: TOKEN_COOKIE,
+    value: apiToken,
+    httpOnly: true,
+    sameSite: "strict",
+  });
+
   mainWindow = new BrowserWindow({
     width: 1500,
     height: 980,
@@ -125,12 +180,15 @@ function createMainWindow() {
     backgroundColor: "#1e1e2e",
     autoHideMenuBar: true,
     title: "Zephyr Pin Configurator",
-    titleBarStyle: "hidden",
-    titleBarOverlay: {
-      color: "#161821",
-      symbolColor: "#edf1ff",
-      height: 34,
-    },
+    titleBarStyle: process.platform === "linux" ? "default" : "hidden",
+    titleBarOverlay:
+      process.platform === "linux"
+        ? false
+        : {
+            color: "#161821",
+            symbolColor: "#edf1ff",
+            height: 34,
+          },
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -139,10 +197,12 @@ function createMainWindow() {
   });
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith(BACKEND_URL) || url.startsWith(`http://${BACKEND_HOST}:${BACKEND_PORT}/`)) {
+    if (url.startsWith(backendUrl)) {
       return { action: "allow" };
     }
-    void shell.openExternal(url);
+    if (/^https?:\/\//i.test(url)) {
+      void shell.openExternal(url);
+    }
     return { action: "deny" };
   });
 
@@ -150,21 +210,28 @@ function createMainWindow() {
     mainWindow = null;
   });
 
-  void mainWindow.loadURL(BACKEND_URL);
+  await mainWindow.loadURL(backendUrl);
 }
 
 async function bootstrap() {
-  startBackend();
-  const ready = await waitForBackend(BACKEND_URL, BACKEND_WAIT_TIMEOUT_MS);
-  if (!ready) {
-    dialog.showErrorBox(
-      "Pin Configurator backend timeout",
-      `The backend did not become ready at ${BACKEND_URL} within ${BACKEND_WAIT_TIMEOUT_MS / 1000} seconds.`,
-    );
+  try {
+    await startBackend();
+  } catch (error) {
+    dialog.showErrorBox("Pin Configurator backend", `Could not start the backend: ${error.message}`);
     app.quit();
     return;
   }
-  createMainWindow();
+  const ready = await waitForBackend(backendUrl, BACKEND_WAIT_TIMEOUT_MS);
+  if (!ready) {
+    dialog.showErrorBox(
+      "Pin Configurator backend did not start",
+      `The backend did not answer at ${backendUrl} within ${BACKEND_WAIT_TIMEOUT_MS / 1000} seconds.\n\n${backendLog.slice(-1500)}`,
+    );
+    stopBackend();
+    app.quit();
+    return;
+  }
+  await createMainWindow();
 }
 
 const singleInstance = app.requestSingleInstanceLock();
@@ -195,7 +262,11 @@ app.on("before-quit", () => {
 });
 
 app.on("activate", () => {
-  if (!mainWindow) {
-    void bootstrap();
+  if (!mainWindow && app.isReady()) {
+    if (backendProcess && backendUrl) {
+      void createMainWindow();
+    } else {
+      void bootstrap();
+    }
   }
 });

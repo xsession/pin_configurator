@@ -43,10 +43,30 @@ def _print_banner(url: str, ui_path: str) -> None:
     print()
 
 
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def _serve(app, host: str, port: int, debug: bool) -> None:
+    """Serve with waitress when it is installed (installed app, server, Docker),
+    and with Flask's development server otherwise or with --debug."""
+    if not debug:
+        try:
+            from waitress import serve
+        except ImportError:
+            pass
+        else:
+            serve(app, host=host, port=port, threads=8)
+            return
+    app.run(host=host, port=port, debug=debug)
+
+
 def main() -> None:
+    from src.runtime_paths import app_version
+
     parser = argparse.ArgumentParser(description="Zephyr Pin Configurator")
-    parser.add_argument("--port", type=int, default=5100)
-    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {app_version()}")
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PIN_CONFIGURATOR_PORT", "5100")))
+    parser.add_argument("--host", default=os.environ.get("PIN_CONFIGURATOR_HOST", "127.0.0.1"))
     parser.add_argument("--debug", action="store_true")
     parser.add_argument(
         "--open",
@@ -58,7 +78,23 @@ def main() -> None:
         default=os.environ.get("PIN_CONFIGURATOR_UI_PATH", "/"),
         help="UI path to open in the browser (default: /)",
     )
+    parser.add_argument(
+        "--allow-unauthenticated",
+        action="store_true",
+        default=os.environ.get("PIN_CONFIGURATOR_ALLOW_UNAUTHENTICATED", "") == "1",
+        help="Listen on a network interface without PIN_CONFIGURATOR_API_TOKEN "
+             "(anyone who can reach the port can read and write files as this user)",
+    )
     args = parser.parse_args()
+
+    token = os.environ.get("PIN_CONFIGURATOR_API_TOKEN", "").strip()
+    if args.host not in _LOOPBACK_HOSTS and not token and not args.allow_unauthenticated:
+        parser.exit(
+            2,
+            f"Refusing to listen on {args.host} without an access token.\n"
+            "Set PIN_CONFIGURATOR_API_TOKEN (for example: openssl rand -hex 24), "
+            "or pass --allow-unauthenticated on a trusted network.\n",
+        )
 
     url = f"http://{args.host}:{args.port}"
     ui_path = args.ui_path if str(args.ui_path).startswith("/") else f"/{args.ui_path}"
@@ -71,7 +107,7 @@ def main() -> None:
 
     from server import app
 
-    app.run(host=args.host, port=args.port, debug=args.debug)
+    _serve(app, args.host, args.port, args.debug)
 
 
 if __name__ == "__main__":

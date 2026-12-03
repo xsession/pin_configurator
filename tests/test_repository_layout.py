@@ -18,17 +18,23 @@ _ALLOWED_ROOT_FILES = {
     ".gitignore",
     "COPILOT_INSTRUCTIONS.md",
     "Dockerfile",
+    "Dockerfile.dev",
     "LICENSE",
     "README.md",
     "VERSION",
     "build_install.bat",
     "build_install.py",
+    "install-linux.sh",
+    "install-windows.bat",
+    "install-windows.ps1",
     "pyproject.toml",
     "requirements.txt",
     "run.py",
     "server.py",
     "start.bat",
+    "start.sh",
     "start_electron.bat",
+    "start_electron.sh",
 }
 
 _REQUIRED_ROOT_DIRS = {
@@ -42,6 +48,8 @@ _REQUIRED_ROOT_DIRS = {
     "scripts",
     "tests",
     "testbench",
+    "installers",
+    "packaging",
 }
 
 _LEGACY_FLAT_MODULES = {

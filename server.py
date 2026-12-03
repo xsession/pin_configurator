@@ -49,6 +49,8 @@ from src.config_merge import merge_prj_conf
 from src.demo_app_generator import materialize_demo_app
 from src.dts_generator import ExternalDeviceConfig, PinAssignment, PeripheralConfig, generate
 from src.file_utils import atomic_write_text
+from src.runtime_paths import app_version, boards_dir as _boards_dir, data_dir as _data_dir
+from src.api_auth import install_token_auth
 from src.pdf_parser import parse_datasheet, DatasheetInfo
 from src.package_artifacts import (
     artifact_entries,
@@ -120,18 +122,29 @@ app = Flask(
 )
 app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024  # 100 MB upload limit
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+install_token_auth(app, os.environ.get("PIN_CONFIGURATOR_API_TOKEN"))
 
 log = logging.getLogger(__name__)
 
 # ── Upload / temp storage ─────────────────────────────────────────────
 
-_UPLOAD_DIR = _HERE / ".uploads"
-_UPLOAD_DIR.mkdir(exist_ok=True)
-_BOARD_EDITOR_DRAFT_DIR = _HERE / ".board-editor-drafts"
-_BOARD_EDITOR_DRAFT_DIR.mkdir(exist_ok=True)
+_UPLOAD_DIR = _data_dir() / ".uploads"
+_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+_BOARD_EDITOR_DRAFT_DIR = _data_dir() / ".board-editor-drafts"
+_BOARD_EDITOR_DRAFT_DIR.mkdir(parents=True, exist_ok=True)
 
 # In-memory store for parsed PDFs (session-scoped, keyed by job_id)
 _PARSED_JOBS: dict[str, dict] = {}
+
+@app.route("/api/health")
+def health():
+    """Liveness check for installers, containers and service managers."""
+    return jsonify({
+        "status": "ok",
+        "version": app_version(),
+        "auth": bool(app.config.get("PIN_CONFIGURATOR_AUTH")),
+    })
+
 
 # ── Board registry ────────────────────────────────────────────────────
 
@@ -2564,7 +2577,7 @@ def generate_package():
         pin_mux=original_info.pin_mux,
     )
 
-    boards_dir = _HERE / "boards"
+    boards_dir = _boards_dir()
     try:
         files = generate_board_files(
             info,
@@ -2632,7 +2645,7 @@ def generate_package():
 @app.route("/api/generated-packages")
 def list_generated_packages():
     """List all .py board definition files in the boards/ directory."""
-    boards_dir = _HERE / "boards"
+    boards_dir = _boards_dir()
     files = []
     for p in sorted(boards_dir.glob("*.py")):
         if p.name.startswith("_"):

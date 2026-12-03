@@ -35,6 +35,34 @@ The project is maintained independently in the `xsession/pin_configurator` repos
 - openFPGALoader for live FPGA probe detection, SRAM configuration, flash programming, and diagnostics
 - Vendor FPGA tools such as Vivado or Quartus when using generated vendor-native programming scripts
 
+## Install
+
+Prebuilt packages are attached to every [GitHub release](https://github.com/xsession/pin_configurator/releases). The desktop app bundles its own backend, so no Python is needed to run it.
+
+| Platform | How |
+|---|---|
+| Ubuntu / Debian, Fedora, Arch, any Linux | `./install-linux.sh --release` (picks the .deb, .rpm, .pacman or AppImage; `--user` for a no-sudo AppImage install) |
+| Windows | `install-windows.bat` (latest release, per-user, no admin), or run `PinConfigurator-Setup-<version>-x64.exe` |
+| macOS | `PinConfigurator-<version>-mac-<arch>.dmg` |
+| Headless server | `docker compose -f installers/server/docker-compose.yml up -d`, or the `pin-configurator-server-<version>-<os>-<arch>` archive |
+| VS Code | `pin-configurator-<version>.vsix` (Extensions → … → Install from VSIX) |
+
+The installers can also build from a checkout: `./install-linux.sh` or `install-windows.bat -Build`.
+
+### Headless server
+
+The server writes files for the user it runs as, so it refuses to listen on a network interface without an access token:
+
+```bash
+PIN_CONFIGURATOR_API_TOKEN=$(openssl rand -hex 24) docker compose -f installers/server/docker-compose.yml up -d
+# or, from an extracted server archive:
+installers/server/install-linux-service.sh --remote     # systemd user service with a generated token
+```
+
+Open the server in a browser and enter the token once; scripts send `Authorization: Bearer <token>`. `GET /api/health` needs no token. Settings: `PIN_CONFIGURATOR_HOST`, `PIN_CONFIGURATOR_PORT`, `PIN_CONFIGURATOR_API_TOKEN`, `PIN_CONFIGURATOR_DATA_DIR`. Put a TLS reverse proxy in front for remote use.
+
+Releasing and packaging are described in [docs/RELEASING.md](docs/RELEASING.md).
+
 ## Quick start
 
 Clone the standalone repository:
@@ -69,6 +97,13 @@ python run.py
 ```
 
 Open the URL printed by the launcher. The default Flask development URL is normally `http://127.0.0.1:5100/app`.
+
+On Linux and macOS, `./start.sh` does the same as `start.bat` below: it creates `.venv`, installs the requirements, asks once for the Zephyr paths (kept in `.pin_configurator_zephyr_env.sh`; `./start.sh --reset-zephyr` asks again) and opens the browser.
+
+```bash
+./start.sh
+./start.sh --port 5100 --no-open
+```
 
 On Windows, the bundled launcher can prepare the environment and start the application:
 
@@ -135,13 +170,18 @@ The extension build stages the React frontend and TypeScript backend runtime und
 
 ## Electron desktop application
 
-On Windows:
+From a checkout, on Windows / on Linux and macOS:
 
 ```bat
 start_electron.bat
 ```
 
-For direct Electron development, use the scripts defined in the `electron` package.
+```bash
+./start_electron.sh            # backend from source (.venv)
+./start_electron.sh --frozen   # backend frozen by scripts/build_backend.py
+```
+
+Installed builds run the PyInstaller-frozen backend from `resources/backend`, on a free port with a per-launch access token, and keep uploads, drafts and generated boards in the app's user-data folder. Packaging: [docs/RELEASING.md](docs/RELEASING.md).
 
 
 
@@ -229,7 +269,10 @@ pin_configurator/
 ├── backend_ts/            TypeScript backend and generated TS snapshots
 ├── web/                   Browser frontend and TypeScript sources
 ├── vscode-extension/      VS Code integration and synchronized runtime bundle
-├── electron/              Desktop wrapper
+├── electron/              Desktop wrapper and electron-builder configuration
+├── packaging/backend/     PyInstaller spec and entry point of the frozen backend
+├── installers/server/     Docker Compose, systemd and Windows Scheduled Task setup
+├── .github/workflows/     CI, installer and release pipelines
 ├── docs/                  User/dev docs, reports, notes, and generated-review evidence
 │   ├── reports/           Review, merge, verification, and completion reports
 │   └── notes/             Handoff notes and design templates
@@ -242,7 +285,9 @@ pin_configurator/
 ├── testbench/             Renode and Robot Framework integration
 ├── tests/                 Automated tests; manual checks live in tests/manual/
 ├── pyproject.toml         Python package metadata
-└── VERSION                Project version
+├── VERSION                Project version (scripts/sync_version.py keeps the others in step)
+├── Dockerfile             Headless server image (Dockerfile.dev: toolchain image)
+└── install-linux.sh       Desktop installer for Linux (install-windows.ps1/.bat: Windows)
 ```
 
 ## Generated artifacts

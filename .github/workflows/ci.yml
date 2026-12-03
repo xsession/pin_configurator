@@ -1,0 +1,155 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+
+jobs:
+  test:
+    name: Test (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Versions agree
+        run: python scripts/sync_version.py --check
+      - name: Test suite
+        run: python -m pytest -m "not browser"
+
+  cross-platform:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Runtime and packaging tests
+        run: python -m pytest tests/test_deploy_runtime.py tests/test_board_registry_runtime.py tests/test_repository_layout.py
+
+  lint-scripts:
+    name: Shell & workflow lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: |
+          shellcheck --severity=warning \
+            start.sh start_electron.sh install-linux.sh installers/server/install-linux-service.sh
+      - name: actionlint
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+          ./actionlint -color
+
+  package-linux:
+    name: Package smoke (frozen backend, server archive, desktop)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: electron/package-lock.json
+      - run: pip install -r requirements.txt pyinstaller
+      - name: Freeze the backend (includes a start-up smoke test)
+        run: python scripts/build_backend.py
+      - name: Server archive
+        run: python scripts/package_server.py
+      - name: Unpacked desktop app
+        working-directory: electron
+        run: |
+          npm ci --no-audit --no-fund
+          npx electron-builder --linux dir --publish never
+      - name: Packaged backend starts
+        run: |
+          backend="release/linux-unpacked/resources/backend/pin-configurator-backend"
+          PIN_CONFIGURATOR_PORT=14299 PIN_CONFIGURATOR_DATA_DIR="$RUNNER_TEMP/pc-data" "$backend" &
+          for _ in $(seq 1 60); do curl -fsS http://127.0.0.1:14299/api/health && exit 0; sleep 0.5; done
+          echo "packaged backend did not start" >&2; exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-archive
+          path: release/pin-configurator-server-*.tar.gz
+          retention-days: 7
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: pin-configurator:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Container needs a token and serves the API with it
+        run: |
+          if docker run --rm pin-configurator:ci; then echo "::error::started without a token"; exit 1; fi
+          docker run -d --name pc -p 5100:5100 -e PIN_CONFIGURATOR_API_TOKEN=ci-token pin-configurator:ci
+          for _ in $(seq 1 60); do curl -fsS http://127.0.0.1:5100/api/health && break; sleep 0.5; done
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5100/api/boards)
+          test "$code" = 401
+          curl -fsS -H 'Authorization: Bearer ci-token' http://127.0.0.1:5100/api/boards > /dev/null
+          docker logs pc
+
+  vscode-extension:
+    name: VS Code extension (.vsix)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm ci --no-audit --no-fund
+        working-directory: backend_ts
+      - run: npm ci --no-audit --no-fund && npm run package:vsix
+        working-directory: vscode-extension
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vscode-extension
+          path: vscode-extension/dist/*.vsix
+          retention-days: 7

@@ -63,3 +63,10 @@ west/.west/
 Thumbs.db
 
 .pin_configurator_zephyr_env.bat
+
+# Packaging output (scripts/build_backend.py, electron-builder, release scripts)
+electron/backend/
+electron/node_modules/
+release/
+.pin_configurator_zephyr_env.sh
+.venv-build/

@@ -1,0 +1,330 @@
+name: Installers
+
+# Builds the desktop installers for Windows and Linux (deb, pacman, rpm,
+# AppImage, tar.gz) and the headless server archives, then installs each
+# desktop package on a clean system, checks that the installed backend starts,
+# and uninstalls it again.
+#
+# - Run it by hand from the Actions tab ("Run workflow") to get installers for
+#   any branch or tag as build artifacts, without publishing a release.
+# - release.yml calls it for every release; the release publishes the files.
+# - Pull requests that touch the packaging run it too.
+#
+# The backend is frozen with PyInstaller on each OS (no Python needed on the
+# target). Windows builds are Authenticode-signed when WIN_CSC_LINK /
+# WIN_CSC_KEY_PASSWORD exist (pass `secrets: inherit` when calling).
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or commit to build (empty: the selected branch)"
+        required: false
+        default: ""
+  workflow_call:
+    inputs:
+      ref:
+        description: "Branch, tag or commit to build"
+        required: false
+        type: string
+        default: ""
+  pull_request:
+    paths:
+      - electron/**
+      - packaging/**
+      - installers/**
+      - scripts/build_backend.py
+      - scripts/package_server.py
+      - requirements.txt
+      - install-linux.sh
+      - install-windows.ps1
+      - .github/workflows/installers.yml
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+  # A smoke-test port, away from the app's own range.
+  TEST_PORT: "14299"
+
+jobs:
+  backend-linux:
+    name: Freeze backend (Linux x64)
+    runs-on: ubuntu-latest
+    # Build against an old glibc (Debian 11: 2.31): a frozen Python built on a
+    # newer system does not start on older ones (Ubuntu 22.04 has 2.35).
+    container: python:3.12-bullseye
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - run: pip install -r requirements.txt pyinstaller
+      - name: Freeze (includes a start-up smoke test)
+        run: python scripts/build_backend.py --no-electron
+      - name: Server archive
+        run: python scripts/package_server.py
+      # Artifacts lose the executable bit: ship the frozen folder as a tarball.
+      - run: tar -C build/backend/dist -czf backend-linux-x64.tar.gz pin-configurator-backend
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-linux-x64
+          if-no-files-found: error
+          path: backend-linux-x64.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-linux-x64
+          if-no-files-found: error
+          path: release/pin-configurator-server-*.tar.gz
+
+  linux:
+    name: Build Linux (deb, pacman, rpm, AppImage)
+    needs: backend-linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: electron/package-lock.json
+      - name: Packaging tools
+        # rpm for the .rpm, libarchive-tools (bsdtar) and zstd for the Arch package.
+        run: sudo apt-get update && sudo apt-get install -y rpm libarchive-tools zstd
+      - uses: actions/download-artifact@v4
+        with:
+          name: backend-linux-x64
+      - run: |
+          mkdir -p electron/backend
+          tar -C electron/backend --strip-components=1 -xzf backend-linux-x64.tar.gz
+          test -x electron/backend/pin-configurator-backend
+      - name: Build packages
+        working-directory: electron
+        run: |
+          npm ci --no-audit --no-fund
+          npx electron-builder --linux --x64 --publish never
+      - name: List packages
+        run: ls -la release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-linux
+          if-no-files-found: error
+          path: |
+            release/*.AppImage
+            release/*.deb
+            release/*.rpm
+            release/*.pacman
+            release/PinConfigurator-*.tar.gz
+            release/latest-linux*.yml
+
+  windows:
+    name: Build Windows (NSIS x64, portable)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: electron/package-lock.json
+      - run: pip install -r requirements.txt pyinstaller
+      - name: Freeze the backend (includes a start-up smoke test)
+        run: python scripts/build_backend.py
+      - name: Server archive
+        run: python scripts/package_server.py
+      - name: Build installers
+        shell: bash
+        working-directory: electron
+        env:
+          CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: |
+          if [ -z "${CSC_LINK:-}" ]; then
+            unset CSC_LINK CSC_KEY_PASSWORD
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+          fi
+          npm ci --no-audit --no-fund
+          npx electron-builder --win --publish never
+      - name: List installers
+        shell: bash
+        run: ls -la release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-windows
+          if-no-files-found: error
+          path: |
+            release/*.exe
+            release/latest*.yml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-windows-x64
+          if-no-files-found: error
+          path: release/pin-configurator-server-*.zip
+
+  test-deb:
+    name: Install on ${{ matrix.image }}
+    needs: linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:22.04", "ubuntu:24.04", "debian:12"]
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installers-linux
+          path: pkg
+      - name: Install the .deb (apt resolves the dependencies)
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y curl
+          apt-get install -y ./pkg/*-amd64.deb
+          dpkg -s pin-configurator | grep -E '^(Package|Version|Status):'
+      - name: Installed files are in place
+        run: |
+          test -x "/opt/Pin Configurator/pin-configurator"
+          test -L /usr/bin/pin-configurator
+          test -x "/opt/Pin Configurator/resources/backend/pin-configurator-backend"
+          test -f /usr/share/applications/pin-configurator.desktop
+      - name: Installed backend starts
+        shell: bash
+        run: |
+          backend="/opt/Pin Configurator/resources/backend/pin-configurator-backend"
+          PIN_CONFIGURATOR_PORT="$TEST_PORT" PIN_CONFIGURATOR_DATA_DIR=/tmp/pc-data "$backend" > /tmp/backend.log 2>&1 &
+          pid=$!
+          for _ in $(seq 1 60); do
+            if curl -fsS "http://127.0.0.1:$TEST_PORT/api/health"; then echo; curl -fsS "http://127.0.0.1:$TEST_PORT/api/boards" > /dev/null; exit 0; fi
+            kill -0 "$pid" 2>/dev/null || break   # it exited: no point waiting
+            sleep 0.5
+          done
+          cat /tmp/backend.log
+          # Also as annotations, which can be read without signing in to GitHub.
+          head -n 30 /tmp/backend.log | sed 's/^/::error title=Backend log::/'
+          echo "::error::the installed backend did not start"; exit 1
+      - name: Uninstall removes it
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get remove -y pin-configurator
+          test ! -e /usr/bin/pin-configurator
+          test ! -e "/opt/Pin Configurator/pin-configurator"
+
+  test-rpm:
+    name: Install on Fedora
+    needs: linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: fedora:latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installers-linux
+          path: pkg
+      - name: Install the .rpm (dnf resolves the dependencies)
+        run: |
+          dnf install -y ./pkg/*.x86_64.rpm || dnf install -y ./pkg/*.rpm
+          rpm -qi pin-configurator | grep -E '^(Name|Version)'
+      - name: Installed backend starts
+        shell: bash
+        run: |
+          test -x "/opt/Pin Configurator/pin-configurator"
+          backend="/opt/Pin Configurator/resources/backend/pin-configurator-backend"
+          PIN_CONFIGURATOR_PORT="$TEST_PORT" PIN_CONFIGURATOR_DATA_DIR=/tmp/pc-data "$backend" > /tmp/backend.log 2>&1 &
+          for _ in $(seq 1 60); do curl -fsS "http://127.0.0.1:$TEST_PORT/api/health" && exit 0; sleep 0.5; done
+          cat /tmp/backend.log; echo "::error::the installed backend did not start"; exit 1
+      - name: Uninstall removes it
+        run: |
+          dnf remove -y pin-configurator
+          test ! -e "/opt/Pin Configurator/pin-configurator"
+
+  test-arch:
+    name: Install on Arch Linux
+    needs: linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: archlinux:latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installers-linux
+          path: pkg
+      - name: Install the package (pacman resolves the dependencies)
+        run: |
+          pacman -Syu --noconfirm --needed curl
+          pacman -U --noconfirm pkg/*.pacman
+          pacman -Qi pin-configurator | grep -E '^(Name|Version|Depends On)'
+      - name: Installed backend starts
+        shell: bash
+        run: |
+          test -x "/opt/Pin Configurator/pin-configurator"
+          backend="/opt/Pin Configurator/resources/backend/pin-configurator-backend"
+          PIN_CONFIGURATOR_PORT="$TEST_PORT" PIN_CONFIGURATOR_DATA_DIR=/tmp/pc-data "$backend" > /tmp/backend.log 2>&1 &
+          for _ in $(seq 1 60); do curl -fsS "http://127.0.0.1:$TEST_PORT/api/health" && exit 0; sleep 0.5; done
+          cat /tmp/backend.log; echo "::error::the installed backend did not start"; exit 1
+      - name: Uninstall removes it
+        run: |
+          pacman -R --noconfirm pin-configurator
+          test ! -e "/opt/Pin Configurator/pin-configurator"
+
+  test-windows:
+    name: Install on Windows
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installers-windows
+          path: pkg
+      - name: Silent per-user install
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem pkg -Filter 'PinConfigurator-Setup-*-x64.exe' | Select-Object -First 1
+          if (-not $setup) { throw "no x64 setup in the artifact" }
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "setup exited with $($p.ExitCode)" }
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\Pin Configurator'
+          if (-not (Test-Path (Join-Path $dir 'Pin Configurator.exe'))) { throw "Pin Configurator.exe is not in $dir" }
+          "PC_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Installed backend starts
+        shell: pwsh
+        run: |
+          $env:PIN_CONFIGURATOR_PORT = $env:TEST_PORT
+          $env:PIN_CONFIGURATOR_DATA_DIR = Join-Path $env:RUNNER_TEMP 'pc-data'
+          $backend = Join-Path $env:PC_DIR 'resources\backend\pin-configurator-backend.exe'
+          $log = Join-Path $env:RUNNER_TEMP 'backend.log'
+          $proc = Start-Process -FilePath $backend -PassThru -NoNewWindow -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+          for ($i = 0; $i -lt 60; $i++) {
+            try { $r = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$($env:TEST_PORT)/api/health"; if ($r.StatusCode -eq 200) { $r.Content; Stop-Process -Id $proc.Id -Force; exit 0 } } catch { }
+            Start-Sleep -Milliseconds 500
+          }
+          Get-Content $log, "$log.err" -ErrorAction SilentlyContinue
+          throw "the installed backend did not start"
+      - name: Silent uninstall removes it
+        shell: pwsh
+        run: |
+          $uninstaller = Join-Path $env:PC_DIR 'Uninstall Pin Configurator.exe'
+          if (-not (Test-Path $uninstaller)) { throw "no uninstaller at $uninstaller" }
+          $p = Start-Process -FilePath $uninstaller -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "uninstall exited with $($p.ExitCode)" }
+          # The NSIS uninstaller finishes in a copy of itself; give it a moment.
+          $exe = Join-Path $env:PC_DIR 'Pin Configurator.exe'
+          for ($i = 0; $i -lt 60 -and (Test-Path $exe); $i++) { Start-Sleep -Seconds 1 }
+          if (Test-Path $exe) { throw "Pin Configurator.exe is still installed" }

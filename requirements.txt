@@ -4,6 +4,7 @@
 # Core web framework
 flask>=3.0.0
 werkzeug>=3.0.0
+waitress>=3.0.0
 
 # PDF parsing (datasheet parser)
 pdfplumber>=0.10.0
