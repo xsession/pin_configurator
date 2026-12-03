@@ -1,5 +1,6 @@
 from .mspm0g3507_48qfp import build_mspm0g3507_48qfp
 from .lp_mspm0g3507 import build_lp_mspm0g3507
+from .lp_mspm0c1104 import build_lp_mspm0c1104
 from .rpi_pico import build_rpi_pico
 
 from .stm32l476_lqfp64 import build_stm32l476_lqfp64
@@ -30,6 +31,7 @@ from .stm32f411_lqfp64 import build_stm32f411_lqfp64
 BOARDS = {
     "mspm0g3507": build_mspm0g3507_48qfp,
     "lp_mspm0g3507": build_lp_mspm0g3507,
+    "lp_mspm0c1104": build_lp_mspm0c1104,
     "rpi_pico": build_rpi_pico,
     "stm32l476_lqfp64": build_stm32l476_lqfp64,
     "stm32l476_wlcsp72": build_stm32l476_wlcsp72,
