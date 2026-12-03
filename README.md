@@ -14,7 +14,7 @@ The project is maintained independently in the `xsession/pin_configurator` repos
 
 - Interactive pin assignment and conflict detection
 - Zephyr devicetree overlay and `prj.conf` generation
-- Zephyr, Arduino, PlatformIO, and bare-metal export targets
+- Zephyr, Arduino, PlatformIO, bare-metal and TI SysConfig (MSPM0) export targets
 - MCU datasheet parsing and board-package generation
 - Peripheral, clock-tree, and Kconfig module configuration
 - Existing overlay and Zephyr-project import
@@ -303,7 +303,15 @@ Depending on the selected workflow, the configurator can generate:
 - state-machine C/Arduino/Python/JavaScript/Java and diagram outputs
 - Arduino CLI sketches
 - PlatformIO projects
-- bare-metal pin configuration files
+- bare-metal (Zephyr-free) code on the vendor SDKs (`baremetal/`, see `src/baremetal_codegen.py`):
+  MSPM0 DriverLib, RP2040 pico-sdk and STM32L4/F4 Cube HAL. `pin_config_apply()` sets up the assigned
+  pins and peripherals. Pick the scope in the output panel, or send `target_options.baremetal.scope`:
+  `project` (default) adds `main.c`, a CMake project, the toolchain file and, for STM32, a linker script;
+  `init` writes only the init code. The projects find the SDK through `MSPM0_SDK_PATH`, `PICO_SDK_PATH`,
+  `STM32CUBE_L4_PATH` or `STM32CUBE_F4_PATH`. Other boards get a generic pin table.
+- TI SysConfig projects for MSPM0 (`ti-sysconfig/`): a `.syscfg` file to open in SysConfig, plus the
+  `ti_msp_dl_config.c/h` DriverLib start-up code (`SYSCFG_DL_init()`), checked against TI's device data
+  (see `src/ti_sysconfig.py`; `scripts/maintenance/extract_mspm0_pinmux.py` refreshes the pin table)
 - simulation and testbench assets
 - FPGA bring-up bundles with programmer scripts, manifests, smoke-test HDL, and constraints
 

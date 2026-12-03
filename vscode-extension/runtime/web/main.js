@@ -1241,6 +1241,25 @@ function arduinoRenderTargetStatus() {
   status.textContent = `${arduinoText}. ${pioText}.`;
 }
 
+// Bare-metal output: a full vendor-SDK project, or only the init code.
+const BAREMETAL_SCOPE_KEY = "zpincfg_baremetal_scope";
+
+function baremetalScope() {
+  const select = $("#baremetalScope");
+  const value = select?.value || localStorage.getItem(BAREMETAL_SCOPE_KEY) || "project";
+  return value === "init" ? "init" : "project";
+}
+
+function initBaremetalScope() {
+  const select = $("#baremetalScope");
+  if (!select) return;
+  select.value = baremetalScope();
+  select.addEventListener("change", () => {
+    localStorage.setItem(BAREMETAL_SCOPE_KEY, baremetalScope());
+    if (Object.keys(generatedTargets || {}).length) generateOutput();
+  });
+}
+
 function arduinoTargetOptions() {
   const fqbn = $("#arduinoFqbn")?.value.trim() || arduinoWorkspaceState.arduinoFqbn || "";
   const platform = $("#platformioPlatform")?.value.trim() || arduinoWorkspaceState.platformioPlatform || "";
@@ -1256,6 +1275,7 @@ function arduinoTargetOptions() {
 
   const options = {};
   if (fqbn) options.arduino = { fqbn };
+  options.baremetal = { scope: baremetalScope() };
   if (platform || board || framework || monitorSpeed) {
     options.platformio = {};
     if (platform) options.platformio.platform = platform;
@@ -2008,7 +2028,7 @@ function collectGeneratedFileEntries() {
     });
   });
 
-  for (const target of ["arduino", "platformio", "baremetal"]) {
+  for (const target of ["arduino", "platformio", "baremetal", "ti-sysconfig"]) {
     const targetFiles = generatedTargets[target] || {};
     Object.keys(targetFiles).sort().forEach((filename) => {
       files.push({
@@ -2031,6 +2051,7 @@ function detectGeneratedFileLanguage(path) {
   if (lowerPath.endsWith(".slint")) return "plaintext";
   if (lowerPath.endsWith(".md")) return "markdown";
   if (lowerPath.endsWith(".json")) return "json";
+  if (lowerPath.endsWith(".syscfg")) return "javascript";
   if (lowerPath.endsWith(".yaml") || lowerPath.endsWith(".yml")) return "yaml";
   if (lowerPath.endsWith(".conf") || lowerPath.endsWith(".ini") || lowerPath.endsWith("prj.conf")) return "ini";
   if (lowerPath.endsWith(".kicad_mod")) return "kicad footprint";
@@ -2047,6 +2068,7 @@ function generatedFileGroupLabel(path) {
   if (normalized.startsWith("frameworks/")) return "Embedded GUI Frameworks";
   if (normalized.startsWith("arduino/")) return "Arduino";
   if (normalized.startsWith("baremetal/")) return "Bare Metal";
+  if (normalized.startsWith("ti-sysconfig/")) return "TI SysConfig";
   return "Generated";
 }
 
@@ -8214,7 +8236,7 @@ async function generateOutput() {
       assignments: assignments,
       peripherals: periphs,
       external_devices: selectedExternalDevices(),
-      targets: ["zephyr", "arduino", "platformio", "baremetal"],
+      targets: ["zephyr", "arduino", "platformio", "baremetal", "ti-sysconfig"],
       target_options: arduinoTargetOptions(),
     }),
   });
@@ -8238,7 +8260,15 @@ async function generateOutput() {
 
   showOutput(activeTab);
   outputBar.classList.remove("collapsed");
-  toast("Generated Zephyr, Arduino, PlatformIO, and bare-metal outputs");
+  const bmMeta = generatedTargetMeta.baremetal || {};
+  const bmNote = bmMeta.sdk ? ` Bare metal: ${bmMeta.sdk} ${bmMeta.scope === "init" ? "init code" : "project"}.` : "";
+  const tiMeta = generatedTargetMeta["ti-sysconfig"] || {};
+  const tiNotes = tiMeta.warnings?.length
+    ? ` (${tiMeta.warnings.length} TI SysConfig note${tiMeta.warnings.length > 1 ? "s" : ""} in ti-sysconfig/README.md)`
+    : "";
+  toast((tiMeta.buildable
+    ? `Generated Zephyr, Arduino, PlatformIO, bare-metal and TI SysConfig outputs${tiNotes}`
+    : "Generated Zephyr, Arduino, PlatformIO, and bare-metal outputs") + bmNote);
 }
 
 // ── Output bar ───────────────────────────────────────────────────────
@@ -8765,6 +8795,7 @@ document.addEventListener("DOMContentLoaded", () => {
   installPinMobileNavigation();
   activateAppTab(document.getElementById("appTabSelect")?.value || "modules");
   loadBoardList();
+  initBaremetalScope();
   initBoardEditor();
   lvglInit();
   protocolInit();

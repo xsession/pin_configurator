@@ -112,6 +112,8 @@ const BOARD_BUILD_PROFILES: Record<string, TargetOptions> = {
 };
 
 const SUPPORTED_TARGETS = ['zephyr', 'arduino', 'platformio', 'baremetal'] as const;
+// Accepted so the shared web UI can ask for it, but generated only by the Python backend.
+const PYTHON_ONLY_TARGETS = ['ti-sysconfig'];
 
 function normalizeTargets(targets: string[] | undefined): string[] {
   const requested = targets === undefined ? [...SUPPORTED_TARGETS] : targets;
@@ -119,7 +121,7 @@ function normalizeTargets(targets: string[] | undefined): string[] {
   for (const raw of requested) {
     const target = String(raw ?? '').trim().toLowerCase();
     if (!target) continue;
-    if (!SUPPORTED_TARGETS.includes(target as (typeof SUPPORTED_TARGETS)[number])) {
+    if (!SUPPORTED_TARGETS.includes(target as (typeof SUPPORTED_TARGETS)[number]) && !PYTHON_ONLY_TARGETS.includes(target)) {
       throw new Error(`Unsupported output target ${JSON.stringify(raw)}; supported targets: ${SUPPORTED_TARGETS.join(', ')}`);
     }
     if (!normalized.includes(target)) normalized.push(target);
@@ -570,6 +572,14 @@ export function generateOverlay(
   if (requestedTargets.includes('baremetal')) {
     generatedTargets.baremetal = generateBaremetalOutput(assignments, peripherals, boardName);
     targetMeta.baremetal = { buildable: false, reason: 'MCU-specific startup/register glue is required' };
+  }
+
+  if (requestedTargets.includes('ti-sysconfig')) {
+    generatedTargets['ti-sysconfig'] = {};
+    targetMeta['ti-sysconfig'] = {
+      buildable: false,
+      reason: 'TI SysConfig export is available in the desktop app and the Python server, not in this backend yet',
+    };
   }
 
   return {

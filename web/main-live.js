@@ -1111,7 +1111,7 @@ function collectGeneratedFileEntries() {
     });
   });
 
-  for (const target of ["arduino", "platformio", "baremetal"]) {
+  for (const target of ["arduino", "platformio", "baremetal", "ti-sysconfig"]) {
     const targetFiles = generatedTargets[target] || {};
     Object.keys(targetFiles).sort().forEach((filename) => {
       files.push({
@@ -1150,6 +1150,7 @@ function generatedFileGroupLabel(path) {
   if (normalized.startsWith("frameworks/")) return "Embedded GUI Frameworks";
   if (normalized.startsWith("arduino/")) return "Arduino";
   if (normalized.startsWith("baremetal/")) return "Bare Metal";
+  if (normalized.startsWith("ti-sysconfig/")) return "TI SysConfig";
   return "Generated";
 }
 

@@ -12,6 +12,7 @@ from .board_registry_runtime import load_boards
 
 BOARDS = load_boards()
 from .dts_generator import ExternalDeviceConfig, PinAssignment, PeripheralConfig, generate
+from .ti_sysconfig import with_board_options
 from .file_utils import atomic_write_text
 from .overlay_parser import ImportResult, import_result_to_json, parse_import
 
@@ -199,7 +200,7 @@ def generate_from_import(
         board_name=board.board,
         targets=targets,
         external_devices=device_configs,
-        target_options=target_options,
+        target_options=with_board_options(target_options, board),
     )
     return generated
 

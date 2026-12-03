@@ -813,6 +813,24 @@ svg.chip-svg .bga-label {
   padding: 8px;
   box-sizing: border-box;
 }
+.output-files-scope {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--fg-dim);
+}
+.output-files-scope select {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--fg);
+  font-size: 12px;
+}
 .output-files-search {
   width: 100%;
   margin: 0 0 8px;
@@ -6220,6 +6238,13 @@ input[type="checkbox"], input[type="radio"] {
     <pre id="outputPre">Click "Generate" to see the DTS overlay.</pre>
     <div class="output-files-view" id="outputFilesView" hidden>
       <div class="output-files-sidebar">
+        <label class="output-files-scope" for="baremetalScope" title="What the bare-metal (vendor SDK, no Zephyr) output contains">
+          <span>Bare metal</span>
+          <select id="baremetalScope">
+            <option value="project">Full project</option>
+            <option value="init">Init code only</option>
+          </select>
+        </label>
         <input class="output-files-search" id="outputFilesSearch" type="search" placeholder="Filter generated files" aria-label="Filter generated files">
         <div id="outputFilesList"></div>
       </div>

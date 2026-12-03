@@ -143,7 +143,7 @@ _BOARD_BUILD_PROFILES: dict[str, dict[str, dict[str, str]]] = {
     },
 }
 
-SUPPORTED_TARGETS = ("zephyr", "arduino", "platformio", "baremetal")
+SUPPORTED_TARGETS = ("zephyr", "arduino", "platformio", "baremetal", "ti-sysconfig")
 
 
 def _normalize_targets(targets: Optional[list[str]]) -> list[str]:
@@ -804,8 +804,31 @@ def generate(
         }
 
     if "baremetal" in requested_targets:
-        generated_targets["baremetal"] = _generate_baremetal_output(assignments, peripherals, board_name)
-        target_meta["baremetal"] = {"buildable": False, "reason": "MCU-specific startup/register glue is required"}
+        from .baremetal_codegen import generate_baremetal
+
+        vendor = generate_baremetal(assignments, board_name, (target_options or {}).get("baremetal", {}))
+        if vendor is not None:
+            generated_targets["baremetal"], target_meta["baremetal"] = vendor
+        else:
+            generated_targets["baremetal"] = _generate_baremetal_output(assignments, peripherals, board_name)
+            target_meta["baremetal"] = {
+                "buildable": False,
+                "reason": "No vendor-SDK generator for this board; MCU-specific startup/register glue is required",
+            }
+
+    if "ti-sysconfig" in requested_targets:
+        from .ti_sysconfig import generate_ti_sysconfig
+
+        ti_options = (target_options or {}).get("ti-sysconfig", {})
+        files, meta = generate_ti_sysconfig(
+            assignments,
+            board_name,
+            soc=ti_options.get("soc", ""),
+            package=ti_options.get("package", ""),
+            pin_count=int(ti_options.get("pin_count") or 0),
+        )
+        generated_targets["ti-sysconfig"] = files
+        target_meta["ti-sysconfig"] = meta
 
     return GeneratedOutput(
         overlay=overlay,

@@ -48,6 +48,7 @@ BOARDS = load_boards()
 from src.config_merge import merge_prj_conf
 from src.demo_app_generator import materialize_demo_app
 from src.dts_generator import ExternalDeviceConfig, PinAssignment, PeripheralConfig, generate
+from src.ti_sysconfig import with_board_options
 from src.file_utils import atomic_write_text
 from src.runtime_paths import app_version, boards_dir as _boards_dir, data_dir as _data_dir
 from src.api_auth import install_token_auth
@@ -1736,7 +1737,7 @@ def generate_overlay():
     board = _find_board(body.get("board_id") or body.get("board", ""))
     targets = body.get("targets")
     if targets is None:
-        targets = ["zephyr", "arduino", "platformio", "baremetal"]
+        targets = ["zephyr", "arduino", "platformio", "baremetal", "ti-sysconfig"]
     if not isinstance(targets, list):
         return jsonify({"error": "targets must be an array"}), 400
     raw_target_options = body.get("target_options") or {}
@@ -1751,6 +1752,8 @@ def generate_overlay():
             for key, value in options.items()
             if value is not None and str(value).strip()
         }
+    # The TI SysConfig export needs the exact device and package.
+    target_options = with_board_options(target_options, board)
 
     assignments = [
         PinAssignment(

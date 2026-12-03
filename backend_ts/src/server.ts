@@ -407,7 +407,8 @@ async function deleteBoardEditorDraft(rootDir: string, filenameValue: string): P
 
 async function resolveBoardByName(rootDir: string, boardName: string): Promise<unknown | null> {
   const boards = await listBoards(rootDir);
-  const summary = boards.find((board) => board.id === boardName || board.board === boardName);
+  // A registry id wins over a board name that several boards may share.
+  const summary = boards.find((board) => board.id === boardName) ?? boards.find((board) => board.board === boardName);
   if (!summary) {
     return null;
   }
@@ -502,7 +503,7 @@ function parseGenerateBody(body: Record<string, unknown>): {
   }
   const targetsValue = Array.isArray(body.targets) ? body.targets : ['zephyr', 'arduino', 'platformio', 'baremetal'];
   const targets = targetsValue.map((target) => String(target).trim().toLowerCase()).filter(Boolean);
-  const supportedTargets = new Set(['zephyr', 'arduino', 'platformio', 'baremetal']);
+  const supportedTargets = new Set(['zephyr', 'arduino', 'platformio', 'baremetal', 'ti-sysconfig']);
   const unknownTarget = targets.find((target) => !supportedTargets.has(target));
   if (unknownTarget) {
     throw new HttpError(400, `Unsupported output target '${unknownTarget}'`);

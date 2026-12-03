@@ -31,6 +31,24 @@
         {
           "function_id": 2,
           "pincm": 1,
+          "name": "UART0_TX",
+          "peripheral": "uart0",
+          "signal": "tx",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 1,
+          "name": "I2C0_SDA",
+          "peripheral": "i2c0",
+          "signal": "sda",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 1,
           "name": "TIMA0_CCP0",
           "peripheral": "tima0",
           "signal": "ccp0",
@@ -38,30 +56,12 @@
           "zephyr_pinmux": ""
         },
         {
-          "function_id": 3,
+          "function_id": 6,
           "pincm": 1,
-          "name": "TIMG8_CCP0",
+          "name": "TIMG8_CCP1",
           "peripheral": "timg8",
-          "signal": "ccp0",
+          "signal": "ccp1",
           "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 4,
-          "pincm": 1,
-          "name": "SPI0_CS2",
-          "peripheral": "spi0",
-          "signal": "cs2",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 5,
-          "pincm": 1,
-          "name": "UART0_CTS",
-          "peripheral": "uart0",
-          "signal": "cts",
-          "direction": "in",
           "zephyr_pinmux": ""
         }
       ]
@@ -87,14 +87,32 @@
         {
           "function_id": 2,
           "pincm": 2,
-          "name": "TIMA0_CCP0_C",
-          "peripheral": "tima0",
-          "signal": "ccp0_cmpl",
-          "direction": "out",
+          "name": "UART0_RX",
+          "peripheral": "uart0",
+          "signal": "rx",
+          "direction": "in",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 3,
+          "pincm": 2,
+          "name": "I2C0_SCL",
+          "peripheral": "i2c0",
+          "signal": "scl",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 2,
+          "name": "TIMA0_CCP1",
+          "peripheral": "tima0",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
           "pincm": 2,
           "name": "TIMG8_IDX",
           "peripheral": "timg8",
@@ -103,29 +121,11 @@
           "zephyr_pinmux": ""
         },
         {
-          "function_id": 4,
-          "pincm": 2,
-          "name": "SPI0_CS3",
-          "peripheral": "spi0",
-          "signal": "cs3",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 5,
-          "pincm": 2,
-          "name": "UART0_RTS",
-          "peripheral": "uart0",
-          "signal": "rts",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
           "function_id": 7,
           "pincm": 2,
-          "name": "COMP0_OUT",
-          "peripheral": "comp0",
-          "signal": "out",
+          "name": "TIMG8_CCP0",
+          "peripheral": "timg8",
+          "signal": "ccp0",
           "direction": "out",
           "zephyr_pinmux": ""
         }
@@ -133,6 +133,175 @@
     },
     {
       "number": 3,
+      "name": "PA28",
+      "port": "A",
+      "gpio_num": 28,
+      "kind": "io",
+      "side": "left",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 3,
+          "name": "GPIOA28",
+          "peripheral": "gpioa",
+          "signal": "28",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 3,
+          "name": "UART0_TX",
+          "peripheral": "uart0",
+          "signal": "tx",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 3,
+          "name": "I2C0_SDA",
+          "peripheral": "i2c0",
+          "signal": "sda",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 3,
+          "name": "TIMA0_CCP3",
+          "peripheral": "tima0",
+          "signal": "ccp3",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 3,
+          "name": "TIMG7_CCP0",
+          "peripheral": "timg7",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 3,
+          "name": "TIMA1_CCP0",
+          "peripheral": "tima1",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "name": "NRST",
+      "port": "",
+      "gpio_num": -1,
+      "kind": "special",
+      "side": "left",
+      "default_function": "NRST",
+      "alt_functions": []
+    },
+    {
+      "number": 5,
+      "name": "PA31",
+      "port": "A",
+      "gpio_num": 31,
+      "kind": "io",
+      "side": "left",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 6,
+          "name": "GPIOA31",
+          "peripheral": "gpioa",
+          "signal": "31",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 6,
+          "name": "UART0_RX",
+          "peripheral": "uart0",
+          "signal": "rx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 6,
+          "name": "I2C0_SCL",
+          "peripheral": "i2c0",
+          "signal": "scl",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 6,
+          "name": "TIMA0_CCP3_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp3_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 6,
+          "name": "TIMG12_CCP1",
+          "peripheral": "timg12",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 6,
+          "name": "TIMG7_CCP1",
+          "peripheral": "timg7",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 8,
+          "pincm": 6,
+          "name": "TIMA1_CCP1",
+          "peripheral": "tima1",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "name": "VDD",
+      "port": "",
+      "gpio_num": -1,
+      "kind": "power",
+      "side": "left",
+      "default_function": "Reset",
+      "alt_functions": []
+    },
+    {
+      "number": 7,
+      "name": "VSS",
+      "port": "",
+      "gpio_num": -1,
+      "kind": "ground",
+      "side": "left",
+      "default_function": "Reset",
+      "alt_functions": []
+    },
+    {
+      "number": 8,
       "name": "PA2",
       "port": "A",
       "gpio_num": 2,
@@ -142,7 +311,7 @@
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 3,
+          "pincm": 7,
           "name": "GPIOA2",
           "peripheral": "gpioa",
           "signal": "2",
@@ -151,16 +320,7 @@
         },
         {
           "function_id": 2,
-          "pincm": 3,
-          "name": "TIMA0_CCP1",
-          "peripheral": "tima0",
-          "signal": "ccp1",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 3,
-          "pincm": 3,
+          "pincm": 7,
           "name": "TIMG8_CCP1",
           "peripheral": "timg8",
           "signal": "ccp1",
@@ -168,46 +328,8 @@
           "zephyr_pinmux": ""
         },
         {
-          "function_id": 5,
-          "pincm": 3,
-          "name": "UART0_TX",
-          "peripheral": "uart0",
-          "signal": "tx",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 4,
-      "name": "PA3",
-      "port": "A",
-      "gpio_num": 3,
-      "kind": "io",
-      "side": "left",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 4,
-          "name": "GPIOA3",
-          "peripheral": "gpioa",
-          "signal": "3",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 4,
-          "name": "TIMA0_CCP1_C",
-          "peripheral": "tima0",
-          "signal": "ccp1_cmpl",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
           "function_id": 3,
-          "pincm": 4,
+          "pincm": 7,
           "name": "SPI0_CS0",
           "peripheral": "spi0",
           "signal": "cs0",
@@ -215,223 +337,17 @@
           "zephyr_pinmux": ""
         },
         {
-          "function_id": 5,
-          "pincm": 4,
-          "name": "UART1_TX",
-          "peripheral": "uart1",
-          "signal": "tx",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 7,
-          "pincm": 4,
-          "name": "I2C1_SCL",
-          "peripheral": "i2c1",
-          "signal": "scl",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 5,
-      "name": "PA4",
-      "port": "A",
-      "gpio_num": 4,
-      "kind": "io",
-      "side": "left",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 5,
-          "name": "GPIOA4",
-          "peripheral": "gpioa",
-          "signal": "4",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 5,
-          "name": "TIMA0_CCP2",
-          "peripheral": "tima0",
-          "signal": "ccp2",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 3,
-          "pincm": 5,
-          "name": "SPI0_POCI",
-          "peripheral": "spi0",
-          "signal": "poci",
-          "direction": "in",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 5,
-          "pincm": 5,
-          "name": "UART1_RX",
-          "peripheral": "uart1",
-          "signal": "rx",
-          "direction": "in",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 7,
-          "pincm": 5,
-          "name": "I2C1_SDA",
-          "peripheral": "i2c1",
-          "signal": "sda",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 6,
-      "name": "PA5",
-      "port": "A",
-      "gpio_num": 5,
-      "kind": "io",
-      "side": "left",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 6,
-          "name": "GPIOA5",
-          "peripheral": "gpioa",
-          "signal": "5",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 6,
-          "name": "TIMA0_CCP2_C",
-          "peripheral": "tima0",
-          "signal": "ccp2_cmpl",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 3,
-          "pincm": 6,
-          "name": "SPI0_SCLK",
-          "peripheral": "spi0",
-          "signal": "sclk",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 5,
-          "pincm": 6,
-          "name": "UART1_CTS",
-          "peripheral": "uart1",
-          "signal": "cts",
-          "direction": "in",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 7,
-      "name": "PA6",
-      "port": "A",
-      "gpio_num": 6,
-      "kind": "io",
-      "side": "left",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
+          "function_id": 4,
           "pincm": 7,
-          "name": "GPIOA6",
-          "peripheral": "gpioa",
-          "signal": "6",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 7,
-          "name": "TIMA0_CCP3",
-          "peripheral": "tima0",
-          "signal": "ccp3",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 3,
-          "pincm": 7,
-          "name": "SPI0_PICO",
-          "peripheral": "spi0",
-          "signal": "pico",
+          "name": "TIMG7_CCP1",
+          "peripheral": "timg7",
+          "signal": "ccp1",
           "direction": "out",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 5,
           "pincm": 7,
-          "name": "UART1_RTS",
-          "peripheral": "uart1",
-          "signal": "rts",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 8,
-      "name": "PA7",
-      "port": "A",
-      "gpio_num": 7,
-      "kind": "io",
-      "side": "left",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 8,
-          "name": "GPIOA7",
-          "peripheral": "gpioa",
-          "signal": "7",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 8,
-          "name": "TIMA0_CCP3_C",
-          "peripheral": "tima0",
-          "signal": "ccp3_cmpl",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 3,
-          "pincm": 8,
-          "name": "TIMG8_CCP0",
-          "peripheral": "timg8",
-          "signal": "ccp0",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 5,
-          "pincm": 8,
-          "name": "UART2_TX",
-          "peripheral": "uart2",
-          "signal": "tx",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 8,
-          "pincm": 8,
           "name": "SPI1_CS0",
           "peripheral": "spi1",
           "signal": "cs0",
@@ -442,29 +358,240 @@
     },
     {
       "number": 9,
-      "name": "VDD",
-      "port": "",
-      "gpio_num": -1,
-      "kind": "power",
+      "name": "PA3",
+      "port": "A",
+      "gpio_num": 3,
+      "kind": "io",
       "side": "left",
       "default_function": "Reset",
-      "alt_functions": []
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 8,
+          "name": "GPIOA3",
+          "peripheral": "gpioa",
+          "signal": "3",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 8,
+          "name": "TIMG8_CCP0",
+          "peripheral": "timg8",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 8,
+          "name": "SPI0_CS1_POCI1",
+          "peripheral": "spi0",
+          "signal": "cs1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 8,
+          "name": "UART2_CTS",
+          "peripheral": "uart2",
+          "signal": "cts",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 8,
+          "name": "TIMA0_CCP2",
+          "peripheral": "tima0",
+          "signal": "ccp2",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 8,
+          "name": "COMP1_OUT",
+          "peripheral": "comp1",
+          "signal": "out",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 8,
+          "name": "TIMG7_CCP0",
+          "peripheral": "timg7",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 8,
+          "pincm": 8,
+          "name": "TIMA0_CCP1",
+          "peripheral": "tima0",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 9,
+          "pincm": 8,
+          "name": "I2C1_SDA",
+          "peripheral": "i2c1",
+          "signal": "sda",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        }
+      ]
     },
     {
       "number": 10,
-      "name": "GND",
-      "port": "",
-      "gpio_num": -1,
-      "kind": "ground",
+      "name": "PA4",
+      "port": "A",
+      "gpio_num": 4,
+      "kind": "io",
       "side": "left",
       "default_function": "Reset",
-      "alt_functions": []
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 9,
+          "name": "GPIOA4",
+          "peripheral": "gpioa",
+          "signal": "4",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 9,
+          "name": "TIMG8_CCP1",
+          "peripheral": "timg8",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 9,
+          "name": "SPI0_POCI",
+          "peripheral": "spi0",
+          "signal": "poci",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 9,
+          "name": "UART2_RTS",
+          "peripheral": "uart2",
+          "signal": "rts",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 9,
+          "name": "TIMA0_CCP3",
+          "peripheral": "tima0",
+          "signal": "ccp3",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 9,
+          "name": "TIMG7_CCP1",
+          "peripheral": "timg7",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 8,
+          "pincm": 9,
+          "name": "TIMA0_CCP1_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp1_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 9,
+          "pincm": 9,
+          "name": "I2C1_SCL",
+          "peripheral": "i2c1",
+          "signal": "scl",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        }
+      ]
     },
     {
       "number": 11,
-      "name": "PA8",
+      "name": "PA5",
       "port": "A",
-      "gpio_num": 8,
+      "gpio_num": 5,
+      "kind": "io",
+      "side": "left",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 10,
+          "name": "GPIOA5",
+          "peripheral": "gpioa",
+          "signal": "5",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 10,
+          "name": "TIMG8_CCP0",
+          "peripheral": "timg8",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 10,
+          "name": "SPI0_PICO",
+          "peripheral": "spi0",
+          "signal": "pico",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 10,
+          "name": "TIMG0_CCP0",
+          "peripheral": "timg0",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 10,
+          "name": "TIMG6_CCP0",
+          "peripheral": "timg6",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "name": "PA6",
+      "port": "A",
+      "gpio_num": 6,
       "kind": "io",
       "side": "left",
       "default_function": "Reset",
@@ -472,23 +599,14 @@
         {
           "function_id": 1,
           "pincm": 11,
-          "name": "GPIOA8",
+          "name": "GPIOA6",
           "peripheral": "gpioa",
-          "signal": "8",
+          "signal": "6",
           "direction": "io",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 2,
-          "pincm": 11,
-          "name": "TIMG12_CCP0",
-          "peripheral": "timg12",
-          "signal": "ccp0",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 3,
           "pincm": 11,
           "name": "TIMG8_CCP1",
           "peripheral": "timg8",
@@ -497,37 +615,360 @@
           "zephyr_pinmux": ""
         },
         {
+          "function_id": 3,
+          "pincm": 11,
+          "name": "SPI0_SCLK",
+          "peripheral": "spi0",
+          "signal": "sclk",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
           "function_id": 5,
           "pincm": 11,
-          "name": "UART2_RX",
-          "peripheral": "uart2",
-          "signal": "rx",
-          "direction": "in",
+          "name": "TIMG0_CCP1",
+          "peripheral": "timg0",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 11,
+          "name": "TIMG6_CCP1",
+          "peripheral": "timg6",
+          "signal": "ccp1",
+          "direction": "out",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 8,
           "pincm": 11,
-          "name": "SPI1_POCI",
-          "peripheral": "spi1",
-          "signal": "poci",
-          "direction": "in",
+          "name": "TIMA0_CCP2_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp2_cmpl",
+          "direction": "out",
           "zephyr_pinmux": ""
         }
       ]
     },
     {
-      "number": 12,
-      "name": "PA9",
+      "number": 13,
+      "name": "PA7",
       "port": "A",
-      "gpio_num": 9,
+      "gpio_num": 7,
       "kind": "io",
-      "side": "left",
+      "side": "bottom",
       "default_function": "Reset",
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 12,
+          "pincm": 14,
+          "name": "GPIOA7",
+          "peripheral": "gpioa",
+          "signal": "7",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 14,
+          "name": "COMP0_OUT",
+          "peripheral": "comp0",
+          "signal": "out",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 14,
+          "name": "TIMG8_CCP0",
+          "peripheral": "timg8",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 14,
+          "name": "TIMA0_CCP2",
+          "peripheral": "tima0",
+          "signal": "ccp2",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 14,
+          "name": "TIMG8_IDX",
+          "peripheral": "timg8",
+          "signal": "idx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 14,
+          "name": "TIMG7_CCP1",
+          "peripheral": "timg7",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 8,
+          "pincm": 14,
+          "name": "TIMA0_CCP1",
+          "peripheral": "tima0",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "name": "PB2",
+      "port": "B",
+      "gpio_num": 2,
+      "kind": "io",
+      "side": "bottom",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 15,
+          "name": "GPIOB2",
+          "peripheral": "gpiob",
+          "signal": "2",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 15,
+          "name": "UART3_TX",
+          "peripheral": "uart3",
+          "signal": "tx",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 15,
+          "name": "UART2_CTS",
+          "peripheral": "uart2",
+          "signal": "cts",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 15,
+          "name": "I2C1_SCL",
+          "peripheral": "i2c1",
+          "signal": "scl",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 15,
+          "name": "TIMA0_CCP3",
+          "peripheral": "tima0",
+          "signal": "ccp3",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 15,
+          "name": "UART1_CTS",
+          "peripheral": "uart1",
+          "signal": "cts",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 15,
+          "name": "TIMG6_CCP0",
+          "peripheral": "timg6",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 8,
+          "pincm": 15,
+          "name": "TIMA1_CCP0",
+          "peripheral": "tima1",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "name": "PB3",
+      "port": "B",
+      "gpio_num": 3,
+      "kind": "io",
+      "side": "bottom",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 16,
+          "name": "GPIOB3",
+          "peripheral": "gpiob",
+          "signal": "3",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 16,
+          "name": "UART3_RX",
+          "peripheral": "uart3",
+          "signal": "rx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 16,
+          "name": "UART2_RTS",
+          "peripheral": "uart2",
+          "signal": "rts",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 16,
+          "name": "I2C1_SDA",
+          "peripheral": "i2c1",
+          "signal": "sda",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 16,
+          "name": "TIMA0_CCP3_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp3_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 16,
+          "name": "UART1_RTS",
+          "peripheral": "uart1",
+          "signal": "rts",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 16,
+          "name": "TIMG6_CCP1",
+          "peripheral": "timg6",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 8,
+          "pincm": 16,
+          "name": "TIMA1_CCP1",
+          "peripheral": "tima1",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "name": "PA8",
+      "port": "A",
+      "gpio_num": 8,
+      "kind": "io",
+      "side": "bottom",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 19,
+          "name": "GPIOA8",
+          "peripheral": "gpioa",
+          "signal": "8",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 19,
+          "name": "UART1_TX",
+          "peripheral": "uart1",
+          "signal": "tx",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 19,
+          "name": "SPI0_CS0",
+          "peripheral": "spi0",
+          "signal": "cs0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 19,
+          "name": "UART0_RTS",
+          "peripheral": "uart0",
+          "signal": "rts",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 19,
+          "name": "TIMA0_CCP0",
+          "peripheral": "tima0",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 19,
+          "name": "TIMA1_CCP0_CMPL",
+          "peripheral": "tima1",
+          "signal": "ccp0_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "name": "PA9",
+      "port": "A",
+      "gpio_num": 9,
+      "kind": "io",
+      "side": "bottom",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 20,
           "name": "GPIOA9",
           "peripheral": "gpioa",
           "signal": "9",
@@ -536,35 +977,62 @@
         },
         {
           "function_id": 2,
-          "pincm": 12,
-          "name": "TIMG12_CCP1",
-          "peripheral": "timg12",
-          "signal": "ccp1",
+          "pincm": 20,
+          "name": "UART1_RX",
+          "peripheral": "uart1",
+          "signal": "rx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 20,
+          "name": "SPI0_PICO",
+          "peripheral": "spi0",
+          "signal": "pico",
           "direction": "out",
           "zephyr_pinmux": ""
         },
         {
-          "function_id": 5,
-          "pincm": 12,
-          "name": "UART2_CTS",
-          "peripheral": "uart2",
+          "function_id": 4,
+          "pincm": 20,
+          "name": "UART0_CTS",
+          "peripheral": "uart0",
           "signal": "cts",
           "direction": "in",
           "zephyr_pinmux": ""
         },
         {
+          "function_id": 5,
+          "pincm": 20,
+          "name": "TIMA0_CCP1",
+          "peripheral": "tima0",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 20,
+          "name": "TIMA0_CCP0_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp0_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
           "function_id": 8,
-          "pincm": 12,
-          "name": "SPI1_SCLK",
-          "peripheral": "spi1",
-          "signal": "sclk",
+          "pincm": 20,
+          "name": "TIMA1_CCP1_CMPL",
+          "peripheral": "tima1",
+          "signal": "ccp1_cmpl",
           "direction": "out",
           "zephyr_pinmux": ""
         }
       ]
     },
     {
-      "number": 13,
+      "number": 18,
       "name": "PA10",
       "port": "A",
       "gpio_num": 10,
@@ -574,7 +1042,7 @@
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 13,
+          "pincm": 21,
           "name": "GPIOA10",
           "peripheral": "gpioa",
           "signal": "10",
@@ -583,7 +1051,7 @@
         },
         {
           "function_id": 2,
-          "pincm": 13,
+          "pincm": 21,
           "name": "UART0_TX",
           "peripheral": "uart0",
           "signal": "tx",
@@ -592,35 +1060,62 @@
         },
         {
           "function_id": 3,
-          "pincm": 13,
-          "name": "SPI1_PICO",
-          "peripheral": "spi1",
-          "signal": "pico",
-          "direction": "out",
+          "pincm": 21,
+          "name": "SPI0_POCI",
+          "peripheral": "spi0",
+          "signal": "poci",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 21,
+          "name": "I2C0_SDA",
+          "peripheral": "i2c0",
+          "signal": "sda",
+          "direction": "io",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 5,
-          "pincm": 13,
-          "name": "UART2_RTS",
-          "peripheral": "uart2",
-          "signal": "rts",
+          "pincm": 21,
+          "name": "TIMA1_CCP0",
+          "peripheral": "tima1",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 21,
+          "name": "TIMG12_CCP0",
+          "peripheral": "timg12",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 21,
+          "name": "TIMA0_CCP2",
+          "peripheral": "tima0",
+          "signal": "ccp2",
           "direction": "out",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 8,
-          "pincm": 13,
-          "name": "I2C0_SCL",
-          "peripheral": "i2c0",
-          "signal": "scl",
+          "pincm": 21,
+          "name": "I2C1_SDA",
+          "peripheral": "i2c1",
+          "signal": "sda",
           "direction": "io",
           "zephyr_pinmux": ""
         }
       ]
     },
     {
-      "number": 14,
+      "number": 19,
       "name": "PA11",
       "port": "A",
       "gpio_num": 11,
@@ -630,7 +1125,7 @@
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 14,
+          "pincm": 22,
           "name": "GPIOA11",
           "peripheral": "gpioa",
           "signal": "11",
@@ -639,7 +1134,7 @@
         },
         {
           "function_id": 2,
-          "pincm": 14,
+          "pincm": 22,
           "name": "UART0_RX",
           "peripheral": "uart0",
           "signal": "rx",
@@ -648,16 +1143,34 @@
         },
         {
           "function_id": 3,
-          "pincm": 14,
-          "name": "SPI1_CS0",
-          "peripheral": "spi1",
-          "signal": "cs0",
+          "pincm": 22,
+          "name": "SPI0_SCLK",
+          "peripheral": "spi0",
+          "signal": "sclk",
           "direction": "out",
           "zephyr_pinmux": ""
         },
         {
+          "function_id": 4,
+          "pincm": 22,
+          "name": "I2C0_SCL",
+          "peripheral": "i2c0",
+          "signal": "scl",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
           "function_id": 5,
-          "pincm": 14,
+          "pincm": 22,
+          "name": "TIMA1_CCP1",
+          "peripheral": "tima1",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 22,
           "name": "COMP0_OUT",
           "peripheral": "comp0",
           "signal": "out",
@@ -665,64 +1178,17 @@
           "zephyr_pinmux": ""
         },
         {
-          "function_id": 8,
-          "pincm": 14,
-          "name": "I2C0_SDA",
-          "peripheral": "i2c0",
-          "signal": "sda",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 15,
-      "name": "PA12",
-      "port": "A",
-      "gpio_num": 12,
-      "kind": "io",
-      "side": "bottom",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 15,
-          "name": "GPIOA12",
-          "peripheral": "gpioa",
-          "signal": "12",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 15,
-          "name": "TIMG6_CCP0",
-          "peripheral": "timg6",
-          "signal": "ccp0",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 3,
-          "pincm": 15,
-          "name": "SPI1_CS1",
-          "peripheral": "spi1",
-          "signal": "cs1",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 5,
-          "pincm": 15,
-          "name": "UART3_TX",
-          "peripheral": "uart3",
-          "signal": "tx",
+          "function_id": 7,
+          "pincm": 22,
+          "name": "TIMA0_CCP2_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp2_cmpl",
           "direction": "out",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 8,
-          "pincm": 15,
+          "pincm": 22,
           "name": "I2C1_SCL",
           "peripheral": "i2c1",
           "signal": "scl",
@@ -732,26 +1198,154 @@
       ]
     },
     {
-      "number": 16,
-      "name": "PA13",
-      "port": "A",
-      "gpio_num": 13,
+      "number": 20,
+      "name": "PB6",
+      "port": "B",
+      "gpio_num": 6,
       "kind": "io",
       "side": "bottom",
       "default_function": "Reset",
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 16,
-          "name": "GPIOA13",
-          "peripheral": "gpioa",
-          "signal": "13",
+          "pincm": 23,
+          "name": "GPIOB6",
+          "peripheral": "gpiob",
+          "signal": "6",
           "direction": "io",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 2,
-          "pincm": 16,
+          "pincm": 23,
+          "name": "UART1_TX",
+          "peripheral": "uart1",
+          "signal": "tx",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 23,
+          "name": "SPI1_CS0",
+          "peripheral": "spi1",
+          "signal": "cs0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 23,
+          "name": "SPI0_CS1_POCI1",
+          "peripheral": "spi0",
+          "signal": "cs1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 23,
+          "name": "TIMG8_CCP0",
+          "peripheral": "timg8",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 23,
+          "name": "UART2_CTS",
+          "peripheral": "uart2",
+          "signal": "cts",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 23,
+          "name": "TIMG6_CCP0",
+          "peripheral": "timg6",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 8,
+          "pincm": 23,
+          "name": "TIMA1_CCP0_CMPL",
+          "peripheral": "tima1",
+          "signal": "ccp0_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 21,
+      "name": "PB7",
+      "port": "B",
+      "gpio_num": 7,
+      "kind": "io",
+      "side": "bottom",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 24,
+          "name": "GPIOB7",
+          "peripheral": "gpiob",
+          "signal": "7",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 24,
+          "name": "UART1_RX",
+          "peripheral": "uart1",
+          "signal": "rx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 24,
+          "name": "SPI1_POCI",
+          "peripheral": "spi1",
+          "signal": "poci",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 24,
+          "name": "SPI0_CS2_POCI2",
+          "peripheral": "spi0",
+          "signal": "cs2",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 24,
+          "name": "TIMG8_CCP1",
+          "peripheral": "timg8",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 24,
+          "name": "UART2_RTS",
+          "peripheral": "uart2",
+          "signal": "rts",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 24,
           "name": "TIMG6_CCP1",
           "peripheral": "timg6",
           "signal": "ccp1",
@@ -759,167 +1353,64 @@
           "zephyr_pinmux": ""
         },
         {
-          "function_id": 3,
-          "pincm": 16,
-          "name": "SPI1_CS2",
-          "peripheral": "spi1",
-          "signal": "cs2",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 5,
-          "pincm": 16,
-          "name": "UART3_RX",
-          "peripheral": "uart3",
-          "signal": "rx",
-          "direction": "in",
-          "zephyr_pinmux": ""
-        },
-        {
           "function_id": 8,
-          "pincm": 16,
-          "name": "I2C1_SDA",
-          "peripheral": "i2c1",
-          "signal": "sda",
-          "direction": "io",
+          "pincm": 24,
+          "name": "TIMA1_CCP1_CMPL",
+          "peripheral": "tima1",
+          "signal": "ccp1_cmpl",
+          "direction": "out",
           "zephyr_pinmux": ""
         }
       ]
     },
     {
-      "number": 17,
-      "name": "PA14",
-      "port": "A",
-      "gpio_num": 14,
+      "number": 22,
+      "name": "PB8",
+      "port": "B",
+      "gpio_num": 8,
       "kind": "io",
       "side": "bottom",
       "default_function": "Reset",
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 17,
-          "name": "GPIOA14",
-          "peripheral": "gpioa",
-          "signal": "14",
+          "pincm": 25,
+          "name": "GPIOB8",
+          "peripheral": "gpiob",
+          "signal": "8",
           "direction": "io",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 2,
-          "pincm": 17,
-          "name": "TIMG7_CCP0",
-          "peripheral": "timg7",
-          "signal": "ccp0",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 3,
-          "pincm": 17,
-          "name": "SPI1_CS3",
-          "peripheral": "spi1",
-          "signal": "cs3",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 5,
-          "pincm": 17,
-          "name": "UART3_CTS",
-          "peripheral": "uart3",
+          "pincm": 25,
+          "name": "UART1_CTS",
+          "peripheral": "uart1",
           "signal": "cts",
           "direction": "in",
           "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 18,
-      "name": "PA15",
-      "port": "A",
-      "gpio_num": 15,
-      "kind": "io",
-      "side": "bottom",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 18,
-          "name": "GPIOA15",
-          "peripheral": "gpioa",
-          "signal": "15",
-          "direction": "io",
-          "zephyr_pinmux": ""
         },
         {
-          "function_id": 0,
-          "pincm": 18,
-          "name": "ADC0_CH0",
-          "peripheral": "adc0",
-          "signal": "ch0",
-          "direction": "analog",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 18,
-          "name": "TIMG7_CCP1",
-          "peripheral": "timg7",
-          "signal": "ccp1",
+          "function_id": 3,
+          "pincm": 25,
+          "name": "SPI1_PICO",
+          "peripheral": "spi1",
+          "signal": "pico",
           "direction": "out",
           "zephyr_pinmux": ""
         },
         {
-          "function_id": 5,
-          "pincm": 18,
-          "name": "UART3_RTS",
-          "peripheral": "uart3",
-          "signal": "rts",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 19,
-      "name": "PA16",
-      "port": "A",
-      "gpio_num": 16,
-      "kind": "io",
-      "side": "bottom",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 19,
-          "name": "GPIOA16",
-          "peripheral": "gpioa",
-          "signal": "16",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 0,
-          "pincm": 19,
-          "name": "ADC0_CH1",
-          "peripheral": "adc0",
-          "signal": "ch1",
-          "direction": "analog",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 19,
-          "name": "TIMG0_CCP0",
-          "peripheral": "timg0",
+          "function_id": 4,
+          "pincm": 25,
+          "name": "TIMA0_CCP0",
+          "peripheral": "tima0",
           "signal": "ccp0",
           "direction": "out",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 5,
-          "pincm": 19,
+          "pincm": 25,
           "name": "COMP1_OUT",
           "peripheral": "comp1",
           "signal": "out",
@@ -929,17 +1420,665 @@
       ]
     },
     {
-      "number": 20,
-      "name": "PA17",
-      "port": "A",
-      "gpio_num": 17,
+      "number": 23,
+      "name": "PB9",
+      "port": "B",
+      "gpio_num": 9,
       "kind": "io",
       "side": "bottom",
       "default_function": "Reset",
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 20,
+          "pincm": 26,
+          "name": "GPIOB9",
+          "peripheral": "gpiob",
+          "signal": "9",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 26,
+          "name": "UART1_RTS",
+          "peripheral": "uart1",
+          "signal": "rts",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 26,
+          "name": "SPI1_SCLK",
+          "peripheral": "spi1",
+          "signal": "sclk",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 26,
+          "name": "TIMA0_CCP1",
+          "peripheral": "tima0",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 26,
+          "name": "TIMA0_CCP0_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp0_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 24,
+      "name": "PB14",
+      "port": "B",
+      "gpio_num": 14,
+      "kind": "io",
+      "side": "bottom",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 31,
+          "name": "GPIOB14",
+          "peripheral": "gpiob",
+          "signal": "14",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 31,
+          "name": "SPI1_CS3_CD_POCI3",
+          "peripheral": "spi1",
+          "signal": "cs3",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 31,
+          "name": "SPI1_POCI",
+          "peripheral": "spi1",
+          "signal": "poci",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 31,
+          "name": "SPI0_CS3_CD_POCI3",
+          "peripheral": "spi0",
+          "signal": "cs3",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 31,
+          "name": "TIMG12_CCP1",
+          "peripheral": "timg12",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 31,
+          "name": "TIMG8_IDX",
+          "peripheral": "timg8",
+          "signal": "idx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 31,
+          "name": "TIMA0_CCP0",
+          "peripheral": "tima0",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 25,
+      "name": "PB15",
+      "port": "B",
+      "gpio_num": 15,
+      "kind": "io",
+      "side": "right",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 32,
+          "name": "GPIOB15",
+          "peripheral": "gpiob",
+          "signal": "15",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 32,
+          "name": "UART2_TX",
+          "peripheral": "uart2",
+          "signal": "tx",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 32,
+          "name": "SPI1_PICO",
+          "peripheral": "spi1",
+          "signal": "pico",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 32,
+          "name": "UART3_CTS",
+          "peripheral": "uart3",
+          "signal": "cts",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 32,
+          "name": "TIMG8_CCP0",
+          "peripheral": "timg8",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 32,
+          "name": "TIMG7_CCP0",
+          "peripheral": "timg7",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 26,
+      "name": "PB16",
+      "port": "B",
+      "gpio_num": 16,
+      "kind": "io",
+      "side": "right",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 33,
+          "name": "GPIOB16",
+          "peripheral": "gpiob",
+          "signal": "16",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 33,
+          "name": "UART2_RX",
+          "peripheral": "uart2",
+          "signal": "rx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 33,
+          "name": "SPI1_SCLK",
+          "peripheral": "spi1",
+          "signal": "sclk",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 33,
+          "name": "UART3_RTS",
+          "peripheral": "uart3",
+          "signal": "rts",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 33,
+          "name": "TIMG8_CCP1",
+          "peripheral": "timg8",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 33,
+          "name": "TIMG7_CCP1",
+          "peripheral": "timg7",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 27,
+      "name": "PA12",
+      "port": "A",
+      "gpio_num": 12,
+      "kind": "io",
+      "side": "right",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 34,
+          "name": "GPIOA12",
+          "peripheral": "gpioa",
+          "signal": "12",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 34,
+          "name": "UART3_CTS",
+          "peripheral": "uart3",
+          "signal": "cts",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 34,
+          "name": "SPI0_SCLK",
+          "peripheral": "spi0",
+          "signal": "sclk",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 34,
+          "name": "TIMG0_CCP0",
+          "peripheral": "timg0",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 34,
+          "name": "CANFD0_CANTX",
+          "peripheral": "can0",
+          "signal": "tx",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 34,
+          "name": "TIMA0_CCP3",
+          "peripheral": "tima0",
+          "signal": "ccp3",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 28,
+      "name": "PA13",
+      "port": "A",
+      "gpio_num": 13,
+      "kind": "io",
+      "side": "right",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 35,
+          "name": "GPIOA13",
+          "peripheral": "gpioa",
+          "signal": "13",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 35,
+          "name": "UART3_RTS",
+          "peripheral": "uart3",
+          "signal": "rts",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 35,
+          "name": "SPI0_POCI",
+          "peripheral": "spi0",
+          "signal": "poci",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 35,
+          "name": "UART3_RX",
+          "peripheral": "uart3",
+          "signal": "rx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 35,
+          "name": "TIMG0_CCP1",
+          "peripheral": "timg0",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 35,
+          "name": "CANFD0_CANRX",
+          "peripheral": "can0",
+          "signal": "rx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 35,
+          "name": "TIMA0_CCP3_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp3_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 29,
+      "name": "PA14",
+      "port": "A",
+      "gpio_num": 14,
+      "kind": "io",
+      "side": "right",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 36,
+          "name": "GPIOA14",
+          "peripheral": "gpioa",
+          "signal": "14",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 0,
+          "pincm": 36,
+          "name": "ADC0_CH12",
+          "peripheral": "adc0",
+          "signal": "ch12",
+          "direction": "analog",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 36,
+          "name": "UART0_CTS",
+          "peripheral": "uart0",
+          "signal": "cts",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 36,
+          "name": "SPI0_PICO",
+          "peripheral": "spi0",
+          "signal": "pico",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 36,
+          "name": "UART3_TX",
+          "peripheral": "uart3",
+          "signal": "tx",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 36,
+          "name": "TIMG12_CCP0",
+          "peripheral": "timg12",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 30,
+      "name": "PA15",
+      "port": "A",
+      "gpio_num": 15,
+      "kind": "io",
+      "side": "right",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 37,
+          "name": "GPIOA15",
+          "peripheral": "gpioa",
+          "signal": "15",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 0,
+          "pincm": 37,
+          "name": "ADC1_CH0",
+          "peripheral": "adc1",
+          "signal": "ch0",
+          "direction": "analog",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 0,
+          "pincm": 37,
+          "name": "DAC0_OUT",
+          "peripheral": "dac0",
+          "signal": "out",
+          "direction": "analog",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 37,
+          "name": "UART0_RTS",
+          "peripheral": "uart0",
+          "signal": "rts",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 37,
+          "name": "SPI1_CS2_POCI2",
+          "peripheral": "spi1",
+          "signal": "cs2",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 37,
+          "name": "I2C1_SCL",
+          "peripheral": "i2c1",
+          "signal": "scl",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 37,
+          "name": "TIMA1_CCP0",
+          "peripheral": "tima1",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 37,
+          "name": "TIMG8_IDX",
+          "peripheral": "timg8",
+          "signal": "idx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 37,
+          "name": "TIMA1_CCP0_CMPL",
+          "peripheral": "tima1",
+          "signal": "ccp0_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 8,
+          "pincm": 37,
+          "name": "TIMA0_CCP2",
+          "peripheral": "tima0",
+          "signal": "ccp2",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 31,
+      "name": "PA16",
+      "port": "A",
+      "gpio_num": 16,
+      "kind": "io",
+      "side": "right",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 38,
+          "name": "GPIOA16",
+          "peripheral": "gpioa",
+          "signal": "16",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 0,
+          "pincm": 38,
+          "name": "ADC1_CH1",
+          "peripheral": "adc1",
+          "signal": "ch1",
+          "direction": "analog",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 38,
+          "name": "COMP2_OUT",
+          "peripheral": "comp2",
+          "signal": "out",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 38,
+          "name": "SPI1_POCI",
+          "peripheral": "spi1",
+          "signal": "poci",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 38,
+          "name": "I2C1_SDA",
+          "peripheral": "i2c1",
+          "signal": "sda",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 38,
+          "name": "TIMA1_CCP1",
+          "peripheral": "tima1",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 38,
+          "name": "TIMA1_CCP1_CMPL",
+          "peripheral": "tima1",
+          "signal": "ccp1_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 38,
+          "name": "TIMA0_CCP2_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp2_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 32,
+      "name": "PA17",
+      "port": "A",
+      "gpio_num": 17,
+      "kind": "io",
+      "side": "right",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 39,
           "name": "GPIOA17",
           "peripheral": "gpioa",
           "signal": "17",
@@ -948,54 +2087,61 @@
         },
         {
           "function_id": 0,
-          "pincm": 20,
-          "name": "ADC0_CH2",
-          "peripheral": "adc0",
+          "pincm": 39,
+          "name": "ADC1_CH2",
+          "peripheral": "adc1",
           "signal": "ch2",
           "direction": "analog",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 2,
-          "pincm": 20,
-          "name": "TIMG0_CCP1",
-          "peripheral": "timg0",
-          "signal": "ccp1",
+          "pincm": 39,
+          "name": "UART1_TX",
+          "peripheral": "uart1",
+          "signal": "tx",
           "direction": "out",
           "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 21,
-      "name": "PA18",
-      "port": "A",
-      "gpio_num": 18,
-      "kind": "io",
-      "side": "bottom",
-      "default_function": "Reset",
-      "alt_functions": [
+        },
         {
-          "function_id": 1,
-          "pincm": 21,
-          "name": "GPIOA18",
-          "peripheral": "gpioa",
-          "signal": "18",
+          "function_id": 3,
+          "pincm": 39,
+          "name": "SPI1_SCLK",
+          "peripheral": "spi1",
+          "signal": "sclk",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 39,
+          "name": "I2C1_SCL",
+          "peripheral": "i2c1",
+          "signal": "scl",
           "direction": "io",
           "zephyr_pinmux": ""
         },
         {
-          "function_id": 0,
-          "pincm": 21,
-          "name": "ADC0_CH3",
-          "peripheral": "adc0",
-          "signal": "ch3",
-          "direction": "analog",
+          "function_id": 5,
+          "pincm": 39,
+          "name": "TIMA0_CCP3",
+          "peripheral": "tima0",
+          "signal": "ccp3",
+          "direction": "out",
           "zephyr_pinmux": ""
         },
         {
-          "function_id": 2,
-          "pincm": 21,
+          "function_id": 6,
+          "pincm": 39,
+          "name": "TIMG7_CCP0",
+          "peripheral": "timg7",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 39,
           "name": "TIMA1_CCP0",
           "peripheral": "tima1",
           "signal": "ccp0",
@@ -1005,65 +2151,110 @@
       ]
     },
     {
-      "number": 22,
-      "name": "AVDD",
-      "port": "",
-      "gpio_num": -1,
-      "kind": "power",
-      "side": "bottom",
-      "default_function": "Reset",
-      "alt_functions": []
-    },
-    {
-      "number": 23,
-      "name": "AVSS",
-      "port": "",
-      "gpio_num": -1,
-      "kind": "ground",
-      "side": "bottom",
-      "default_function": "Reset",
-      "alt_functions": []
-    },
-    {
-      "number": 24,
-      "name": "PA19",
+      "number": 33,
+      "name": "PA18",
       "port": "A",
-      "gpio_num": 19,
+      "gpio_num": 18,
       "kind": "io",
-      "side": "bottom",
+      "side": "right",
       "default_function": "Reset",
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 24,
-          "name": "GPIOA19",
+          "pincm": 40,
+          "name": "GPIOA18",
           "peripheral": "gpioa",
-          "signal": "19",
+          "signal": "18",
           "direction": "io",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 0,
-          "pincm": 24,
-          "name": "ADC0_CH4",
-          "peripheral": "adc0",
-          "signal": "ch4",
+          "pincm": 40,
+          "name": "ADC1_CH3",
+          "peripheral": "adc1",
+          "signal": "ch3",
           "direction": "analog",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 2,
-          "pincm": 24,
-          "name": "TIMA1_CCP0_C",
+          "pincm": 40,
+          "name": "UART1_RX",
+          "peripheral": "uart1",
+          "signal": "rx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 40,
+          "name": "SPI1_PICO",
+          "peripheral": "spi1",
+          "signal": "pico",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 40,
+          "name": "I2C1_SDA",
+          "peripheral": "i2c1",
+          "signal": "sda",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 40,
+          "name": "TIMA0_CCP3_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp3_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 40,
+          "name": "TIMG7_CCP1",
+          "peripheral": "timg7",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 40,
+          "name": "TIMA1_CCP1",
           "peripheral": "tima1",
-          "signal": "ccp0_cmpl",
+          "signal": "ccp1",
           "direction": "out",
           "zephyr_pinmux": ""
         }
       ]
     },
     {
-      "number": 25,
+      "number": 34,
+      "name": "PA19",
+      "port": "A",
+      "gpio_num": 19,
+      "kind": "io",
+      "side": "right",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 41,
+          "name": "GPIOA19",
+          "peripheral": "gpioa",
+          "signal": "19",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 35,
       "name": "PA20",
       "port": "A",
       "gpio_num": 20,
@@ -1073,25 +2264,146 @@
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 25,
+          "pincm": 42,
           "name": "GPIOA20",
           "peripheral": "gpioa",
           "signal": "20",
           "direction": "io",
           "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 36,
+      "name": "PB17",
+      "port": "B",
+      "gpio_num": 17,
+      "kind": "io",
+      "side": "right",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 43,
+          "name": "GPIOB17",
+          "peripheral": "gpiob",
+          "signal": "17",
+          "direction": "io",
+          "zephyr_pinmux": ""
         },
         {
           "function_id": 0,
-          "pincm": 25,
-          "name": "ADC0_CH5",
-          "peripheral": "adc0",
+          "pincm": 43,
+          "name": "ADC1_CH4",
+          "peripheral": "adc1",
+          "signal": "ch4",
+          "direction": "analog",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 43,
+          "name": "UART2_TX",
+          "peripheral": "uart2",
+          "signal": "tx",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 43,
+          "name": "SPI0_PICO",
+          "peripheral": "spi0",
+          "signal": "pico",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 43,
+          "name": "SPI1_CS1_POCI1",
+          "peripheral": "spi1",
+          "signal": "cs1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 43,
+          "name": "TIMA1_CCP0",
+          "peripheral": "tima1",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 43,
+          "name": "TIMA0_CCP2",
+          "peripheral": "tima0",
+          "signal": "ccp2",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 37,
+      "name": "PB18",
+      "port": "B",
+      "gpio_num": 18,
+      "kind": "io",
+      "side": "top",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 44,
+          "name": "GPIOB18",
+          "peripheral": "gpiob",
+          "signal": "18",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 0,
+          "pincm": 44,
+          "name": "ADC1_CH5",
+          "peripheral": "adc1",
           "signal": "ch5",
           "direction": "analog",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 2,
-          "pincm": 25,
+          "pincm": 44,
+          "name": "UART2_RX",
+          "peripheral": "uart2",
+          "signal": "rx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 44,
+          "name": "SPI0_SCLK",
+          "peripheral": "spi0",
+          "signal": "sclk",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 44,
+          "name": "SPI1_CS2_POCI2",
+          "peripheral": "spi1",
+          "signal": "cs2",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 44,
           "name": "TIMA1_CCP1",
           "peripheral": "tima1",
           "signal": "ccp1",
@@ -1099,28 +2411,102 @@
           "zephyr_pinmux": ""
         },
         {
-          "function_id": 0,
-          "pincm": 25,
-          "name": "DAC0_OUT",
-          "peripheral": "dac0",
-          "signal": "out",
-          "direction": "analog",
+          "function_id": 6,
+          "pincm": 44,
+          "name": "TIMA0_CCP2_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp2_cmpl",
+          "direction": "out",
           "zephyr_pinmux": ""
         }
       ]
     },
     {
-      "number": 26,
-      "name": "PA21",
-      "port": "A",
-      "gpio_num": 21,
+      "number": 38,
+      "name": "PB19",
+      "port": "B",
+      "gpio_num": 19,
       "kind": "io",
-      "side": "right",
+      "side": "top",
       "default_function": "Reset",
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 26,
+          "pincm": 45,
+          "name": "GPIOB19",
+          "peripheral": "gpiob",
+          "signal": "19",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 0,
+          "pincm": 45,
+          "name": "ADC1_CH6",
+          "peripheral": "adc1",
+          "signal": "ch6",
+          "direction": "analog",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 45,
+          "name": "COMP2_OUT",
+          "peripheral": "comp2",
+          "signal": "out",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 45,
+          "name": "SPI0_POCI",
+          "peripheral": "spi0",
+          "signal": "poci",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 45,
+          "name": "TIMG8_CCP1",
+          "peripheral": "timg8",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 45,
+          "name": "UART0_CTS",
+          "peripheral": "uart0",
+          "signal": "cts",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 45,
+          "name": "TIMG7_CCP1",
+          "peripheral": "timg7",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 39,
+      "name": "PA21",
+      "port": "A",
+      "gpio_num": 21,
+      "kind": "io",
+      "side": "top",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 46,
           "name": "GPIOA21",
           "peripheral": "gpioa",
           "signal": "21",
@@ -1129,16 +2515,61 @@
         },
         {
           "function_id": 0,
-          "pincm": 26,
-          "name": "ADC0_CH6",
+          "pincm": 46,
+          "name": "ADC0_CH8",
           "peripheral": "adc0",
-          "signal": "ch6",
+          "signal": "ch8",
+          "direction": "analog",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 0,
+          "pincm": 46,
+          "name": "ADC1_CH7",
+          "peripheral": "adc1",
+          "signal": "ch7",
           "direction": "analog",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 2,
-          "pincm": 26,
+          "pincm": 46,
+          "name": "UART2_TX",
+          "peripheral": "uart2",
+          "signal": "tx",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 46,
+          "name": "TIMG8_CCP0",
+          "peripheral": "timg8",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 46,
+          "name": "UART1_CTS",
+          "peripheral": "uart1",
+          "signal": "cts",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 46,
+          "name": "TIMA0_CCP0",
+          "peripheral": "tima0",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 46,
           "name": "TIMG6_CCP0",
           "peripheral": "timg6",
           "signal": "ccp0",
@@ -1148,17 +2579,17 @@
       ]
     },
     {
-      "number": 27,
+      "number": 40,
       "name": "PA22",
       "port": "A",
       "gpio_num": 22,
       "kind": "io",
-      "side": "right",
+      "side": "top",
       "default_function": "Reset",
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 27,
+          "pincm": 47,
           "name": "GPIOA22",
           "peripheral": "gpioa",
           "signal": "22",
@@ -1167,7 +2598,7 @@
         },
         {
           "function_id": 0,
-          "pincm": 27,
+          "pincm": 47,
           "name": "ADC0_CH7",
           "peripheral": "adc0",
           "signal": "ch7",
@@ -1175,37 +2606,248 @@
           "zephyr_pinmux": ""
         },
         {
+          "function_id": 0,
+          "pincm": 47,
+          "name": "ADC1_CH8",
+          "peripheral": "adc1",
+          "signal": "ch8",
+          "direction": "analog",
+          "zephyr_pinmux": ""
+        },
+        {
           "function_id": 2,
-          "pincm": 27,
-          "name": "TIMG6_CCP1",
-          "peripheral": "timg6",
+          "pincm": 47,
+          "name": "UART2_RX",
+          "peripheral": "uart2",
+          "signal": "rx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 47,
+          "name": "TIMG8_CCP1",
+          "peripheral": "timg8",
           "signal": "ccp1",
           "direction": "out",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 4,
-          "pincm": 27,
-          "name": "CAN0_TX",
-          "peripheral": "can0",
-          "signal": "tx",
+          "pincm": 47,
+          "name": "UART1_RTS",
+          "peripheral": "uart1",
+          "signal": "rts",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 47,
+          "name": "TIMA0_CCP1",
+          "peripheral": "tima0",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 47,
+          "name": "TIMA0_CCP0_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp0_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 8,
+          "pincm": 47,
+          "name": "TIMG6_CCP1",
+          "peripheral": "timg6",
+          "signal": "ccp1",
           "direction": "out",
           "zephyr_pinmux": ""
         }
       ]
     },
     {
-      "number": 28,
-      "name": "PA23",
-      "port": "A",
-      "gpio_num": 23,
+      "number": 41,
+      "name": "PB20",
+      "port": "B",
+      "gpio_num": 20,
       "kind": "io",
-      "side": "right",
+      "side": "top",
       "default_function": "Reset",
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 28,
+          "pincm": 48,
+          "name": "GPIOB20",
+          "peripheral": "gpiob",
+          "signal": "20",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 0,
+          "pincm": 48,
+          "name": "ADC0_CH6",
+          "peripheral": "adc0",
+          "signal": "ch6",
+          "direction": "analog",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 48,
+          "name": "SPI0_CS2_POCI2",
+          "peripheral": "spi0",
+          "signal": "cs2",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 48,
+          "name": "SPI1_CS0",
+          "peripheral": "spi1",
+          "signal": "cs0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 48,
+          "name": "TIMA0_CCP2",
+          "peripheral": "tima0",
+          "signal": "ccp2",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 48,
+          "name": "TIMG12_CCP0",
+          "peripheral": "timg12",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 48,
+          "name": "TIMA0_CCP1",
+          "peripheral": "tima0",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 8,
+          "pincm": 48,
+          "name": "TIMA1_CCP1_CMPL",
+          "peripheral": "tima1",
+          "signal": "ccp1_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 42,
+      "name": "PB24",
+      "port": "B",
+      "gpio_num": 24,
+      "kind": "io",
+      "side": "top",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 52,
+          "name": "GPIOB24",
+          "peripheral": "gpiob",
+          "signal": "24",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 0,
+          "pincm": 52,
+          "name": "ADC0_CH5",
+          "peripheral": "adc0",
+          "signal": "ch5",
+          "direction": "analog",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 52,
+          "name": "SPI0_CS3_CD_POCI3",
+          "peripheral": "spi0",
+          "signal": "cs3",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 52,
+          "name": "SPI0_CS1_POCI1",
+          "peripheral": "spi0",
+          "signal": "cs1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 52,
+          "name": "TIMA0_CCP3",
+          "peripheral": "tima0",
+          "signal": "ccp3",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 52,
+          "name": "TIMG12_CCP1",
+          "peripheral": "timg12",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 52,
+          "name": "TIMA0_CCP1_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp1_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 52,
+          "name": "TIMA1_CCP0_CMPL",
+          "peripheral": "tima1",
+          "signal": "ccp0_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 43,
+      "name": "PA23",
+      "port": "A",
+      "gpio_num": 23,
+      "kind": "io",
+      "side": "top",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 53,
           "name": "GPIOA23",
           "peripheral": "gpioa",
           "signal": "23",
@@ -1214,9 +2856,63 @@
         },
         {
           "function_id": 2,
-          "pincm": 28,
+          "pincm": 53,
+          "name": "UART2_TX",
+          "peripheral": "uart2",
+          "signal": "tx",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 53,
+          "name": "SPI0_CS3_CD_POCI3",
+          "peripheral": "spi0",
+          "signal": "cs3",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 53,
+          "name": "TIMA0_CCP3",
+          "peripheral": "tima0",
+          "signal": "ccp3",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 53,
           "name": "TIMG0_CCP0",
           "peripheral": "timg0",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 53,
+          "name": "UART3_CTS",
+          "peripheral": "uart3",
+          "signal": "cts",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 53,
+          "name": "TIMG7_CCP0",
+          "peripheral": "timg7",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 8,
+          "pincm": 53,
+          "name": "TIMG8_CCP0",
+          "peripheral": "timg8",
           "signal": "ccp0",
           "direction": "out",
           "zephyr_pinmux": ""
@@ -1224,47 +2920,17 @@
       ]
     },
     {
-      "number": 29,
-      "name": "NRST",
-      "port": "",
-      "gpio_num": -1,
-      "kind": "special",
-      "side": "right",
-      "default_function": "NRST",
-      "alt_functions": []
-    },
-    {
-      "number": 30,
-      "name": "VDD",
-      "port": "",
-      "gpio_num": -1,
-      "kind": "power",
-      "side": "right",
-      "default_function": "Reset",
-      "alt_functions": []
-    },
-    {
-      "number": 31,
-      "name": "GND",
-      "port": "",
-      "gpio_num": -1,
-      "kind": "ground",
-      "side": "right",
-      "default_function": "Reset",
-      "alt_functions": []
-    },
-    {
-      "number": 32,
+      "number": 44,
       "name": "PA24",
       "port": "A",
       "gpio_num": 24,
       "kind": "io",
-      "side": "right",
+      "side": "top",
       "default_function": "Reset",
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 32,
+          "pincm": 54,
           "name": "GPIOA24",
           "peripheral": "gpioa",
           "signal": "24",
@@ -1272,46 +2938,62 @@
           "zephyr_pinmux": ""
         },
         {
+          "function_id": 0,
+          "pincm": 54,
+          "name": "ADC0_CH3",
+          "peripheral": "adc0",
+          "signal": "ch3",
+          "direction": "analog",
+          "zephyr_pinmux": ""
+        },
+        {
           "function_id": 2,
-          "pincm": 32,
-          "name": "TIMG7_CCP0",
-          "peripheral": "timg7",
-          "signal": "ccp0",
+          "pincm": 54,
+          "name": "UART2_RX",
+          "peripheral": "uart2",
+          "signal": "rx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 54,
+          "name": "SPI0_CS2_POCI2",
+          "peripheral": "spi0",
+          "signal": "cs2",
           "direction": "out",
           "zephyr_pinmux": ""
         },
         {
           "function_id": 4,
-          "pincm": 32,
-          "name": "CAN0_RX",
-          "peripheral": "can0",
-          "signal": "rx",
-          "direction": "in",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 33,
-      "name": "PA25",
-      "port": "A",
-      "gpio_num": 25,
-      "kind": "io",
-      "side": "right",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 33,
-          "name": "GPIOA25",
-          "peripheral": "gpioa",
-          "signal": "25",
-          "direction": "io",
+          "pincm": 54,
+          "name": "TIMA0_CCP3_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp3_cmpl",
+          "direction": "out",
           "zephyr_pinmux": ""
         },
         {
-          "function_id": 2,
-          "pincm": 33,
+          "function_id": 5,
+          "pincm": 54,
+          "name": "TIMG0_CCP1",
+          "peripheral": "timg0",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 54,
+          "name": "UART3_RTS",
+          "peripheral": "uart3",
+          "signal": "rts",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 54,
           "name": "TIMG7_CCP1",
           "peripheral": "timg7",
           "signal": "ccp1",
@@ -1319,382 +3001,11 @@
           "zephyr_pinmux": ""
         },
         {
-          "function_id": 5,
-          "pincm": 33,
-          "name": "I2C0_SCL",
-          "peripheral": "i2c0",
-          "signal": "scl",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 34,
-      "name": "PA26",
-      "port": "A",
-      "gpio_num": 26,
-      "kind": "io",
-      "side": "right",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 34,
-          "name": "GPIOA26",
-          "peripheral": "gpioa",
-          "signal": "26",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 34,
-          "name": "TIMA1_CCP1_C",
-          "peripheral": "tima1",
-          "signal": "ccp1_cmpl",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 4,
-          "pincm": 34,
-          "name": "CAN0_TX",
-          "peripheral": "can0",
-          "signal": "tx",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 5,
-          "pincm": 34,
-          "name": "I2C0_SDA",
-          "peripheral": "i2c0",
-          "signal": "sda",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 35,
-      "name": "PA27",
-      "port": "A",
-      "gpio_num": 27,
-      "kind": "io",
-      "side": "right",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 35,
-          "name": "GPIOA27",
-          "peripheral": "gpioa",
-          "signal": "27",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 35,
-          "name": "TIMA0_CCP0",
-          "peripheral": "tima0",
-          "signal": "ccp0",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 4,
-          "pincm": 35,
-          "name": "CAN0_RX",
-          "peripheral": "can0",
-          "signal": "rx",
-          "direction": "in",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 36,
-      "name": "PA28",
-      "port": "A",
-      "gpio_num": 28,
-      "kind": "io",
-      "side": "right",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 36,
-          "name": "GPIOA28",
-          "peripheral": "gpioa",
-          "signal": "28",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 36,
-          "name": "TIMA1_CCP0",
-          "peripheral": "tima1",
-          "signal": "ccp0",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 5,
-          "pincm": 36,
-          "name": "SPI0_CS1",
-          "peripheral": "spi0",
-          "signal": "cs1",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 37,
-      "name": "PA31",
-      "port": "A",
-      "gpio_num": 31,
-      "kind": "io",
-      "side": "top",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 37,
-          "name": "GPIOA31",
-          "peripheral": "gpioa",
-          "signal": "31",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 37,
+          "function_id": 8,
+          "pincm": 54,
           "name": "TIMA1_CCP1",
           "peripheral": "tima1",
           "signal": "ccp1",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 3,
-          "pincm": 37,
-          "name": "UART0_TX",
-          "peripheral": "uart0",
-          "signal": "tx",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 38,
-      "name": "PB0",
-      "port": "B",
-      "gpio_num": 0,
-      "kind": "io",
-      "side": "top",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 38,
-          "name": "GPIOB0",
-          "peripheral": "gpiob",
-          "signal": "0",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 38,
-          "name": "TIMA0_CCP0",
-          "peripheral": "tima0",
-          "signal": "ccp0",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 3,
-          "pincm": 38,
-          "name": "UART0_RX",
-          "peripheral": "uart0",
-          "signal": "rx",
-          "direction": "in",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 39,
-      "name": "XIN",
-      "port": "",
-      "gpio_num": -1,
-      "kind": "special",
-      "side": "top",
-      "default_function": "XIN",
-      "alt_functions": []
-    },
-    {
-      "number": 40,
-      "name": "XOUT",
-      "port": "",
-      "gpio_num": -1,
-      "kind": "special",
-      "side": "top",
-      "default_function": "XOUT",
-      "alt_functions": []
-    },
-    {
-      "number": 41,
-      "name": "PB2",
-      "port": "B",
-      "gpio_num": 2,
-      "kind": "io",
-      "side": "top",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 41,
-          "name": "GPIOB2",
-          "peripheral": "gpiob",
-          "signal": "2",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 4,
-          "pincm": 41,
-          "name": "I2C1_SCL",
-          "peripheral": "i2c1",
-          "signal": "scl",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 5,
-          "pincm": 41,
-          "name": "UART1_TX",
-          "peripheral": "uart1",
-          "signal": "tx",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 42,
-      "name": "PB3",
-      "port": "B",
-      "gpio_num": 3,
-      "kind": "io",
-      "side": "top",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 42,
-          "name": "GPIOB3",
-          "peripheral": "gpiob",
-          "signal": "3",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 4,
-          "pincm": 42,
-          "name": "I2C1_SDA",
-          "peripheral": "i2c1",
-          "signal": "sda",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 5,
-          "pincm": 42,
-          "name": "UART1_RX",
-          "peripheral": "uart1",
-          "signal": "rx",
-          "direction": "in",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 43,
-      "name": "PB6",
-      "port": "B",
-      "gpio_num": 6,
-      "kind": "io",
-      "side": "top",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 43,
-          "name": "GPIOB6",
-          "peripheral": "gpiob",
-          "signal": "6",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 43,
-          "name": "TIMG6_CCP0",
-          "peripheral": "timg6",
-          "signal": "ccp0",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 5,
-          "pincm": 43,
-          "name": "UART1_CTS",
-          "peripheral": "uart1",
-          "signal": "cts",
-          "direction": "in",
-          "zephyr_pinmux": ""
-        }
-      ]
-    },
-    {
-      "number": 44,
-      "name": "PB7",
-      "port": "B",
-      "gpio_num": 7,
-      "kind": "io",
-      "side": "top",
-      "default_function": "Reset",
-      "alt_functions": [
-        {
-          "function_id": 1,
-          "pincm": 44,
-          "name": "GPIOB7",
-          "peripheral": "gpiob",
-          "signal": "7",
-          "direction": "io",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 2,
-          "pincm": 44,
-          "name": "TIMG6_CCP1",
-          "peripheral": "timg6",
-          "signal": "ccp1",
-          "direction": "out",
-          "zephyr_pinmux": ""
-        },
-        {
-          "function_id": 5,
-          "pincm": 44,
-          "name": "UART1_RTS",
-          "peripheral": "uart1",
-          "signal": "rts",
           "direction": "out",
           "zephyr_pinmux": ""
         }
@@ -1702,45 +3013,144 @@
     },
     {
       "number": 45,
-      "name": "DVDD",
-      "port": "",
-      "gpio_num": -1,
-      "kind": "power",
-      "side": "top",
-      "default_function": "Reset",
-      "alt_functions": []
-    },
-    {
-      "number": 46,
-      "name": "DVSS",
-      "port": "",
-      "gpio_num": -1,
-      "kind": "ground",
-      "side": "top",
-      "default_function": "Reset",
-      "alt_functions": []
-    },
-    {
-      "number": 47,
-      "name": "PB16",
-      "port": "B",
-      "gpio_num": 16,
+      "name": "PA25",
+      "port": "A",
+      "gpio_num": 25,
       "kind": "io",
       "side": "top",
       "default_function": "Reset",
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 47,
-          "name": "GPIOB16",
-          "peripheral": "gpiob",
-          "signal": "16",
+          "pincm": 55,
+          "name": "GPIOA25",
+          "peripheral": "gpioa",
+          "signal": "25",
           "direction": "io",
           "zephyr_pinmux": ""
         },
         {
+          "function_id": 0,
+          "pincm": 55,
+          "name": "ADC0_CH2",
+          "peripheral": "adc0",
+          "signal": "ch2",
+          "direction": "analog",
+          "zephyr_pinmux": ""
+        },
+        {
           "function_id": 2,
-          "pincm": 47,
+          "pincm": 55,
+          "name": "UART3_RX",
+          "peripheral": "uart3",
+          "signal": "rx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 55,
+          "name": "SPI1_CS3_CD_POCI3",
+          "peripheral": "spi1",
+          "signal": "cs3",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 55,
+          "name": "TIMG12_CCP1",
+          "peripheral": "timg12",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 5,
+          "pincm": 55,
+          "name": "TIMA0_CCP3",
+          "peripheral": "tima0",
+          "signal": "ccp3",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 55,
+          "name": "TIMA0_CCP1_CMPL",
+          "peripheral": "tima0",
+          "signal": "ccp1_cmpl",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        }
+      ]
+    },
+    {
+      "number": 46,
+      "name": "PA26",
+      "port": "A",
+      "gpio_num": 26,
+      "kind": "io",
+      "side": "top",
+      "default_function": "Reset",
+      "alt_functions": [
+        {
+          "function_id": 1,
+          "pincm": 59,
+          "name": "GPIOA26",
+          "peripheral": "gpioa",
+          "signal": "26",
+          "direction": "io",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 0,
+          "pincm": 59,
+          "name": "ADC0_CH1",
+          "peripheral": "adc0",
+          "signal": "ch1",
+          "direction": "analog",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 2,
+          "pincm": 59,
+          "name": "UART3_TX",
+          "peripheral": "uart3",
+          "signal": "tx",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 59,
+          "name": "SPI1_CS0",
+          "peripheral": "spi1",
+          "signal": "cs0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 59,
+          "name": "TIMG8_CCP0",
+          "peripheral": "timg8",
+          "signal": "ccp0",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 59,
+          "name": "CANFD0_CANTX",
+          "peripheral": "can0",
+          "signal": "tx",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 59,
           "name": "TIMG7_CCP0",
           "peripheral": "timg7",
           "signal": "ccp0",
@@ -1750,26 +3160,62 @@
       ]
     },
     {
-      "number": 48,
-      "name": "PB22",
-      "port": "B",
-      "gpio_num": 22,
+      "number": 47,
+      "name": "PA27",
+      "port": "A",
+      "gpio_num": 27,
       "kind": "io",
       "side": "top",
       "default_function": "Reset",
       "alt_functions": [
         {
           "function_id": 1,
-          "pincm": 48,
-          "name": "GPIOB22",
-          "peripheral": "gpiob",
-          "signal": "22",
+          "pincm": 60,
+          "name": "GPIOA27",
+          "peripheral": "gpioa",
+          "signal": "27",
           "direction": "io",
           "zephyr_pinmux": ""
         },
         {
-          "function_id": 2,
-          "pincm": 48,
+          "function_id": 0,
+          "pincm": 60,
+          "name": "ADC0_CH0",
+          "peripheral": "adc0",
+          "signal": "ch0",
+          "direction": "analog",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 3,
+          "pincm": 60,
+          "name": "SPI1_CS1_POCI1",
+          "peripheral": "spi1",
+          "signal": "cs1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 4,
+          "pincm": 60,
+          "name": "TIMG8_CCP1",
+          "peripheral": "timg8",
+          "signal": "ccp1",
+          "direction": "out",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 6,
+          "pincm": 60,
+          "name": "CANFD0_CANRX",
+          "peripheral": "can0",
+          "signal": "rx",
+          "direction": "in",
+          "zephyr_pinmux": ""
+        },
+        {
+          "function_id": 7,
+          "pincm": 60,
           "name": "TIMG7_CCP1",
           "peripheral": "timg7",
           "signal": "ccp1",
@@ -1777,6 +3223,16 @@
           "zephyr_pinmux": ""
         }
       ]
+    },
+    {
+      "number": 48,
+      "name": "VCORE",
+      "port": "",
+      "gpio_num": -1,
+      "kind": "special",
+      "side": "top",
+      "default_function": "VCORE",
+      "alt_functions": []
     }
   ],
   "peripherals": [
@@ -2023,12 +3479,33 @@
         "ch1",
         "ch2",
         "ch3",
+        "ch5",
+        "ch6",
+        "ch7",
+        "ch8",
+        "ch12"
+      ],
+      "dts_node": "&adc0",
+      "enabled": false,
+      "core_id": "",
+      "available_cores": []
+    },
+    {
+      "name": "adc1",
+      "display": "ADC 1",
+      "compatible": "ti,mspm0-adc",
+      "signals": [
+        "ch0",
+        "ch1",
+        "ch2",
+        "ch3",
         "ch4",
         "ch5",
         "ch6",
-        "ch7"
+        "ch7",
+        "ch8"
       ],
-      "dts_node": "&adc0",
+      "dts_node": "&adc1",
       "enabled": false,
       "core_id": "",
       "available_cores": []
@@ -2068,6 +3545,18 @@
       "enabled": false,
       "core_id": "",
       "available_cores": []
+    },
+    {
+      "name": "comp2",
+      "display": "Comp 2",
+      "compatible": "ti,mspm0-comp",
+      "signals": [
+        "out"
+      ],
+      "dts_node": "&comp2",
+      "enabled": false,
+      "core_id": "",
+      "available_cores": []
     }
   ],
   "external_devices": [
@@ -2098,7 +3587,7 @@
   ],
   "manual_connections": [
     {
-      "board_pin": 13,
+      "board_pin": 18,
       "device_id": "gps_module",
       "device_pin": "TX"
     }

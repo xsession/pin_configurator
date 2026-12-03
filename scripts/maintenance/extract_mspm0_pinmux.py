@@ -17,6 +17,7 @@ after updating SysConfig to pick up new devices.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -40,13 +41,17 @@ def extract_family(device_json: Path) -> dict:
             for setting in mux["muxSetting"]
             if setting["peripheralPinID"] in peripheral_pins
         } - {pin["name"]})
-        pins[pin["name"]] = {"pincm": int(pincm), "functions": functions}
+        # Some pins carry a second name ("PA1/NRST"); SysConfig assigns them by the GPIO name.
+        gpio_name = re.match(r"P[A-Z]\d+", pin["name"])
+        if gpio_name:
+            pins[gpio_name[0]] = {"pincm": int(pincm), "functions": functions}
 
     packages: dict[str, dict[str, str]] = {}
     for package in data["packages"].values():
         balls = {}
         for entry in package["packagePin"]:
-            name = device_pins.get(entry["devicePinID"], {}).get("name")
+            name = device_pins.get(entry["devicePinID"], {}).get("name", "")
+            name = (re.match(r"P[A-Z]\d+", name) or [""])[0]
             if name in pins:
                 balls[str(entry["ball"])] = name
         packages[package["name"]] = dict(sorted(balls.items(), key=lambda kv: int(kv[0]) if kv[0].isdigit() else 0))
