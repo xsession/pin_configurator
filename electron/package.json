@@ -25,7 +25,7 @@
     "dist:dir": "electron-builder --dir --publish never"
   },
   "devDependencies": {
-    "electron": "^36.3.2",
+    "electron": "^45.5.0",
     "electron-builder": "^26.0.12"
   },
   "build": {
