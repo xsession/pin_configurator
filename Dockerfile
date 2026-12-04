@@ -15,7 +15,7 @@
 #
 # The image with the Zephyr SDK, Renode and build tools is Dockerfile.dev.
 
-FROM python:3.12-slim-bookworm AS build
+FROM python:3.15-slim-bookworm AS build
 WORKDIR /app
 COPY requirements.txt ./
 # Only the runtime dependencies (requirements.txt also lists test tools).
@@ -23,7 +23,7 @@ RUN pip install --no-cache-dir --prefix=/install \
       "flask>=3.0.0" "werkzeug>=3.0.0" "waitress>=3.0.0" "pdfplumber>=0.10.0" \
       "requests>=2.31.0" "pyyaml>=6.0.2"
 
-FROM python:3.12-slim-bookworm AS runtime
+FROM python:3.15-slim-bookworm AS runtime
 LABEL org.opencontainers.image.title="Zephyr Pin Configurator" \
       org.opencontainers.image.description="Pin, clock and peripheral configurator and code generator for Zephyr RTOS: headless web server" \
       org.opencontainers.image.source="https://github.com/xsession/pin_configurator" \
