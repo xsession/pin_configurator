@@ -821,6 +821,16 @@ svg.chip-svg .bga-label {
   font-size: 12px;
   color: var(--fg-dim);
 }
+.output-files-save {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.output-files-save input {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
 .output-files-scope select {
   flex: 1;
   min-width: 0;
@@ -6245,6 +6255,10 @@ input[type="checkbox"], input[type="radio"] {
             <option value="init">Init code only</option>
           </select>
         </label>
+        <div class="output-files-save" title="Write the bare-metal output (CMake project or init code) into a folder on this computer">
+          <input type="text" id="baremetalOutputPath" placeholder="/path/to/firmware-project" spellcheck="false" aria-label="Bare-metal project folder">
+          <button class="output-files-action" id="baremetalSaveBtn" type="button">Save to folder</button>
+        </div>
         <input class="output-files-search" id="outputFilesSearch" type="search" placeholder="Filter generated files" aria-label="Filter generated files">
         <div id="outputFilesList"></div>
       </div>

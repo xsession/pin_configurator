@@ -1908,10 +1908,14 @@ def _save_generated_target_payload(body: dict, *, expected_target: str = ""):
     if not isinstance(files, dict) or not files:
         return jsonify({"error": "files must contain at least one generated target file"}), 400
 
+    # files the user owns once written (a bare-metal main.c): kept when they exist already
+    keep = {str(name) for name in body.get("keep_existing") or []}
+    root = pathlib.Path(output_dir).expanduser()
+    kept = sorted(name for name in files if str(name) in keep and (root / str(name)).is_file())
     try:
         written = export_generated_target(
             output_dir,
-            {str(name): str(content) for name, content in files.items()},
+            {str(name): str(content) for name, content in files.items() if str(name) not in kept},
         )
     except (OSError, ValueError) as exc:
         return jsonify({"error": str(exc)}), 400
@@ -1921,6 +1925,7 @@ def _save_generated_target_payload(body: dict, *, expected_target: str = ""):
         "target": target,
         "output_dir": str(pathlib.Path(output_dir).resolve()),
         "files": written,
+        "kept": kept,
     })
 
 

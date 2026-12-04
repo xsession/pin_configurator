@@ -1250,7 +1250,46 @@ function baremetalScope() {
   return value === "init" ? "init" : "project";
 }
 
+const BAREMETAL_PATH_KEY = "zpincfg_baremetal_path";
+
+// Write the bare-metal target into a folder: scope "project" adds main.c and the CMake files, "init" only the setup.
+async function baremetalSaveToFolder() {
+  const input = $("#baremetalOutputPath");
+  const outputPath = input?.value.trim() || "";
+  if (!outputPath) {
+    toast("Enter the folder for the bare-metal project first");
+    input?.focus();
+    return;
+  }
+  localStorage.setItem(BAREMETAL_PATH_KEY, outputPath);
+  if (!Object.keys(generatedTargets.baremetal || {}).length) await requestGenerateOutput(true);
+  const files = generatedTargets.baremetal || {};
+  if (!Object.keys(files).length) {
+    toast("This board has no bare-metal generator");
+    return;
+  }
+  try {
+    const res = await fetch("/api/save-generated-target", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target: "baremetal", output_dir: outputPath, files, keep_existing: ["main.c"] }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      toast(data.error || "Failed to save the bare-metal project");
+      return;
+    }
+    const kept = data.kept?.length ? `; kept your ${data.kept.join(", ")}` : "";
+    toast(`Bare metal (${baremetalScope()}): ${Object.keys(data.files).length} files written to ${data.output_dir}${kept}`);
+  } catch (err) {
+    toast(err.message || "Failed to save the bare-metal project");
+  }
+}
+
 function initBaremetalScope() {
+  const path = $("#baremetalOutputPath");
+  if (path) path.value = localStorage.getItem(BAREMETAL_PATH_KEY) || "";
+  $("#baremetalSaveBtn")?.addEventListener("click", baremetalSaveToFolder);
   const select = $("#baremetalScope");
   if (!select) return;
   select.value = baremetalScope();
