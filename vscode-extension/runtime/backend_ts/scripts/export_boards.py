@@ -24,6 +24,10 @@ def main() -> int:
     by_id: dict[str, dict[str, object]] = {}
 
     for board_id, builder in BOARDS.items():
+        # Microchip parts (hundreds, PPS tables of every pin) stay with the
+        # Python backend; the snapshot would grow by hundreds of megabytes.
+        if getattr(builder, "summary", {}).get("vendor") == "microchip":
+            continue
         board = builder()
         summaries.append(
             {

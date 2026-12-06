@@ -70,3 +70,4 @@ electron/node_modules/
 release/
 .pin_configurator_zephyr_env.sh
 .venv-build/
+.venv-test/

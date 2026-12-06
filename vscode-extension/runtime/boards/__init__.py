@@ -59,3 +59,10 @@ BOARDS = {
     "stm32f427_wlcsp143": build_stm32f429_wlcsp143,
     "stm32f411_lqfp64": build_stm32f411_lqfp64,
 }
+
+# Microchip PIC/dsPIC parts from the MPLAB X device packs
+# (src/data/microchip_pic.json.gz, scripts/maintenance/extract_microchip_pins.py).
+from src.microchip_pic import microchip_boards as _microchip_boards  # noqa: E402
+
+for _board_id, _builder in _microchip_boards().items():
+    BOARDS.setdefault(_board_id, _builder)

@@ -26,6 +26,9 @@ def get_board_definition(board_ref: str):
         return builder()
 
     for board_id, board_builder in BOARDS.items():
+        summary = getattr(board_builder, "summary", None)
+        if summary is not None and board_ref not in (summary["board"], board_id):
+            continue
         board = board_builder()
         if board.board == board_ref or board_id == board_ref:
             return board

@@ -309,6 +309,14 @@ Depending on the selected workflow, the configurator can generate:
   `project` (default) adds `main.c`, a CMake project, the toolchain file and, for STM32, a linker script;
   `init` writes only the init code. The projects find the SDK through `MSPM0_SDK_PATH`, `PICO_SDK_PATH`,
   `STM32CUBE_L4_PATH` or `STM32CUBE_F4_PATH`. Other boards get a generic pin table.
+- MPLAB-style bare-metal code for Microchip dsPIC30F, dsPIC33F/E/C and PIC24 (`src/mplab_codegen.py`,
+  XC16) and for 8-bit PIC12F, PIC16F and PIC18F (`src/xc8_codegen.py`, XC8): MCC-like
+  `mcc_generated_files/` (`SYSTEM_Initialize()`, pins with PPS, config bits, UART/SPI/I2C) and, for the
+  `project` scope, an MPLAB X project plus `xc16.mk` / `xc8.mk` for command-line builds. The parts (one
+  board each, e.g. `dspic33ep512gm710`, `pic18f47q43`) come from the MPLAB X device packs:
+  `scripts/maintenance/extract_microchip_pins.py` writes `src/data/microchip_pic.json.gz` (PIC10F and
+  the low-voltage "LF" twins are left out). They are served by the Python backend only (not exported
+  to the TypeScript snapshot).
 - TI SysConfig projects for MSPM0 (`ti-sysconfig/`): a `.syscfg` file to open in SysConfig, plus the
   `ti_msp_dl_config.c/h` DriverLib start-up code (`SYSCFG_DL_init()`), checked against TI's device data
   (see `src/ti_sysconfig.py`; `scripts/maintenance/extract_mspm0_pinmux.py` refreshes the pin table)

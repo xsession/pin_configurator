@@ -48,7 +48,10 @@ BOARDS = load_boards()
 from src.config_merge import merge_prj_conf
 from src.demo_app_generator import materialize_demo_app
 from src.dts_generator import ExternalDeviceConfig, PinAssignment, PeripheralConfig, generate
+from src.ti_sysconfig import with_board_options
 from src.file_utils import atomic_write_text
+from src.runtime_paths import app_version, boards_dir as _boards_dir, data_dir as _data_dir
+from src.api_auth import install_token_auth
 from src.pdf_parser import parse_datasheet, DatasheetInfo
 from src.package_artifacts import (
     artifact_entries,
@@ -120,18 +123,29 @@ app = Flask(
 )
 app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024  # 100 MB upload limit
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+install_token_auth(app, os.environ.get("PIN_CONFIGURATOR_API_TOKEN"))
 
 log = logging.getLogger(__name__)
 
 # ── Upload / temp storage ─────────────────────────────────────────────
 
-_UPLOAD_DIR = _HERE / ".uploads"
-_UPLOAD_DIR.mkdir(exist_ok=True)
-_BOARD_EDITOR_DRAFT_DIR = _HERE / ".board-editor-drafts"
-_BOARD_EDITOR_DRAFT_DIR.mkdir(exist_ok=True)
+_UPLOAD_DIR = _data_dir() / ".uploads"
+_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+_BOARD_EDITOR_DRAFT_DIR = _data_dir() / ".board-editor-drafts"
+_BOARD_EDITOR_DRAFT_DIR.mkdir(parents=True, exist_ok=True)
 
 # In-memory store for parsed PDFs (session-scoped, keyed by job_id)
 _PARSED_JOBS: dict[str, dict] = {}
+
+@app.route("/api/health")
+def health():
+    """Liveness check for installers, containers and service managers."""
+    return jsonify({
+        "status": "ok",
+        "version": app_version(),
+        "auth": bool(app.config.get("PIN_CONFIGURATOR_AUTH")),
+    })
+
 
 # ── Board registry ────────────────────────────────────────────────────
 
@@ -156,7 +170,10 @@ def _find_board(board_ref: str):
     if board is not None:
         return board
 
-    for board_id in BOARDS:
+    for board_id, builder in BOARDS.items():
+        summary = getattr(builder, "summary", None)
+        if summary is not None and summary["board"] != board_ref:
+            continue
         candidate = _get_board(board_id)
         if candidate and candidate.board == board_ref:
             return candidate
@@ -1532,16 +1549,15 @@ def favicon():
 
 @app.route("/api/boards")
 def list_boards():
-    return jsonify([
-        {
-            "id": k,
-            "name": _get_board(k).soc,
-            "board": _get_board(k).board,
-            "package": _get_board(k).package,
-            "pin_count": _get_board(k).pin_count,
-        }
-        for k in BOARDS
-    ])
+    def summary(k):
+        known = getattr(BOARDS[k], "summary", None)
+        if known is not None:
+            return {"id": k, **{key: known[key] for key in ("name", "board", "package", "pin_count")}}
+        board = _get_board(k)
+        return {"id": k, "name": board.soc, "board": board.board, "package": board.package,
+                "pin_count": board.pin_count}
+
+    return jsonify([summary(k) for k in BOARDS])
 
 
 @app.route("/api/board/<name>")
@@ -1723,7 +1739,7 @@ def generate_overlay():
     board = _find_board(body.get("board_id") or body.get("board", ""))
     targets = body.get("targets")
     if targets is None:
-        targets = ["zephyr", "arduino", "platformio", "baremetal"]
+        targets = ["zephyr", "arduino", "platformio", "baremetal", "ti-sysconfig"]
     if not isinstance(targets, list):
         return jsonify({"error": "targets must be an array"}), 400
     raw_target_options = body.get("target_options") or {}
@@ -1738,6 +1754,8 @@ def generate_overlay():
             for key, value in options.items()
             if value is not None and str(value).strip()
         }
+    # The TI SysConfig export needs the exact device and package.
+    target_options = with_board_options(target_options, board)
 
     assignments = [
         PinAssignment(
@@ -2564,7 +2582,7 @@ def generate_package():
         pin_mux=original_info.pin_mux,
     )
 
-    boards_dir = _HERE / "boards"
+    boards_dir = _boards_dir()
     try:
         files = generate_board_files(
             info,
@@ -2632,7 +2650,7 @@ def generate_package():
 @app.route("/api/generated-packages")
 def list_generated_packages():
     """List all .py board definition files in the boards/ directory."""
-    boards_dir = _HERE / "boards"
+    boards_dir = _boards_dir()
     files = []
     for p in sorted(boards_dir.glob("*.py")):
         if p.name.startswith("_"):

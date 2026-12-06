@@ -170,7 +170,10 @@ def _find_board(board_ref: str):
     if board is not None:
         return board
 
-    for board_id in BOARDS:
+    for board_id, builder in BOARDS.items():
+        summary = getattr(builder, "summary", None)
+        if summary is not None and summary["board"] != board_ref:
+            continue
         candidate = _get_board(board_id)
         if candidate and candidate.board == board_ref:
             return candidate
@@ -1546,16 +1549,15 @@ def favicon():
 
 @app.route("/api/boards")
 def list_boards():
-    return jsonify([
-        {
-            "id": k,
-            "name": _get_board(k).soc,
-            "board": _get_board(k).board,
-            "package": _get_board(k).package,
-            "pin_count": _get_board(k).pin_count,
-        }
-        for k in BOARDS
-    ])
+    def summary(k):
+        known = getattr(BOARDS[k], "summary", None)
+        if known is not None:
+            return {"id": k, **{key: known[key] for key in ("name", "board", "package", "pin_count")}}
+        board = _get_board(k)
+        return {"id": k, "name": board.soc, "board": board.board, "package": board.package,
+                "pin_count": board.pin_count}
+
+    return jsonify([summary(k) for k in BOARDS])
 
 
 @app.route("/api/board/<name>")
