@@ -514,6 +514,24 @@ class TestArduinoProjectExport:
         assert (output_dir / "src" / "main.cpp").is_file()
         assert (output_dir / "include" / "pin_config.h").is_file()
 
+    def test_save_generated_baremetal_keeps_an_existing_main_c(self, client, tmp_path):
+        output_dir = tmp_path / "fw"
+        payload = {
+            "target": "baremetal",
+            "output_dir": str(output_dir),
+            "files": {"main.c": "int main(void) { return 0; }\n", "pin_config.h": "#pragma once\n"},
+            "keep_existing": ["main.c"],
+        }
+        first = client.post("/api/save-generated-target", data=json.dumps(payload), content_type="application/json")
+        assert first.status_code == 200 and first.get_json()["kept"] == []
+        (output_dir / "main.c").write_text("/* mine */\n")
+        payload["files"]["pin_config.h"] = "#pragma once\n#define NEW 1\n"
+        again = client.post("/api/save-generated-target", data=json.dumps(payload), content_type="application/json")
+        assert again.status_code == 200
+        assert again.get_json()["kept"] == ["main.c"] and list(again.get_json()["files"]) == ["pin_config.h"]
+        assert (output_dir / "main.c").read_text() == "/* mine */\n"
+        assert "NEW" in (output_dir / "pin_config.h").read_text()
+
     def test_save_platformio_project_rejects_path_traversal(self, client, tmp_path):
         output_dir = tmp_path / "pio_demo"
         resp = client.post(
