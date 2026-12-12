@@ -68,3 +68,10 @@ from src.microchip_pic import microchip_boards as _microchip_boards  # noqa: E40
 
 for _board_id, _builder in _microchip_boards().items():
     BOARDS.setdefault(_board_id, _builder)
+
+# Microchip / Atmel AVR parts (ATmega, ATtiny) from the AVR device packs
+# (src/data/microchip_avr.json.gz, scripts/maintenance/extract_avr_pins.py).
+from src.microchip_avr import avr_boards as _avr_boards  # noqa: E402
+
+for _board_id, _builder in _avr_boards().items():
+    BOARDS.setdefault(_board_id, _builder)

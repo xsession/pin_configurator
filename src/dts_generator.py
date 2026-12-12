@@ -15,6 +15,8 @@ import textwrap
 from dataclasses import dataclass, field
 from typing import Optional
 
+from .microchip_avr import arduino_pin_macros, arduino_profile
+
 
 @dataclass
 class PinAssignment:
@@ -165,7 +167,7 @@ def _normalize_targets(targets: Optional[list[str]]) -> list[str]:
 
 
 def _target_profile(board_name: str, target: str, target_options: Optional[dict[str, dict[str, str]]]) -> dict[str, str]:
-    profile = dict(_BOARD_BUILD_PROFILES.get(board_name, {}).get(target, {}))
+    profile = dict(_BOARD_BUILD_PROFILES.get(board_name, {}).get(target, {}) or arduino_profile(board_name, target))
     override = (target_options or {}).get(target, {})
     if isinstance(override, dict):
         for key, value in override.items():
@@ -553,10 +555,17 @@ def _arduino_sources(
     constants: list[str] = []
     setup_lines: list[str] = []
     periph_cores = {peripheral.name: peripheral.core_id for peripheral in peripherals if peripheral.core_id}
+    avr_pins = arduino_pin_macros(board_name, [assignment.pin_name for assignment in assignments])
+    if avr_pins:
+        constants += ["// Pin numbers of the official Arduino core; other cores define PIN_Pxn themselves.", *avr_pins, ""]
 
     for index, assignment in enumerate(sorted(assignments, key=lambda item: item.pincm), start=1):
         symbol = f"PIN_{_sanitize_symbol(assignment.peripheral)}_{_sanitize_symbol(assignment.signal)}"
-        pin_value = _pin_numeric_value(assignment.pin_name, index)
+        # AVR: pin numbers depend on the core, so name the port pin (PB5 is D13 on an Uno)
+        if avr_pins is None:
+            pin_value = _pin_numeric_value(assignment.pin_name, index)
+        else:       # analog-only inputs are A6/A7
+            pin_value = f"A{assignment.pin_name[3:]}" if assignment.pin_name.startswith("ADC") else f"PIN_{assignment.pin_name}"
         alias_comment = f" // {assignment.display_name} -> {assignment.pin_name}" if assignment.custom_name.strip() else ""
         constants.append(f"constexpr uint8_t {symbol} = {pin_value};{alias_comment}")
         if assignment.peripheral in periph_cores:
@@ -767,6 +776,8 @@ def generate(
         .overlay and .prj_conf as strings.
     """
 
+    from .microchip_avr import part_of_board as avr_part
+
     requested_targets = _normalize_targets(targets)
 
     device_configs = external_devices or []
@@ -780,6 +791,12 @@ def generate(
             "prj.conf": prj_conf,
         }
         target_meta["zephyr"] = {"buildable": True}
+        if avr_part(board_name):
+            # no files: an overlay for a port that does not exist would only mislead
+            reason = "Zephyr has no AVR (8-bit) port; use the baremetal, arduino or platformio target"
+            overlay, prj_conf = f"/* {reason} */\n", f"# {reason}\n"
+            generated_targets["zephyr"] = {}
+            target_meta["zephyr"] = {"buildable": False, "reason": reason}
 
     if "arduino" in requested_targets:
         arduino_profile = _target_profile(board_name, "arduino", target_options)

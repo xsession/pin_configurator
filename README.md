@@ -317,6 +317,15 @@ Depending on the selected workflow, the configurator can generate:
   `scripts/maintenance/extract_microchip_pins.py` writes `src/data/microchip_pic.json.gz` (PIC10F and
   the low-voltage "LF" twins are left out). They are served by the Python backend only (not exported
   to the TypeScript snapshot).
+- Bare-metal code for Microchip AVR (`src/avr_codegen.py`, avr-gcc): 162 ATmega, AT90CAN and ATtiny parts with their
+  packages (339 boards, e.g. `atmega328p`, `atmega328p_pdip28`, `attiny85`, `attiny1614`). It writes `pin_config.c/h`
+  with clock, pins, PORTMUX routes, USART, SPI and TWI host, 8-bit PWM and ADC, and for the `project` scope a CMake
+  project with an avrdude `flash` target. `target_options.baremetal` takes `f_cpu` and `uart_baud`. The Arduino and
+  PlatformIO targets know the board and pin numbers of the ATmega328P (Uno), ATmega2560 (Mega) and ATmega32U4
+  (Leonardo); other parts need `fqbn` / `board` in the target options.
+  `scripts/maintenance/extract_avr_pins.py` builds `src/data/microchip_avr.json.gz` from the ATmega and ATtiny device
+  packs; parts whose ATDF has no pin data (AT90PWM, AT90USB, the RF parts) are left out. Not exported to the
+  TypeScript snapshot, and no Zephyr output: Zephyr has no AVR port.
 - TI SysConfig projects for MSPM0 (`ti-sysconfig/`): a `.syscfg` file to open in SysConfig, plus the
   `ti_msp_dl_config.c/h` DriverLib start-up code (`SYSCFG_DL_init()`), checked against TI's device data
   (see `src/ti_sysconfig.py`; `scripts/maintenance/extract_mspm0_pinmux.py` refreshes the pin table)
