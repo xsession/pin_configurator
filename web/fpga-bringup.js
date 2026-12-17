@@ -300,6 +300,9 @@
   function wireEvents() {
     byId("fpgaRefreshTools")?.addEventListener("click", () => void refreshTools());
     byId("fpgaChooseBitstream")?.addEventListener("click", () => byId("fpgaBitstreamFile")?.click());
+    if (typeof bindPathBrowseButton === "function") {
+      bindPathBrowseButton("#fpgaBrowseTool", "#fpgaToolPath", { dialogKind: "open-file", title: "openFPGALoader executable" });
+    }
     byId("fpgaBitstreamFile")?.addEventListener("change", (event) => {
       const file = event.target.files?.[0];
       if (file) void uploadBitstream(file).catch((error) => { setStatus("image failed"); appendLog(error.message, "err"); });

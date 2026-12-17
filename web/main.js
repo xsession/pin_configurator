@@ -1290,6 +1290,10 @@ function initBaremetalScope() {
   const path = $("#baremetalOutputPath");
   if (path) path.value = localStorage.getItem(BAREMETAL_PATH_KEY) || "";
   $("#baremetalSaveBtn")?.addEventListener("click", baremetalSaveToFolder);
+  bindPathBrowseButton("#baremetalBrowseBtn", "#baremetalOutputPath", {
+    dialogKind: "directory",
+    title: "Folder for the bare-metal project",
+  }, (input) => localStorage.setItem(BAREMETAL_PATH_KEY, input.value.trim()));
   const select = $("#baremetalScope");
   if (!select) return;
   select.value = baremetalScope();

@@ -5898,7 +5898,7 @@ input[type="checkbox"], input[type="radio"] {
     <div class="fpga-section">
       <div class="fpga-section-title">Probe selection</div>
       <div class="fpga-grid">
-        <div class="fpga-field full"><label for="fpgaToolPath">openFPGALoader executable override</label><input id="fpgaToolPath" placeholder="Leave blank to use PATH"></div>
+        <div class="fpga-field full"><label for="fpgaToolPath">openFPGALoader executable override</label><div class="fpga-inline"><input id="fpgaToolPath" placeholder="Leave blank to use PATH"><button class="btn fpga-btn-small" id="fpgaBrowseTool" type="button">Browse</button></div></div>
         <div class="fpga-field"><label for="fpgaUsbSerial">USB serial</label><input id="fpgaUsbSerial" placeholder="optional"></div>
         <div class="fpga-field"><label for="fpgaBusDev">USB bus:device</label><input id="fpgaBusDev" placeholder="1:4"></div>
         <div class="fpga-field"><label for="fpgaVid">VID</label><input id="fpgaVid" placeholder="0x0403"></div>
@@ -6257,6 +6257,7 @@ input[type="checkbox"], input[type="radio"] {
         </label>
         <div class="output-files-save" title="Write the bare-metal output (CMake project or init code) into a folder on this computer">
           <input type="text" id="baremetalOutputPath" placeholder="/path/to/firmware-project" spellcheck="false" aria-label="Bare-metal project folder">
+          <button class="output-files-action" id="baremetalBrowseBtn" type="button" title="Choose the folder">Browse</button>
           <button class="output-files-action" id="baremetalSaveBtn" type="button">Save to folder</button>
         </div>
         <input class="output-files-search" id="outputFilesSearch" type="search" placeholder="Filter generated files" aria-label="Filter generated files">
