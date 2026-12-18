@@ -8570,7 +8570,11 @@ async function loadProjectFile(filePath) {
     const entry = {};
     if (state.af) {
       // Match the AF back to the actual board data object
+      // The name first: PIC/dsPIC pins have several functions with the same id
+      // (fixed functions 0, PPS inputs 0x100), so id + PINCM alone picks the first.
       const af = boardPin.alt_functions.find(a =>
+        a.pincm === state.af.pincm && a.function_id === state.af.function_id && a.name === state.af.name
+      ) || boardPin.alt_functions.find(a =>
         a.pincm === state.af.pincm && a.function_id === state.af.function_id
       ) || boardPin.alt_functions.find(a =>
         a.peripheral === state.af.peripheral && a.signal === state.af.signal
