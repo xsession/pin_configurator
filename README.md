@@ -195,6 +195,13 @@ The tab is intentionally offline-first and clean-room. It models public CANopen 
 
 The **FPGA Bring-up** tab provides a safe-first lab workflow for board configuration and early hardware validation. It can discover installed programmer tools, inspect uploaded configuration images, generate reproducible openFPGALoader command plans, run allowlisted live operations, and build a downloadable bring-up bundle. The generated bundle contains shell and PowerShell scripts, a manifest, optional Vivado/Quartus command files, and a tiny LED/loopback smoke-test design in SystemVerilog, Verilog, and VHDL with XDC, QSF/SDC, LPF, CST, and PCF constraints.
 
+**Browse** beside *openFPGALoader executable override* picks the program when it is not on `PATH`.
+
+Every Browse button of the page asks the server for the operating system's own dialog (`POST /api/path-dialog` with
+`dialog_kind` `open-file`, `save-file` or `directory`), so the path is one on the computer the server runs on, also
+when the page is shown in the embeddyn Lab. `tests/test_path_browse_contract.py` fails when a path field has no Browse
+button.
+
 The default generated scripts intentionally avoid nonvolatile flash programming. Use volatile SRAM configuration first, then run flash program/erase actions only after the detected JTAG chain and flash device match the board schematic/BOM.
 
 ## State Machine / CHSM workbench
@@ -309,6 +316,8 @@ Depending on the selected workflow, the configurator can generate:
   `project` (default) adds `main.c`, a CMake project, the toolchain file and, for STM32, a linker script;
   `init` writes only the init code. The projects find the SDK through `MSPM0_SDK_PATH`, `PICO_SDK_PATH`,
   `STM32CUBE_L4_PATH` or `STM32CUBE_F4_PATH`. Other boards get a generic pin table.
+  **Save to folder** in the output panel writes the files into a folder on the computer the server runs on;
+  **Browse** beside its path field picks that folder.
 - MPLAB-style bare-metal code for Microchip dsPIC30F, dsPIC33F/E/C and PIC24 (`src/mplab_codegen.py`,
   XC16) and for 8-bit PIC12F, PIC16F and PIC18F (`src/xc8_codegen.py`, XC8): MCC-like
   `mcc_generated_files/` (`SYSTEM_Initialize()`, pins with PPS, config bits, UART/SPI/I2C) and, for the
