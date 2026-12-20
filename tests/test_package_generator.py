@@ -110,3 +110,12 @@ def test_board_to_frontend_includes_external_devices():
     assert frontend["external_devices"][0]["id"] == "ssd1306_i2c"
     assert frontend["external_devices"][0]["category"] == "display"
     assert frontend["external_devices"][0]["frameworks"] == ["zephyr", "arduino"]
+
+def test_only_mspm0_parts_get_mspm0_peripheral_bindings():
+    """A TI C2000 part used to get MSPM0 GPIO addresses and ti,mspm0-* drivers."""
+    from src.package_generator import _is_mspm0_device
+    from src.pdf_parser import DeviceSummary
+
+    assert _is_mspm0_device(DeviceSummary(soc="MSPM0G3507", vendor="TI"))
+    assert not _is_mspm0_device(DeviceSummary(soc="TMS320F28069", vendor="TI"))
+    assert not _is_mspm0_device(DeviceSummary(soc="MSP430FR5994", vendor="Texas Instruments"))

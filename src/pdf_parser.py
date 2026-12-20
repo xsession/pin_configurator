@@ -44,7 +44,10 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Optional
 
-import pdfplumber
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # loaded on first use: importing it takes long, and only PDF parsing needs it
+    import pdfplumber
 
 log = logging.getLogger(__name__)
 
@@ -114,7 +117,7 @@ _RE_BGA_COORD  = re.compile(r'^([A-Z]{1,2})(\d+)$')
 
 # ── broad SOC-detection patterns (most specific first) ──
 _VENDOR_PATTERNS: list[tuple[str, re.Pattern]] = [
-    ("ti",         re.compile(r'MSPM0[A-Z]\d|MSP430|TMS320|CC[12][36]\d{2}|AM[23]\d{2}', re.I)),
+    ("ti",         re.compile(r'MSPM0[A-Z]\d|MSP430|TMS320(?:F28[A-Z]?\d{2,4}[A-Z]?\d?)?|CC[12][36]\d{2}|AM[23]\d{2}', re.I)),
     ("st",         re.compile(r'STM32[A-Z]\d{3}|STM8[SLA]', re.I)),
     ("nxp",        re.compile(r'LPC\d{3,4}|MIMXRT\d|MK[LEVW]\d|S32K|MCX[A-Z]\d', re.I)),
     ("microchip",  re.compile(r'PIC\d{2}|dsPIC|SAM[DLEVC]\d|AT(?:mega|tiny|SAM)|AVR\d', re.I)),
@@ -356,6 +359,12 @@ def _split_stm32_af_cell(cell: str) -> list[str]:
         if not chunk or chunk in ("—", "-", "–"):
             continue
         if "/" not in chunk:
+            # G0/G4/L4+/U5 data sheets name one USART pin USART1_RTS_DE_CK (or LPUART1_RTS_DE): it is any of
+            # RTS, DE and CK, which CubeMX and the reference manual call USART1_RTS, USART1_DE and USART1_CK
+            compound = re.match(r'^(\w*?U?S?ART\d*)_RTS_DE(_CK)?$', chunk, re.I)
+            if compound:
+                tokens.extend(f"{compound.group(1)}_{sig}" for sig in (["RTS", "DE", "CK"] if compound.group(2) else ["RTS", "DE"]))
+                continue
             tokens.append(chunk)
             continue
 
@@ -941,11 +950,19 @@ def _stm32_parse_af(tables: list[list[list[str]]]) -> dict[str, list[PinMuxEntry
                 af_map.append((ci, int(m2.group(1))))
         if not af_map:
             continue
-        for row in tbl[2:]:  # skip header + peripheral sub-header
+        # The pin name is in the column before AF0: column 1 in F4-style tables (Port | pin | AF0..), column 0 in
+        # G0/G4/U5 ones (Port | AF0..). Rows that are no pin (a peripheral sub-header, a repeated header) are skipped.
+        first_af = min(ci for ci, _ in af_map)
+        pin_cols = [ci for ci in range(first_af - 1, -1, -1)]
+        for row in tbl[1:]:
             if not row:
                 continue
-            raw_pin = str(row[1]).strip().upper() if len(row) > 1 and row[1] else ""
-            if not raw_pin or not _RE_GPIO_PIN.match(raw_pin):
+            raw_pin = ""
+            for ci in pin_cols:
+                if ci < len(row) and row[ci] and _RE_GPIO_PIN.match(str(row[ci]).strip().upper()):
+                    raw_pin = str(row[ci]).strip().upper()
+                    break
+            if not raw_pin:
                 continue
             port, gnum = _port_gpio(raw_pin)
             for ci, af in af_map:
@@ -1324,8 +1341,176 @@ def _nordic_find_pin_assignments(pdf: pdfplumber.PDF, texts: list[str]) -> tuple
     return packages, mux
 
 
+# ─────────────── TI C2000 (TMS320F28xxx) signal tables ────────────────
+#
+# C2000 data sheets list the pins in a "Signal Descriptions" / "Pin Attributes" table: one row per pin with the
+# names stacked in GPIO mux order (GPIO0 / EPWM1A / Reserved / Reserved), one column of pin numbers per package
+# (PZ/PZP, PN/PFP, ...) and, on newer parts (F2837x, F28004x), a MUX POSITION column.
+
+_C2000_PACKAGES = {
+    "PZ": "LQFP", "PZP": "HTQFP", "PN": "LQFP", "PFP": "HTQFP", "PTP": "HLQFP", "PGF": "LQFP", "ZWT": "NFBGA",
+    "ZJZ": "BGA", "PM": "LQFP", "PT": "LQFP", "RSH": "VQFN", "RHB": "VQFN", "DA": "TSSOP", "PAG": "TQFP",
+    "PHP": "HTQFP", "RGZ": "VQFN", "PMP": "LQFP", "PEU": "LQFP",
+}
+
+_C2000_FUNCTIONS = [
+    (re.compile(r'^GPIO(\d+)$'), lambda m: ("gpioa" if int(m.group(1)) < 32 else "gpiob", m.group(1), "io")),
+    (re.compile(r'^EPWM(\d+)([AB])$'), lambda m: (f"epwm{m.group(1)}", m.group(2).lower(), "out")),
+    (re.compile(r'^EPWMSYNC([IO])$'), lambda m: ("epwm", f"sync{m.group(1).lower()}", "in" if m.group(1) == "I" else "out")),
+    (re.compile(r'^SPI(SIMO|SOMI|PICO|POCI|CLK|STE|PTE)([A-D])$'), lambda m: (f"spi{m.group(2).lower()}", m.group(1).lower(), "io")),
+    (re.compile(r'^SCI(RXD|TXD)([A-D])$'), lambda m: (f"sci{m.group(2).lower()}", m.group(1)[:2].lower(), "in" if m.group(1) == "RXD" else "out")),
+    (re.compile(r'^CAN(RX|TX)([A-D])$'), lambda m: (f"can{m.group(2).lower()}", m.group(1).lower(), "in" if m.group(1) == "RX" else "out")),
+    (re.compile(r'^(SDA|SCL)([A-D])$'), lambda m: (f"i2c{m.group(2).lower()}", m.group(1).lower(), "io")),
+    (re.compile(r'^LIN(RX|TX)([A-D])?$'), lambda m: (f"lin{(m.group(2) or 'a').lower()}", m.group(1).lower(), "io")),
+    (re.compile(r'^(MCLK[RX]|MFS[RX]|MD[RX])([A-D])$'), lambda m: (f"mcbsp{m.group(2).lower()}", m.group(1).lower(), "io")),
+    (re.compile(r'^EQEP(\d+)([ABSI])$'), lambda m: (f"eqep{m.group(1)}", m.group(2).lower(), "io")),
+    (re.compile(r'^ECAP(\d+)$'), lambda m: (f"ecap{m.group(1)}", "cap", "io")),
+    (re.compile(r'^HRCAP(\d+)$'), lambda m: (f"hrcap{m.group(1)}", "cap", "in")),
+    (re.compile(r'^TZ(\d+)$'), lambda m: ("epwm", f"tz{m.group(1)}", "in")),
+    (re.compile(r'^ADCIN([A-D])(\d+)$'), lambda m: (f"adc{m.group(1).lower()}", f"in{m.group(2)}", "analog")),
+    (re.compile(r'^ADCSOC([AB])O$'), lambda m: ("adc", f"soc{m.group(1).lower()}o", "out")),
+    (re.compile(r'^COMP(\d+)(A|B|OUT)$'), lambda m: (f"comp{m.group(1)}", m.group(2).lower(), "out" if m.group(2) == "OUT" else "analog")),
+    (re.compile(r'^AIO(\d+)$'), lambda m: ("aio", m.group(1), "io")),
+    (re.compile(r'^USB0(DP|DM|VBUS|ID)$'), lambda m: ("usb0", m.group(1).lower(), "io")),
+    (re.compile(r'^(TCK|TMS|TDI|TDO|TRST)$'), lambda m: ("jtag", m.group(1).lower(), "io")),
+    (re.compile(r'^XCLK(IN|OUT)$'), lambda m: ("clock", f"xclk{m.group(1).lower()}", "in" if m.group(1) == "IN" else "out")),
+]
+
+
+def _c2000_function(name: str, io: str) -> tuple[str, str, str]:
+    for pattern, build in _C2000_FUNCTIONS:
+        m = pattern.match(name)
+        if m:
+            return build(m)
+    io = io.strip().upper()
+    direction = "in" if io == "I" else "out" if io in ("O", "O/Z", "OD") else "io"
+    return name.lower(), "", direction
+
+
+def _c2000_numbers(cell: object) -> list[int]:
+    text = str(cell or "")
+    if re.search(r'see\s', text, re.I):
+        return []
+    return [int(n) for n in re.findall(r'(?<![A-Za-z0-9.])(\d{1,3})(?![0-9.])', text)]
+
+
+def _c2000_balls(cell: object) -> list[int]:
+    out = []
+    for m in re.finditer(r'\b([A-HJ-NPR-Z]{1,2})(\d{1,2})\b', str(cell or "")):
+        out.append(_bga_coord_number(m.group(1), m.group(2)))
+    return out
+
+
+def _ti_c2000_signal_tables(pdf: pdfplumber.PDF, texts: list[str]) -> tuple[list[PackageInfo], dict[str, list[PinMuxEntry]]]:
+    pages = [i for i, text in enumerate(texts)
+             if re.search(r'\b(PIN|SIGNAL)\s+NAME\b', text) and re.search(r'\b(GPIO\d+|ADCIN[A-D]?\d+|VDDIO|VSS)\b', text)]
+    return _c2000_parse_tables([table for index in pages for table in pdf.pages[index].extract_tables()])
+
+
+def _c2000_parse_tables(tables: list[list[list[object]]]) -> tuple[list[PackageInfo], dict[str, list[PinMuxEntry]]]:
+    raw: dict[str, dict] = {}          # package column label -> {"codes": [...], "pins": {name: [numbers]}}
+    mux: dict[str, list[PinMuxEntry]] = {}
+    if True:
+        for table in tables:
+            rows = _clean_table_rows(table)
+            header_at = next((r for r, row in enumerate(rows[:4]) if any(re.search(r'\b(PIN|SIGNAL)\s+NAME\b', c) for c in row)), None)
+            if header_at is None:
+                continue
+            header = rows[header_at]
+            name_col = next(c for c, cell in enumerate(header) if re.search(r'NAME', cell))
+            mux_col = next((c for c, cell in enumerate(header) if re.search(r'MUX', cell, re.I)), None)
+            io_col = next((c for c, cell in enumerate(header) if re.search(r'I/O|TYPE', cell)), None)
+            package_cols: dict[int, list[str]] = {}
+            for c, cell in enumerate(header):
+                if c in (name_col, mux_col, io_col) or re.search(r'DESCRIPTION|NAME', cell, re.I):
+                    continue
+                codes = [w for w in re.findall(r'\b([A-Z]{1,4})\b', cell.upper()) if w not in ("PIN", "NO", "BALL")]
+                if codes:
+                    package_cols[c] = codes
+            if not package_cols:
+                continue
+            previous = ""
+            for row in rows[header_at + 1:]:
+                if len(row) <= name_col:
+                    continue
+                names = [n.strip() for n in row[name_col].split("\n") if n.strip()]
+                # subscripts come out as their own line: V / DD -> VDD, V / REFHI -> VREFHI
+                if len(names) == 2 and names[0] == "V" and re.match(r'^[A-Z0-9]+$', names[1]):
+                    names = ["V" + names[1]]
+                if not names and previous:
+                    # one more pin of the supply named in the row above (VDD on 3, 14, 37, ...)
+                    for c, codes in package_cols.items():
+                        numbers = _c2000_numbers(row[c] if c < len(row) else "")
+                        entry = raw.get("/".join(codes))
+                        if numbers and entry and previous in entry["pins"]:
+                            entry["pins"][previous].extend(n for n in numbers if n not in entry["pins"][previous])
+                    continue
+                if not names or (all(not (row[c] if c < len(row) else "") for c in package_cols) and len(names) == 1 and names[0].isupper() and " " in names[0]):
+                    continue                     # a section title row (JTAG, GPIO AND PERIPHERAL SIGNALS)
+                names = [re.sub(r'\s*\(\d+\)$', '', n) for n in names]
+                ios = (row[io_col].split("\n") if io_col is not None and io_col < len(row) else [])
+                positions = [p.strip() for p in (row[mux_col].split("\n") if mux_col is not None and mux_col < len(row) else [])]
+                real = [n for n in names if not re.match(r'^(Reserved|[-–—])$', n, re.I)]
+                if not real or not re.match(r'^[A-Z][A-Z0-9_]*$', real[0]):
+                    continue
+                gpio = next((n for n in real if re.match(r'^GPIO\d+$', n)), None)
+                pin_name = gpio or "/".join(real)
+                found = False
+                for c, codes in package_cols.items():
+                    cell = row[c] if c < len(row) else ""
+                    numbers = _c2000_balls(cell) if any(code.startswith("Z") for code in codes) else _c2000_numbers(cell)
+                    if numbers:
+                        found = True
+                        entry = raw.setdefault("/".join(codes), {"codes": codes, "pins": {}})
+                        entry["pins"].setdefault(pin_name, [])
+                        entry["pins"][pin_name].extend(n for n in numbers if n not in entry["pins"][pin_name])
+                if found:
+                    previous = pin_name
+                if not found or pin_name in mux:
+                    continue
+                entries: list[PinMuxEntry] = []
+                for position, name in enumerate(names):
+                    if re.match(r'^(Reserved|[-–—])$', name, re.I):
+                        continue
+                    fid = position
+                    if positions and position < len(positions) and positions[position].isdigit():
+                        fid = int(positions[position])
+                    peripheral, signal, direction = _c2000_function(name, ios[position] if position < len(ios) else "")
+                    entries.append(PinMuxEntry(pin_name=pin_name, pincm=-1, function_id=fid, function_name=name,
+                                               peripheral=peripheral, signal=signal, direction=direction))
+                if gpio:
+                    mux[pin_name] = entries
+                elif len(entries) > 1 or entries[0].direction == "analog":
+                    mux[pin_name] = entries
+    packages: list[PackageInfo] = []
+    for label, entry in raw.items():
+        pins: list[PackagePin] = []
+        for name, numbers in entry["pins"].items():
+            gpio = re.match(r'^GPIO(\d+)$', name)
+            kind = "io" if gpio or name in mux else _classify(name.split("/")[0])
+            for number in numbers:
+                pins.append(PackagePin(number=number, name=name, port=("A" if gpio and int(gpio.group(1)) < 32 else "B") if gpio else "",
+                                       gpio_num=int(gpio.group(1)) if gpio else -1, kind=kind))
+        pins.sort(key=lambda p: p.number)
+        if len(pins) < 16:
+            continue
+        codes = entry["codes"]
+        count = max(p.number for p in pins) if not codes[0].startswith("Z") else len(pins)
+        kind = _C2000_PACKAGES.get(codes[0], codes[0])
+        # the name becomes part of a module name (package_generator): no spaces; the TI codes are in the log
+        log.info("C2000 package %s-%d: TI package codes %s", kind, count, "/".join(codes))
+        packages.append(PackageInfo(name=f"{kind}-{count}", pin_count=count, pins=pins))
+    packages.sort(key=lambda p: -p.pin_count)
+    return packages, mux
+
+
 def _parse_ti(pdf: pdfplumber.PDF, texts: list[str]) -> DatasheetInfo:
     info = DatasheetInfo(device=_extract_summary(texts, "ti"))
+    if re.search(r'TMS320F28|\bC28x\b', "\n".join(texts[:6])):
+        info.packages, info.pin_mux = _ti_c2000_signal_tables(pdf, texts)
+        if info.packages:
+            log.info("TI C2000: %s  pins=%d  pkgs=%d", info.device.soc, len(info.pin_mux), len(info.packages))
+            return info
     pincm = _ti_find_pincm(pdf, texts)
     info.pin_mux = _ti_parse_pincm(pincm) if pincm else _ti_text_fallback_mux(texts)
     raw = _ti_find_packages(pdf, texts)
@@ -1413,6 +1598,8 @@ def parse_datasheet(pdf_path: str, verbose: bool = False) -> DatasheetInfo:
         logging.basicConfig(level=logging.DEBUG)
 
     log.info("Parsing datasheet: %s", pdf_path)
+
+    import pdfplumber
 
     with pdfplumber.open(pdf_path) as pdf:
         front_texts = _extract_front_text(pdf)

@@ -25,7 +25,7 @@ pkgEmptyStateMarkup = function() {
     <div>MCU Package Generator</div>
     <div class="hint">Upload an MCU datasheet PDF here to generate board, overlay,<br>
       KiCad footprint, and 3D model artifacts for parsed MCU packages.</div>
-    <div class="hint" data-pkg-ui-version="20260531zc">MCU-only Package Manager workflow active.</div>
+    <div class="hint" data-pkg-ui-version="20260531zc">For a sensor or other IC datasheet, use the Sensor Parser workspace.</div>
   </div>`;
 };
 
@@ -677,7 +677,7 @@ pkgLoadExisting = async function() {
     list.innerHTML = files.map(f => {
       const parts = f.module.split("_");
       let soc = "", pkg = "";
-      const pkgRe = /^(lqfp|qfp|ufbga|wlcsp|bga|qfn|csp|lga|ssop|tssop|soic)\d*$/i;
+      const pkgRe = /^([a-z]*bga|[a-z]*qfpn?|[a-z]*qfn|[a-z]*csp|lga|[a-z]*sop|soic|pdip|dip|son|plcc|sot)\d*$/i;
       for (let i = parts.length - 1; i >= 0; i--) {
         if (pkgRe.test(parts[i])) {
           pkg = parts.slice(i).join("_").toUpperCase();
@@ -741,43 +741,7 @@ let generatedFragments = {
   peripherals: { overlay: "", prj_conf: "" },
   clock: { overlay: "", prj_conf: "" },
   protocols: { overlay: "", prj_conf: "", code: "", header: "", integration: "" },
-  lvgl: { overlay: "", prj_conf: "", code: "", header: "", hooksHeader: "", hooks: "", integration: "" },
-  chsm: { files: {} },
 };
-const LVGL_LAYOUT_PRESETS = {
-  phone: { width: 360, height: 640, label: "Phone 360 x 640" },
-  dashboard: { width: 480, height: 272, label: "Dashboard 480 x 272" },
-  watch: { width: 240, height: 240, label: "Watch 240 x 240" },
-  panel: { width: 800, height: 480, label: "Panel 800 x 480" },
-};
-const LVGL_SCREEN_TRANSITIONS = {
-  none: { label: "No animation", anim: "LV_SCR_LOAD_ANIM_NONE" },
-  move_left: { label: "Move left", anim: "LV_SCR_LOAD_ANIM_MOVE_LEFT" },
-  move_right: { label: "Move right", anim: "LV_SCR_LOAD_ANIM_MOVE_RIGHT" },
-  move_top: { label: "Move up", anim: "LV_SCR_LOAD_ANIM_MOVE_TOP" },
-  move_bottom: { label: "Move down", anim: "LV_SCR_LOAD_ANIM_MOVE_BOTTOM" },
-  fade_in: { label: "Fade in", anim: "LV_SCR_LOAD_ANIM_FADE_IN" },
-  fade_on: { label: "Fade on", anim: "LV_SCR_LOAD_ANIM_FADE_ON" },
-  over_left: { label: "Over left", anim: "LV_SCR_LOAD_ANIM_OVER_LEFT" },
-  over_right: { label: "Over right", anim: "LV_SCR_LOAD_ANIM_OVER_RIGHT" },
-};
-let lvglLayoutState = null;
-let lvglLayoutDrag = null;
-let lvglLayoutNextId = 1;
-window.LVGL_LAYOUT_PRESETS = LVGL_LAYOUT_PRESETS;
-window.LVGL_SCREEN_TRANSITIONS = LVGL_SCREEN_TRANSITIONS;
-Object.defineProperty(window, "lvglLayoutState", {
-  get() { return lvglLayoutState; },
-  set(value) { lvglLayoutState = value; },
-});
-Object.defineProperty(window, "lvglLayoutDrag", {
-  get() { return lvglLayoutDrag; },
-  set(value) { lvglLayoutDrag = value; },
-});
-Object.defineProperty(window, "lvglLayoutNextId", {
-  get() { return lvglLayoutNextId; },
-  set(value) { lvglLayoutNextId = value; },
-});
 let activeTab        = "overlay";
 let boardEditorPendingDelete = "";
 let boardEditorPreviewBoard = null;
@@ -977,41 +941,6 @@ function bindPathBrowseButton(buttonSelector, inputSelector, resolveOptions, onS
   });
 }
 
-function lvglImportBrowseDialogOptions() {
-  const mode = lvglCurrentImportMode();
-  if (mode === "zephyr") {
-    return {
-      dialogKind: "directory",
-      title: "Select Zephyr project directory",
-    };
-  }
-  if (mode === "gui-project") {
-    return {
-      dialogKind: "directory",
-      title: "Select existing GUI project directory",
-    };
-  }
-  if (mode === "display-pdf") {
-    return {
-      dialogKind: "open-file",
-      title: "Select display datasheet PDF",
-      fileTypes: [
-        { name: "PDF files", patterns: ["*.pdf"] },
-        { name: "All files", patterns: ["*.*"] },
-      ],
-    };
-  }
-  return {
-    dialogKind: "open-file",
-    title: "Select LVGL layout source",
-    fileTypes: [
-      { name: "Layout files", patterns: ["*.json", "*.lvgl", "*.zpinproj", "*.eez-project"] },
-      { name: "GUI sources", patterns: ["*.c", "*.cpp", "*.h", "*.hpp", "*.ino", "*.slint", "*.qml", "*.zip"] },
-      { name: "All files", patterns: ["*.*"] },
-    ],
-  };
-}
-
 function periphColor(periph) {
   if (periph.startsWith("uart"))  return "color-uart";
   if (periph.startsWith("spi"))   return "color-spi";
@@ -1045,6 +974,24 @@ function escapeXml(value) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
+}
+
+// A C identifier made from a user-given name (used by the protocol editor's code generator).
+const C_RESERVED_IDENTIFIERS = new Set([
+  "auto", "break", "case", "char", "const", "continue", "default", "do", "double", "else", "enum", "extern",
+  "float", "for", "goto", "if", "inline", "int", "long", "register", "restrict", "return", "short", "signed",
+  "sizeof", "static", "struct", "switch", "typedef", "union", "unsigned", "void", "volatile", "while",
+  "alignas", "alignof", "bool", "false", "nullptr", "thread_local", "true",
+]);
+
+function codeSymbol(name, fallback = "node") {
+  const raw = String(name || fallback)
+    .trim()
+    .replace(/[^a-zA-Z0-9_]+/g, "_")
+    .replace(/^_+/, "");
+  const normalized = raw || fallback;
+  const identifier = /^[A-Za-z_]/.test(normalized) ? normalized : `_${normalized}`;
+  return C_RESERVED_IDENTIFIERS.has(identifier.toLowerCase()) ? `${identifier}_obj` : identifier;
 }
 
 function downloadTextFile(filename, content, mimeType = "text/plain;charset=utf-8") {
@@ -2022,46 +1969,9 @@ function collectGeneratedFileEntries() {
     [generatedFragments.protocols?.code, "protocols/protocol_stack.c"],
     [generatedFragments.protocols?.header, "protocols/protocol_stack.h"],
     [generatedFragments.protocols?.integration, "protocols/protocol_stack_integration.md"],
-    [generatedFragments.lvgl?.code, "lvgl/ui_layout.c"],
-    [generatedFragments.lvgl?.header, "lvgl/ui_layout.h"],
-    [generatedFragments.lvgl?.hooksHeader, "lvgl/ui_layout_hooks.h"],
-    [generatedFragments.lvgl?.hooks, "lvgl/ui_layout_hooks.template.c"],
-    [generatedFragments.lvgl?.integration, "lvgl/ui_layout_integration.md"],
-    [generatedFragments.lvgl?.validation, "lvgl/ui_layout_validation.md"],
-    [generatedFragments.lvgl?.styleSchema, "lvgl/style_schema.json"],
-    [generatedFragments.lvgl?.projectJson, "lvgl/ui_project.lvgl.json"],
-    [generatedFragments.lvgl?.assetsManifest, "lvgl/assets_manifest.md"],
-    [generatedFragments.lvgl?.variablesHeader, "lvgl/ui_state.h"],
-    [generatedFragments.lvgl?.animationPlan, "lvgl/animation_plan.md"],
-    [generatedFragments.lvgl?.flowPlan, "lvgl/flow_plan.md"],
-    [generatedFragments.lvgl?.studioReadme, "lvgl/README_STUDIO.md"],
   ];
 
   optionalFragments.forEach(([content, path]) => {
-    if (!content) return;
-    files.push({
-      id: `generated:${path}`,
-      label: path,
-      path,
-      content,
-    });
-  });
-
-  const lvglFrameworkExports = generatedFragments.lvgl?.frameworkExports || {};
-  Object.keys(lvglFrameworkExports).sort().forEach((path) => {
-    const content = lvglFrameworkExports[path];
-    if (!content) return;
-    files.push({
-      id: `generated:${path}`,
-      label: path,
-      path,
-      content,
-    });
-  });
-
-  const chsmFiles = generatedFragments.chsm?.files || {};
-  Object.keys(chsmFiles).sort().forEach((path) => {
-    const content = chsmFiles[path];
     if (!content) return;
     files.push({
       id: `generated:${path}`,
@@ -2107,7 +2017,6 @@ function generatedFileGroupLabel(path) {
   const normalized = String(path || "");
   if (normalized === ".overlay" || normalized === "prj.conf") return "Zephyr";
   if (normalized.startsWith("protocols/")) return "Protocol Editor";
-  if (normalized.startsWith("lvgl/")) return "LVGL Layout";
   if (normalized.startsWith("frameworks/")) return "Embedded GUI Frameworks";
   if (normalized.startsWith("arduino/")) return "Arduino";
   if (normalized.startsWith("baremetal/")) return "Bare Metal";
@@ -3046,7 +2955,6 @@ function refreshGeneratedOutputs() {
     { title: "Peripheral Configurator", content: generatedFragments.peripherals.prj_conf },
     { title: "Protocol Editor", content: generatedFragments.protocols.prj_conf },
     { title: "Clock Configurator", content: generatedFragments.clock.prj_conf },
-    { title: "LVGL Layout Editor", content: generatedFragments.lvgl.prj_conf },
   ], {
     title: "Aggregated Zephyr project configuration",
   });
@@ -3228,48 +3136,6 @@ function zephyrCatalogDisplaySummary(item) {
   return item?.buses?.length ? item.buses.join(", ") : "properties only";
 }
 
-function lvglPresetForResolution(width, height) {
-  if (width <= 260 && height <= 260) return "watch";
-  if (width >= 760) return "panel";
-  if (width <= 380 && height >= 500) return "phone";
-  return "dashboard";
-}
-
-function lvglApplyZephyrCatalogDisplay(item) {
-  const nextState = cloneJson(lvglSerializeState() || lvglDefaultState());
-  const resolution = zephyrCatalogDisplayResolution(item);
-  nextState.importMeta = {
-    source: `Zephyr catalog: ${item.label || item.compatible || item.name || "display"}`,
-    kind: "zephyr-display",
-    display: {
-      label: String(item.label || item.name || item.compatible || "Display"),
-      compatible: String(item.compatible || ""),
-      width: resolution?.width || null,
-      height: resolution?.height || null,
-      buses: Array.isArray(item.buses) ? [...item.buses] : [],
-      bindingPaths: Array.isArray(item.binding_paths) ? [...item.binding_paths] : [],
-      properties: Array.isArray(item.properties) ? cloneJson(item.properties) : [],
-    },
-  };
-  if (resolution) {
-    nextState.preset = lvglPresetForResolution(resolution.width, resolution.height);
-    nextState.screens = (nextState.screens || []).map((screen) => {
-      const resizedScreen = { ...screen, w: resolution.width, h: resolution.height };
-      resizedScreen.nodes = (screen.nodes || []).map((node) => {
-        const cloned = cloneJson(node);
-        lvglClampNode(cloned, resizedScreen);
-        return cloned;
-      });
-      return resizedScreen;
-    });
-  }
-  lvglRestoreState(nextState, {
-    logMessage: resolution
-      ? `Applied display profile ${item.label || item.compatible} (${resolution.width} x ${resolution.height})`
-      : `Applied display profile ${item.label || item.compatible}`,
-  });
-}
-
 function zephyrCatalogSelectedItem() {
   return zephyrCatalogItems.find((item) => item.key === zephyrCatalogActiveKey) || null;
 }
@@ -3306,13 +3172,6 @@ function zephyrCatalogDetailActions(item) {
       <div class="zcatalog-actions">
         <button class="btn btn-accent" data-zcatalog-action="use-mcu-configurator">Use In Pin Configurator</button>
         <button class="btn" data-zcatalog-action="use-mcu-package">Use In Package Manager</button>
-      </div>
-    `;
-  }
-  if (item.kind === "display") {
-    return `
-      <div class="zcatalog-actions">
-        <button class="btn btn-accent" data-zcatalog-action="use-display-lvgl">Use In LVGL Layout</button>
       </div>
     `;
   }
@@ -3414,14 +3273,13 @@ const APP_SECTION_META = {
   modules: ["Module Configurator", "Configure Zephyr modules and generate project-ready settings."],
   peripherals: ["Peripheral Configurator", "Tune board peripheral instances and their runtime parameters."],
   clock: ["Clock Configurator", "Inspect clock paths, sources, dividers, and derived frequencies."],
+  system: ["System Configurator", "Clock, watchdog, configuration bits and memory layout of the imported firmware project; OpenOCD Studio writes them back."],
   interrupts: ["Interrupt Configurator", "Review interrupt-sensitive paths, priorities, and latency risks."],
   protocols: ["Protocol Editor", "Compose Bluetooth, USB, and serial interface building blocks."],
   "canopen-editor": ["CANopen Editor", "Edit CANopen Object Dictionaries, PDO maps, EDS/DCF files, and generated CANopenNode/Zephyr starter artifacts."],
   configurator: ["Pin Configurator", "Assign pin functions, inspect conflicts, and generate Zephyr files."],
   "board-editor": ["Board Editor", "Edit, validate, preview, and reuse board definitions."],
-  "lvgl-layout": ["LVGL Layout", "Design embedded screens visually and generate starter LVGL code."],
   "neopixel-patterns": ["NeoPixel Patterns", "Design segmented addressable-LED strip and matrix patterns, simulate WLED-like 1D/2D effects, and export WLED, Zephyr, and Arduino bundles."],
-  "state-machine": ["State Machine / CHSM", "Design hierarchical event-driven firmware logic and generate C, Arduino, Python, JavaScript, Java, and diagram artifacts."],
   "fpga-bringup": ["FPGA Bring-up", "Discover programmers, validate the JTAG chain, configure SRAM/flash, run device diagnostics, and generate I/O smoke tests."],
   "arduino-workspace": ["Arduino Importer", "Analyze Arduino projects and prepare a Zephyr migration workspace."],
   packages: ["Package Manager", "Extract MCU package data and generate board and CAD artifacts."],
@@ -3470,13 +3328,6 @@ async function openAppTab(target) {
   if (target === "peripherals") {
     pcfgLoadBoards();
   }
-  if (target === "lvgl-layout") {
-    lvglRender();
-    window.requestAnimationFrame(() => window.LvglUi?.fitCanvasView?.());
-  }
-  if (target === "state-machine") {
-    window.ChsmEditor?.render?.();
-  }
   if (target === "neopixel-patterns") {
     window.NeopixelEditor?.render?.();
   }
@@ -3499,6 +3350,9 @@ async function openAppTab(target) {
       // Keep the tab responsive even if the board load failed.
     }
     await clkLoadTrees();
+  }
+  if (target === "system") {
+    renderSystemSettings();
   }
   if (target === "sensors") {
     snsLoadJobs();
@@ -3559,18 +3413,6 @@ async function zephyrCatalogUseSensorInBoardEditor(item) {
   addBoardEditorLibraryDevice();
 }
 
-async function zephyrCatalogUseDisplayInLvgl(item) {
-  activateAppTab("lvgl-layout");
-  lvglApplyZephyrCatalogDisplay(item);
-  lvglRender();
-  const resolution = zephyrCatalogDisplayResolution(item);
-  toast(
-    resolution
-      ? `Applied ${item.label || item.compatible} to LVGL (${resolution.width} x ${resolution.height}).`
-      : `Applied ${item.label || item.compatible} display properties to LVGL.`
-  );
-}
-
 async function zephyrCatalogHandleAction(action, item) {
   try {
     if (action === "use-mcu-configurator") {
@@ -3591,10 +3433,6 @@ async function zephyrCatalogHandleAction(action, item) {
     }
     if (action === "use-sensor-board-editor") {
       await zephyrCatalogUseSensorInBoardEditor(item);
-      return;
-    }
-    if (action === "use-display-lvgl") {
-      await zephyrCatalogUseDisplayInLvgl(item);
       return;
     }
   } catch (error) {
@@ -3708,565 +3546,6 @@ function zephyrCatalogInit() {
   });
 }
 
-function lvglPreset(presetKey) {
-  return window.LvglModel?.preset(presetKey) || LVGL_LAYOUT_PRESETS[presetKey] || LVGL_LAYOUT_PRESETS.phone;
-}
-
-function lvglScreenNodeForPreset(presetKey, id = "screen_root", name = "screen_main") {
-  return window.LvglModel?.createScreenNode(presetKey, id, name) || {
-    id,
-    type: "screen",
-    name,
-    text: "Main Screen",
-    x: 0,
-    y: 0,
-    w: lvglPreset(presetKey).width,
-    h: lvglPreset(presetKey).height,
-    bg: "#0f172a",
-    color: "#f8fafc",
-    radius: 24,
-  };
-}
-
-function lvglDefaultState() {
-  return window.LvglModel?.defaultState() || {
-    preset: "phone",
-    currentScreenId: "screen_root",
-    startupScreenId: "screen_root",
-    selectedId: "screen_root",
-    code: "",
-    simulation: {
-      running: false,
-      activeScreenId: "screen_root",
-      log: ["Simulation is idle."],
-    },
-    screens: [{
-      ...lvglScreenNodeForPreset("phone"),
-      nodes: [],
-    }],
-  };
-}
-
-function lvglEnsureState() {
-  lvglLayoutState = window.LvglModel?.normalizeState(lvglLayoutState, {
-    cloneJson,
-  }) || lvglLayoutState || lvglDefaultState();
-  return lvglLayoutState;
-}
-
-function lvglWidgetSupportsAction(type) {
-  return window.LvglRegistry?.widgetSupportsAction(type) || (type && type !== "screen");
-}
-
-const LVGL_C_RESERVED_IDENTIFIERS = new Set([
-  "auto", "break", "case", "char", "const", "continue", "default", "do", "double", "else", "enum", "extern",
-  "float", "for", "goto", "if", "inline", "int", "long", "register", "restrict", "return", "short", "signed",
-  "sizeof", "static", "struct", "switch", "typedef", "union", "unsigned", "void", "volatile", "while",
-  "alignas", "alignof", "bool", "false", "nullptr", "thread_local", "true",
-]);
-
-function lvglSafeCSymbol(symbol, fallback = "node") {
-  const normalized = String(symbol || fallback || "node").trim() || String(fallback || "node");
-  return LVGL_C_RESERVED_IDENTIFIERS.has(normalized.toLowerCase()) ? `${normalized}_obj` : normalized;
-}
-
-function lvglTransition(key) {
-  return LVGL_SCREEN_TRANSITIONS[key] || LVGL_SCREEN_TRANSITIONS.move_left;
-}
-
-function lvglCodeSymbol(name, fallback = "node") {
-  const raw = String(name || fallback)
-    .trim()
-    .replace(/[^a-zA-Z0-9_]+/g, "_")
-    .replace(/^_+/, "");
-  const normalized = raw || fallback;
-  const cIdentifier = /^[A-Za-z_]/.test(normalized) ? normalized : `_${normalized}`;
-  return lvglSafeCSymbol(cIdentifier, fallback);
-}
-
-function lvglNodeEventType(node) {
-  return window.LvglRegistry?.nodeEventType(node) || "";
-}
-
-function lvglNodeHookName(screenSymbol, node) {
-  return `ui_on_${screenSymbol}_${lvglCodeSymbol(node.name, node.type)}_event`;
-}
-
-function lvglBuildPrjConf() {
-  return window.LvglBuild?.buildPrjConf(lvglEnsureState()) || "CONFIG_DISPLAY=y\nCONFIG_LVGL=y";
-}
-
-function lvglBuildHeader() {
-  return window.LvglBuild?.buildHeader(lvglEnsureState()) || "";
-}
-
-function lvglBuildHooksHeader() {
-  return window.LvglBuild?.buildHooksHeader(lvglEnsureState()) || "";
-}
-
-function lvglBuildHooksSource() {
-  return window.LvglBuild?.buildHooksSource(lvglEnsureState()) || "";
-}
-
-function lvglBuildIntegrationGuide() {
-  const state = lvglEnsureState();
-  const issues = window.LvglModel?.validateState(state) || [];
-  return window.LvglBuild?.buildIntegrationGuide(state, issues) || "";
-}
-
-function lvglSyncGeneratedOutputs(rebuildCode = false) {
-  const state = lvglEnsureState();
-  if (rebuildCode || !state.code) {
-    state.code = lvglBuildCode();
-  }
-  const artifacts = window.LvglBuild?.buildArtifacts(state) || {
-    overlay: "",
-    prj_conf: lvglBuildPrjConf(),
-    code: state.code || "",
-    header: lvglBuildHeader(),
-    hooksHeader: lvglBuildHooksHeader(),
-    hooks: lvglBuildHooksSource(),
-    integration: lvglBuildIntegrationGuide(),
-    validation: "",
-    styleSchema: "",
-  };
-  generatedFragments.lvgl = {
-    ...artifacts,
-    code: state.code || artifacts.code || "",
-  };
-  refreshGeneratedOutputs();
-}
-
-function lvglActivateSimulationScreen(screenId, reason = "") {
-  const state = lvglEnsureState();
-  const target = lvglFindScreen(screenId);
-  if (!target) return;
-  state.simulation.activeScreenId = target.id;
-  if (reason) {
-    lvglAddLog(`${reason} -> ${target.name}`);
-  }
-  if (target.entryActionName) {
-    lvglAddLog(`Enter ${target.name}: ${target.entryActionName}()`);
-  }
-}
-
-function lvglFindScreen(screenId) {
-  const state = lvglEnsureState();
-  return state.screens.find(screen => screen.id === screenId) || state.screens[0] || null;
-}
-
-function lvglCurrentScreen() {
-  const state = lvglEnsureState();
-  const targetId = state.simulation.running
-    ? (state.simulation.activeScreenId || state.currentScreenId)
-    : state.currentScreenId;
-  return lvglFindScreen(targetId);
-}
-
-function lvglCurrentDesignScreen() {
-  const state = lvglEnsureState();
-  return lvglFindScreen(state.currentScreenId);
-}
-
-function lvglFindNode(nodeId) {
-  const state = lvglEnsureState();
-  for (const screen of state.screens) {
-    if (screen.id === nodeId) {
-      return { screen, node: screen, isScreen: true };
-    }
-    const node = (screen.nodes || []).find(entry => entry.id === nodeId);
-    if (node) {
-      return { screen, node, isScreen: false };
-    }
-  }
-  const fallback = state.screens[0] || null;
-  return fallback ? { screen: fallback, node: fallback, isScreen: true } : null;
-}
-
-function lvglSelectedNode() {
-  const found = lvglFindNode(lvglEnsureState().selectedId);
-  return found ? found.node : null;
-}
-
-function lvglClampNode(node, screen = null) {
-  const targetScreen = screen || lvglCurrentDesignScreen();
-  if (!node || node.type === "screen" || !targetScreen) return;
-  node.w = Math.max(36, Number(node.w) || 120);
-  node.h = Math.max(24, Number(node.h) || 48);
-  node.x = Math.max(0, Math.min(targetScreen.w - node.w, Number(node.x) || 0));
-  node.y = Math.max(0, Math.min(targetScreen.h - node.h, Number(node.y) || 0));
-}
-
-function lvglAllocateNodeId(prefix) {
-  const id = `${prefix}_${lvglLayoutNextId}`;
-  lvglLayoutNextId += 1;
-  return id;
-}
-
-function lvglCreateNode(type) {
-  const state = lvglEnsureState();
-  const screen = lvglCurrentDesignScreen();
-  const base = window.LvglRegistry?.createNode(type, {
-    screen,
-    presetKey: state.preset,
-    allocateNodeId: lvglAllocateNodeId,
-    createScreenNode: lvglScreenNodeForPreset,
-  }) || {
-    id: lvglAllocateNodeId(type),
-    type,
-    name: `${type}_${(screen?.nodes?.length || 0) + 1}`,
-    text: type.charAt(0).toUpperCase() + type.slice(1),
-    x: 16,
-    y: 16,
-    w: 160,
-    h: 56,
-    bg: "#334155",
-    color: "#f8fafc",
-    radius: 14,
-    action: "none",
-    targetScreenId: "",
-    transition: "move_left",
-    transitionDuration: 220,
-  };
-  lvglClampNode(base, screen);
-  return base;
-}
-
-function lvglAddLog(message) {
-  return window.LvglUi?.addLog(message);
-}
-
-function lvglRenderSimLog() {
-  return window.LvglUi?.renderSimLog();
-}
-
-function lvglRenderTree() {
-  return window.LvglUi?.renderTree();
-}
-
-function lvglNodeLabel(node) {
-  return escapeHtml(window.LvglRegistry?.nodeLabel(node) || node.name);
-}
-
-function lvglRenderStage() {
-  return window.LvglUi?.renderStage();
-}
-
-function lvglRenderProps() {
-  return window.LvglUi?.renderProps();
-}
-
-function lvglBuildCode() {
-  return window.LvglBuild?.buildCode(lvglEnsureState()) || "";
-}
-
-function lvglRender() {
-  return window.LvglUi?.render();
-}
-
-function lvglResetLayout() {
-  return window.LvglUi?.resetLayout();
-}
-
-function lvglApplyPreset(presetKey) {
-  return window.LvglUi?.applyPreset(presetKey);
-}
-
-function lvglAddWidget(type) {
-  return window.LvglUi?.addWidget(type);
-}
-
-function lvglSerializeState() {
-  return window.LvglUi?.serializeState() || cloneJson(lvglEnsureState());
-}
-
-function lvglRestoreState(nextState, options = {}) {
-  return window.LvglUi?.restoreState(nextState, options);
-}
-
-function lvglInit() {
-  return window.LvglUi?.init();
-}
-
-let lvglPendingImportLayout = null;
-let lvglPendingImportSource = "";
-
-const LVGL_IMPORT_MODES = {
-  json: {
-    sourceKind: "json",
-    sourcePlaceholder: "C:\\GIT\\layouts\\ui_layout.lvgl.json or https://example.com/ui_layout.json",
-    sourceButton: "Load Source",
-    pasteLabel: "Paste JSON",
-    pastePlaceholder: "Paste a saved GUI JSON document or a .zpinproj payload here...",
-    pasteButton: "Preview Pasted JSON",
-    fileAccept: ".json,.zpinproj,.lvgl",
-    fileHint: "Choose JSON",
-    previewEmpty: "Load a file, URL, or pasted JSON to preview the imported GUI.",
-    allowPaste: true,
-  },
-  zephyr: {
-    sourceKind: "zephyr",
-    sourcePlaceholder: "C:\\GIT\\app, C:\\GIT\\app\\prj.conf, board.overlay, or a raw Zephyr config snippet",
-    sourceButton: "Load Zephyr Source",
-    pasteLabel: "Paste Zephyr Config",
-    pastePlaceholder: "Paste prj.conf, LVGL Kconfig, or display devicetree text with width/height or LVGL resolution settings...",
-    pasteButton: "Preview Zephyr Display",
-    fileAccept: ".conf,.overlay,.dts,.dtsi,.txt,.config",
-    fileHint: "Choose Zephyr File",
-    previewEmpty: "Load a Zephyr project directory, Kconfig file, or devicetree text to infer the LVGL display size.",
-    allowPaste: true,
-  },
-  "display-pdf": {
-    sourceKind: "display-pdf",
-    sourcePlaceholder: "C:\\GIT\\displays\\panel.pdf or https://vendor.example/display.pdf",
-    sourceButton: "Load PDF Source",
-    pasteLabel: "Paste PDF",
-    pastePlaceholder: "Display PDF import works from a local file, file path, or URL.",
-    pasteButton: "Preview PDF",
-    fileAccept: ".pdf,application/pdf",
-    fileHint: "Choose PDF",
-    previewEmpty: "Load a display datasheet PDF to infer the panel resolution and seed the LVGL canvas.",
-    allowPaste: false,
-  },
-  "gui-project": {
-    sourceKind: "gui-project",
-    sourcePlaceholder: "C:\\GIT\\touchgfx_project, C:\\GIT\\ui_project.zip, C:\\GIT\\src\\ui_layout.c, or https://example.com/gui.zip",
-    sourceButton: "Load GUI Project",
-    pasteLabel: "Paste GUI Source",
-    pastePlaceholder: "Paste LVGL C, Slint, QML, Arduino/TFT draw code, or a Pin Configurator/EEZ-style JSON project...",
-    pasteButton: "Preview GUI Project",
-    fileAccept: ".json,.zpinproj,.lvgl,.eez-project,.slint,.qml,.c,.cpp,.h,.hpp,.ino,.zip,.txt",
-    fileHint: "Choose Project Files",
-    previewEmpty: "Load an existing GUI project folder, ZIP, or source files. The importer detects Pin Configurator/EEZ-style JSON, LVGL C, Slint, Qt/QML, Arduino/TFT draw code, and TouchGFX skeletons.",
-    allowPaste: true,
-    allowMultiple: true,
-    allowDirectoryUpload: true,
-  },
-};
-
-function lvglCurrentImportMode() {
-  return $("#lvglImportMode")?.value || "json";
-}
-
-function lvglImportModeConfig(mode = lvglCurrentImportMode()) {
-  return LVGL_IMPORT_MODES[mode] || LVGL_IMPORT_MODES.json;
-}
-
-function lvglImportSourcePayload(source, mode = lvglCurrentImportMode()) {
-  const payload = /^https?:\/\//i.test(source)
-    ? { url: source }
-    : { file_path: source };
-  return {
-    ...payload,
-    source_kind: lvglImportModeConfig(mode).sourceKind,
-  };
-}
-
-function lvglPreviewEmptyMessage(mode = lvglCurrentImportMode()) {
-  return lvglImportModeConfig(mode).previewEmpty;
-}
-
-function lvglUpdateImportModeUi(mode = lvglCurrentImportMode()) {
-  const config = lvglImportModeConfig(mode);
-  const source = $("#lvglImportSource");
-  const sourceBtn = $("#lvglBtnPreviewSource");
-  const browseBtn = $("#lvglBtnBrowseImportSource");
-  const pasteLabel = $("#lvglImportJsonLabel");
-  const pasteInput = $("#lvglImportJson");
-  const pasteBtn = $("#lvglBtnPreviewJson");
-  const fileInput = $("#lvglImportFile");
-  const fileLabel = $("#lvglImportFileTrigger");
-  if (source) source.placeholder = config.sourcePlaceholder;
-  if (sourceBtn) sourceBtn.textContent = config.sourceButton;
-  if (browseBtn) browseBtn.textContent = (mode === "zephyr" || mode === "gui-project") ? "Browse Folder" : "Browse File";
-  if (pasteLabel) pasteLabel.textContent = config.pasteLabel;
-  if (pasteInput) {
-    pasteInput.placeholder = config.pastePlaceholder;
-    pasteInput.disabled = !config.allowPaste;
-    pasteInput.hidden = !config.allowPaste;
-  }
-  if (pasteBtn) {
-    pasteBtn.textContent = config.pasteButton;
-    pasteBtn.disabled = !config.allowPaste;
-    pasteBtn.hidden = !config.allowPaste;
-  }
-  if (fileInput) {
-    fileInput.setAttribute("accept", config.fileAccept);
-    fileInput.multiple = !!config.allowMultiple;
-    if (config.allowDirectoryUpload) {
-      fileInput.setAttribute("webkitdirectory", "");
-      fileInput.setAttribute("directory", "");
-    } else {
-      fileInput.removeAttribute("webkitdirectory");
-      fileInput.removeAttribute("directory");
-    }
-  }
-  if (fileLabel) fileLabel.textContent = config.fileHint;
-  lvglClearImportPreview(mode);
-}
-
-function lvglClearImportPreview(mode = lvglCurrentImportMode()) {
-  lvglPendingImportLayout = null;
-  lvglPendingImportSource = "";
-  const preview = $("#lvglImportPreview");
-  if (preview) {
-    preview.className = "lvgl-layout-empty compact";
-    preview.textContent = lvglPreviewEmptyMessage(mode);
-  }
-  const applyBtn = $("#lvglBtnApplyImport");
-  if (applyBtn) applyBtn.disabled = true;
-}
-
-function lvglRenderImportPreview(layout, sourceLabel = "external source") {
-  const preview = $("#lvglImportPreview");
-  if (!preview) return;
-  const normalized = window.LvglModel?.normalizeState(layout, { cloneJson }) || layout;
-  const issues = window.LvglModel?.validateState(normalized) || [];
-  const widgetCount = (normalized.screens || []).reduce((total, screen) => total + ((screen.nodes || []).length), 0);
-  const primaryScreen = normalized.screens?.[0] || null;
-  const importMeta = normalized.importMeta || {};
-  const importWarnings = Array.isArray(importMeta.warnings) ? importMeta.warnings.filter(Boolean) : [];
-  preview.className = "";
-  preview.innerHTML = `
-    <div class="lvgl-layout-section">
-      <div class="lvgl-layout-section-title">Import Preview</div>
-      <div class="lvgl-layout-form">
-        <div class="lvgl-layout-field full">
-          <label>Source</label>
-          <input value="${escapeHtml(sourceLabel)}" disabled>
-        </div>
-        <div class="lvgl-layout-field">
-          <label>Detected</label>
-          <input value="${escapeHtml(importMeta.detectedFormat || importMeta.kind || "layout")}" disabled>
-        </div>
-        <div class="lvgl-layout-field">
-          <label>Scanned Files</label>
-          <input value="${Number(importMeta.scannedFileCount || (importMeta.files || []).length || 0)}" disabled>
-        </div>
-        <div class="lvgl-layout-field">
-          <label>Screens</label>
-          <input value="${normalized.screens?.length || 0}" disabled>
-        </div>
-        <div class="lvgl-layout-field">
-          <label>Widgets</label>
-          <input value="${widgetCount}" disabled>
-        </div>
-        <div class="lvgl-layout-field">
-          <label>Shared Styles</label>
-          <input value="${normalized.sharedStyles?.length || 0}" disabled>
-        </div>
-        <div class="lvgl-layout-field">
-          <label>Display</label>
-          <input value="${primaryScreen ? `${primaryScreen.w || 0} x ${primaryScreen.h || 0}` : "Unknown"}" disabled>
-        </div>
-        <div class="lvgl-layout-field">
-          <label>Issues</label>
-          <input value="${issues.length}" disabled>
-        </div>
-        <div class="lvgl-layout-field full">
-          <label>Startup Screen</label>
-          <input value="${escapeHtml(normalized.startupScreenId || normalized.currentScreenId || "screen_root")}" disabled>
-        </div>
-        ${importWarnings.length ? `<div class="lvgl-layout-field full"><label>Import Notes</label><textarea disabled>${escapeHtml(importWarnings.join("\n"))}</textarea></div>` : ""}
-      </div>
-    </div>
-  `;
-}
-
-async function lvglPreviewImport(payload) {
-  const res = await fetch("/api/lvgl/import", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  const result = await res.json();
-  if (!res.ok) {
-    throw new Error(result.error || "Failed to import GUI layout");
-  }
-  lvglPendingImportLayout = result.layout || null;
-  lvglPendingImportSource = result.source || "external source";
-  lvglRenderImportPreview(lvglPendingImportLayout, lvglPendingImportSource);
-  const applyBtn = $("#lvglBtnApplyImport");
-  if (applyBtn) applyBtn.disabled = !lvglPendingImportLayout;
-  return result;
-}
-
-function lvglResetImportModal() {
-  $("#lvglImportMode") && ($("#lvglImportMode").value = "json");
-  $("#lvglImportSource") && ($("#lvglImportSource").value = "");
-  $("#lvglImportJson") && ($("#lvglImportJson").value = "");
-  $("#lvglImportFileName") && ($("#lvglImportFileName").textContent = "No file selected");
-  $("#lvglImportFile") && ($("#lvglImportFile").value = "");
-  lvglUpdateImportModeUi("json");
-}
-
-function lvglBytesToBase64(bytes) {
-  let binary = "";
-  const chunkSize = 0x8000;
-  for (let index = 0; index < bytes.length; index += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(index, index + chunkSize));
-  }
-  return btoa(binary);
-}
-
-async function lvglReadSelectedFile(file, mode = lvglCurrentImportMode()) {
-  const config = lvglImportModeConfig(mode);
-  if (mode === "display-pdf") {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    return {
-      source_kind: config.sourceKind,
-      binary_base64: lvglBytesToBase64(bytes),
-      filename: file.name,
-    };
-  }
-  if (mode === "gui-project") {
-    const relative = file.webkitRelativePath || file.name;
-    if (/\.zip$/i.test(file.name)) {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      return {
-        name: file.name,
-        relative,
-        binary_base64: lvglBytesToBase64(bytes),
-      };
-    }
-    return {
-      name: file.name,
-      relative,
-      content: await file.text(),
-    };
-  }
-  return await file.text();
-}
-
-async function lvglImportFromPending() {
-  if (!lvglPendingImportLayout) {
-    toast("Preview a GUI layout before importing it");
-    return;
-  }
-  lvglRestoreState(lvglPendingImportLayout, {
-    logMessage: `Imported layout from ${lvglPendingImportSource}`,
-  });
-  $("#lvglImportModal")?.classList.remove("show");
-  toast(`Imported GUI from ${lvglPendingImportSource}`);
-}
-
-async function lvglSaveLayoutFile(filePath) {
-  const res = await fetch("/api/lvgl/export", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      file_path: filePath,
-      layout: lvglSerializeState(),
-    }),
-  });
-  const result = await res.json();
-  if (result.saved) {
-    toast(`GUI saved to ${result.file_path}`);
-  } else {
-    toast(`Error: ${result.error}`);
-  }
-}
-
 // Protocol and interrupt features are loaded from dedicated scripts.
 
 function appendOutputToggle() {
@@ -4364,11 +3643,9 @@ async function applyBoardDefinition(nextBoard, options = {}) {
     peripherals: { overlay: "", prj_conf: "" },
     clock: { overlay: "", prj_conf: "" },
     protocols: { overlay: "", prj_conf: "", code: "", header: "", integration: "" },
-    lvgl: { overlay: "", prj_conf: "", code: "", header: "", hooksHeader: "", hooks: "", integration: "" },
   };
   renderOutputTabs();
   protocolSyncGeneratedOutputs();
-  lvglSyncGeneratedOutputs(false);
 
   chipLabel.textContent = boardData.soc;
   statsLabel.textContent =
@@ -6550,8 +5827,9 @@ function renderPeripherals() {
         <span class="dot"></span>
         <span class="periph-copy">
           <span class="periph-label">${p.display}</span>
-          ${signalSummary ? `<span class="periph-signals">${escapeHtml(signalSummary)}</span>` : ""}
-          ${signalEntries.length ? `
+          ${signalSummary && signalEntries.length <= 6 ? `<span class="periph-signals">${escapeHtml(signalSummary)}</span>` : ""}
+        </span>
+        ${signalEntries.length ? `
             <span class="periph-signal-chips">
               ${signalEntries.map(({ signal, pins }) => `
                 <button
@@ -6563,7 +5841,6 @@ function renderPeripherals() {
               `).join("")}
             </span>
           ` : ""}
-        </span>
         ${boardData.cores && boardData.cores.length > 1 && p.available_cores && p.available_cores.length > 1 ? `
           <select class="periph-core-select" data-periph-core="${p.name}">
             ${p.available_cores.map(coreId => {
@@ -6664,7 +5941,7 @@ function peripheralSignalMap(peripheralName) {
 
 function peripheralSignalSummary(peripheralName) {
   const signals = [...peripheralSignalMap(peripheralName).entries()]
-    .sort((left, right) => left[0].localeCompare(right[0]));
+    .sort((left, right) => left[0].localeCompare(right[0], undefined, { numeric: true }));
 
   if (!signals.length) return "";
 
@@ -6676,7 +5953,7 @@ function peripheralSignalSummary(peripheralName) {
 
 function peripheralSignalEntries(peripheralName) {
   return [...peripheralSignalMap(peripheralName).entries()]
-    .sort((left, right) => left[0].localeCompare(right[0]))
+    .sort((left, right) => left[0].localeCompare(right[0], undefined, { numeric: true }))
     .map(([signal, pins]) => ({ signal, pins }));
 }
 
@@ -8484,6 +7761,155 @@ function serializePinStates() {
   return out;
 }
 
+// ── System settings (tabs.system, written by OpenOCD Studio's pin import) ──────
+// Each setting keeps where it was read (file and line, or the .ioc key); OpenOCD Studio's write-back puts a
+// changed value back there. Edited here in place in loadedProjectExtras, so Save Project File keeps it.
+const SYSTEM_GROUPS = [
+  ["clock", "Clock"], ["watchdog", "Watchdog"], ["config", "Configuration bits / protection"],
+  ["debug", "Debug"], ["power", "Power"], ["memory", "Memory layout (linker files)"], ["ramfunc", "RAM functions"], ["other", "Other"],
+];
+
+function loadedSystemSettings() {
+  if (!loadedProjectExtras || !boardData || loadedProjectExtras.board_id !== (boardSelect.value || boardData.board)) return null;
+  return loadedProjectExtras.tabs?.system || null;
+}
+
+function systemSettingsChanged() {
+  return (loadedSystemSettings()?.items || []).filter((item) => item.value !== item.original).length;
+}
+
+let systemSelectedGroup = "all";
+let systemView = "settings"; // settings | clock | memory (system-views.js draws the last two)
+
+function renderSystemSettings() {
+  const body = $("#systemSettingsBody");
+  if (!body) return;
+  body.replaceChildren();
+  const groupsEl = $("#sysGroups");
+  groupsEl?.replaceChildren();
+  const settings = loadedSystemSettings();
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const projectEl = $("#sysProject");
+  if (projectEl) projectEl.textContent = loadedProjectExtras?.path || "No project loaded";
+  const status = $("#sysStatus");
+  const updateStatus = () => {
+    if (!status) return;
+    const changed = systemSettingsChanged();
+    status.replaceChildren();
+    if (!settings) return;
+    status.append(`${settings.family}${settings.device ? ` · ${settings.device}` : ""} · ${settings.items.length} settings · `);
+    if (changed) {
+      status.append(el("b", "", `${changed} changed`));
+      status.append(": Save Project File, then Write back to project in OpenOCD Studio.");
+    } else {
+      status.append("as the firmware project has them.");
+    }
+    renderGroups();
+  };
+  const renderGroups = () => {
+    if (!groupsEl || !settings) return;
+    groupsEl.replaceChildren();
+    const entries = [["all", "All", settings.items], ...SYSTEM_GROUPS.map(([g, t]) => [g, t, settings.items.filter((i) => (i.group || "other") === g)])];
+    for (const [group, title, items] of entries) {
+      if (!items.length) continue;
+      const button = el("button", group === systemSelectedGroup ? "active" : "");
+      button.type = "button";
+      const changed = items.filter((i) => i.value !== i.original).length;
+      const label = el("span", "", title);
+      if (changed) label.append(el("span", "chg", `${changed} changed`));
+      button.append(label, el("span", "n", String(items.length)));
+      button.addEventListener("click", () => { systemSelectedGroup = group; renderSystemSettings(); });
+      groupsEl.append(button);
+    }
+  };
+  if (!settings || !(settings.items || []).length) {
+    status?.replaceChildren();
+    body.append(el("p", "", "No system settings in this project. They come with a firmware project made into a pin project by OpenOCD Studio (Projects > Pin configurator project): STM32 .ioc, MPLAB X, CCS. Load that pin_config.zpinproj here."));
+    return;
+  }
+  if (systemSelectedGroup !== "all" && !settings.items.some((i) => (i.group || "other") === systemSelectedGroup)) systemSelectedGroup = "all";
+  updateStatus();
+  for (const tab of document.querySelectorAll("#sysViews [data-sysview]")) {
+    tab.classList.toggle("active", tab.dataset.sysview === systemView);
+    tab.setAttribute("aria-selected", String(tab.dataset.sysview === systemView));
+  }
+  if (systemView !== "settings" && window.SystemViews) {
+    window.SystemViews[systemView](body, settings, updateStatus);
+    return;
+  }
+  const derived = Object.entries(settings.derived || {});
+  if (derived.length && (systemSelectedGroup === "all" || systemSelectedGroup === "clock" || systemSelectedGroup === "watchdog" || systemSelectedGroup === "memory")) {
+    body.append(el("div", "sys-group", "Worked out when the project was read"));
+    const table = el("table", "sys-derived");
+    for (const [key, value] of derived) {
+      const row = document.createElement("tr");
+      row.append(el("td", "", key), el("td", "", value));
+      table.append(row);
+    }
+    body.append(table);
+  }
+  const filter = ($("#sysFilter")?.value || "").trim().toLowerCase();
+  const matches = (item) => !filter || item.name.toLowerCase().includes(filter) || String(item.value).toLowerCase().includes(filter);
+  for (const [group, title] of SYSTEM_GROUPS) {
+    if (systemSelectedGroup !== "all" && systemSelectedGroup !== group) continue;
+    const items = settings.items.filter((item) => (item.group || "other") === group && matches(item));
+    if (!items.length) continue;
+    body.append(el("div", "sys-group", `${title} (${items.length})`));
+    const editable = items.filter((item) => !item.readOnly);
+    const fixed = items.filter((item) => item.readOnly);
+    let readOnlyBox = null;
+    if (fixed.length) {
+      readOnlyBox = el("details", "sys-readonly");
+      readOnlyBox.append(el("summary", "", `${fixed.length} read only (worked out by the project's own tool)`));
+    }
+    for (const item of [...editable, ...fixed]) {
+      const row = el("div", `sys-row${item.value !== item.original ? " changed" : ""}`);
+      const name = el("div", "", item.name);
+      name.title = item.help || "";
+      const input = document.createElement(item.options?.length ? "select" : "input");
+      if (item.options?.length) {
+        for (const option of new Set([...item.options, item.value])) {
+          const o = document.createElement("option");
+          o.value = option;
+          o.textContent = option;
+          input.append(o);
+        }
+      } else input.type = "text";
+      input.value = item.value;
+      input.disabled = Boolean(item.readOnly);
+      if (item.readOnly) input.title = item.help || "read only: its own tool works this out";
+      const src = item.source || {};
+      const where = el("div", "sys-src", src.kind === "ioc" ? src.file.split("/").pop() : `${src.file.split("/").pop()}:${src.line}`);
+      where.title = `${src.file}${src.line ? `:${src.line}` : ""}\n${src.text || ""}`;
+      const was = el("div", "sys-was", item.value !== item.original ? `was ${item.original}` : "");
+      input.addEventListener(item.options?.length ? "change" : "input", () => {
+        item.value = input.value;
+        row.classList.toggle("changed", item.value !== item.original);
+        was.textContent = item.value !== item.original ? `was ${item.original}` : "";
+        updateStatus();
+      });
+      const right = el("div", "");
+      right.append(where, was);
+      row.append(name, input, right);
+      (item.readOnly && readOnlyBox ? readOnlyBox : body).append(row);
+    }
+    if (readOnlyBox) body.append(readOnlyBox);
+  }
+  if ((settings.notes || []).length) {
+    const list = el("ul", "sys-notes");
+    for (const note of settings.notes) list.append(el("li", "", note));
+    body.append(list);
+  }
+}
+
+// The loaded .zpinproj parts this page does not edit, kept for the next save.
+let loadedProjectExtras = null;
+
 async function saveProjectFile(filePath) {
   if (!boardData) {
     toast("No board loaded");
@@ -8508,13 +7934,13 @@ async function saveProjectFile(filePath) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       file_path: filePath,
-      board_id: boardData.board || boardSelect.value,
+      // the catalog id (what Load looks up), not the board module's own name
+      board_id: boardSelect.value || boardData.board,
       pin_states: serializePinStates(),
       periph_states: { ...periphStates },
       periph_core_states: { ...periphCoreStates },
       external_device_states: { ...externalDeviceStates },
       protocol_editor: protocolSerializeState(),
-      lvgl_layout: lvglSerializeState(),
       generated_overlay: generatedOverlay,
       generated_conf: generatedConf,
       generated_fragments: generatedFragments,
@@ -8523,7 +7949,15 @@ async function saveProjectFile(filePath) {
       mcu_jobs: pkgJobsData,
       mcu_selected: pkgSelectedJob || "",
       arduino_workspace: arduinoSerializeState(),
-      chsm_workspace: window.chsmSerializeState ? window.chsmSerializeState() : null,
+      // Kept as loaded: LVGL layouts and CHSM machines are edited in the embeddyn Lab (UI and States workspaces) now.
+      ...(loadedProjectExtras?.lvgl_layout ? { lvgl_layout: loadedProjectExtras.lvgl_layout } : {}),
+      ...(loadedProjectExtras?.chsm_workspace ? { chsm_workspace: loadedProjectExtras.chsm_workspace } : {}),
+      // Parts this page does not edit (tabs written by other tools, e.g. a firmware
+      // project scan, and the Renode profile) go back as they were loaded, while the
+      // board is still the one they belong to.
+      ...(loadedProjectExtras && loadedProjectExtras.board_id === (boardSelect.value || boardData.board)
+        ? { tabs: loadedProjectExtras.tabs, renode: loadedProjectExtras.renode }
+        : {}),
     }),
   });
   const result = await res.json();
@@ -8545,6 +7979,14 @@ async function loadProjectFile(filePath) {
     toast(`Error: ${project.error}`);
     return;
   }
+  loadedProjectExtras = {
+    path: filePath,
+    board_id: project.board_id,
+    tabs: project.tabs || {},
+    renode: project.renode || undefined,
+    lvgl_layout: project.lvgl_layout || undefined,
+    chsm_workspace: project.chsm_workspace || undefined,
+  };
 
   // Load the board first if different from current
   const boardId = project.board_id;
@@ -8621,8 +8063,6 @@ async function loadProjectFile(filePath) {
     peripherals: { overlay: "", prj_conf: "" },
     clock: { overlay: "", prj_conf: "" },
     protocols: { overlay: "", prj_conf: "", code: "", header: "", integration: "" },
-    lvgl: { overlay: "", prj_conf: "", code: "", header: "", hooksHeader: "", hooks: "", integration: "" },
-    chsm: { files: {} },
     ...(project.generated_fragments || {}),
   };
   generatedOverlay = project.generated_overlay || "";
@@ -8635,9 +8075,6 @@ async function loadProjectFile(filePath) {
     outputBar.classList.remove("collapsed");
   }
 
-  if (project.lvgl_layout) {
-    lvglRestoreState(project.lvgl_layout);
-  }
   if (project.protocol_editor) {
     protocolRestoreState(project.protocol_editor);
   } else {
@@ -8645,9 +8082,6 @@ async function loadProjectFile(filePath) {
     protocolRender();
   }
   arduinoRestoreState(project.arduino_workspace || null);
-  if (project.chsm_workspace && window.chsmRestoreState) {
-    window.chsmRestoreState(project.chsm_workspace);
-  }
 
   // Re-render everything
   renderPeripherals();
@@ -8674,6 +8108,7 @@ async function loadProjectFile(filePath) {
   }
 
   toast(`Project loaded (${Object.keys(pinStates).length} pin(s))`);
+  renderSystemSettings();
 }
 
 
@@ -8685,7 +8120,7 @@ const UX_INTERACTIVE_CARD_SELECTOR = [
 function ensureControlAccessibleName(control) {
   if (!(control instanceof HTMLElement)) return;
   if (control.getAttribute("aria-label") || control.getAttribute("aria-labelledby") || control.getAttribute("title") || control.labels?.length) return;
-  const field = control.closest(".lvgl-layout-field, .proto-editor-field, .cfg-row, .path-input-row, .sns-id-row, .device-toggle-row");
+  const field = control.closest(".proto-editor-field, .cfg-row, .path-input-row, .sns-id-row, .device-toggle-row");
   const fieldLabel = field?.querySelector("label, .cfg-name, .device-title")?.textContent?.trim();
   const fallback = fieldLabel || control.getAttribute("placeholder") || control.id?.replace(/([a-z])([A-Z])/g, "$1 $2");
   if (fallback) control.setAttribute("aria-label", fallback);
@@ -8844,7 +8279,6 @@ document.addEventListener("DOMContentLoaded", () => {
   loadBoardList();
   initBaremetalScope();
   initBoardEditor();
-  lvglInit();
   protocolInit();
   zephyrCatalogInit();
   arduinoInit();
@@ -8887,6 +8321,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ── Save project file modal ──────────────────────────────────────
   $("#btnSaveProject").addEventListener("click", () => {
+    // Saving over the file that was loaded is the usual case (OpenOCD Studio reads it back).
+    if (loadedProjectExtras?.path && !$("#projectFilePath").value.trim()) $("#projectFilePath").value = loadedProjectExtras.path;
     $("#saveProjectModal").classList.add("show");
   });
   $("#btnCancelSaveProject").addEventListener("click", () => {
@@ -8903,6 +8339,24 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target === e.currentTarget) {
       $("#saveProjectModal").classList.remove("show");
     }
+  });
+
+  // ── System Configurator workspace (tabs.system) ──────────────────
+  $("#btnSystemSettings")?.addEventListener("click", () => openAppTab("system"));
+  $("#sysBtnLoad")?.addEventListener("click", () => $("#btnLoadProject").click());
+  $("#sysBtnSave")?.addEventListener("click", () => $("#btnSaveProject").click());
+  $("#sysBtnPins")?.addEventListener("click", () => openAppTab("configurator"));
+  $("#sysFilter")?.addEventListener("input", () => renderSystemSettings());
+  for (const tab of document.querySelectorAll("#sysViews [data-sysview]")) {
+    tab.addEventListener("click", () => { systemView = tab.dataset.sysview; renderSystemSettings(); });
+  }
+  $("#sysBtnUndo")?.addEventListener("click", () => {
+    const settings = loadedSystemSettings();
+    if (settings) {
+      settings.items = settings.items.filter((item) => !item.added);
+      for (const item of settings.items) item.value = item.original;
+    }
+    renderSystemSettings();
   });
 
   // ── Load project file modal ──────────────────────────────────────
@@ -8924,80 +8378,6 @@ document.addEventListener("DOMContentLoaded", () => {
       $("#loadProjectModal").classList.remove("show");
     }
   });
-
-  // ── LVGL import / save modal ───────────────────────────────────
-  $("#lvglBtnImportGui")?.addEventListener("click", () => {
-    lvglResetImportModal();
-    $("#lvglImportModal")?.classList.add("show");
-  });
-  $("#lvglBtnCancelImport")?.addEventListener("click", () => {
-    $("#lvglImportModal")?.classList.remove("show");
-  });
-  $("#lvglImportModal")?.addEventListener("click", (e) => {
-    if (e.target === e.currentTarget) {
-      $("#lvglImportModal").classList.remove("show");
-    }
-  });
-  $("#lvglBtnPreviewSource")?.addEventListener("click", async () => {
-    const source = $("#lvglImportSource")?.value.trim();
-    if (!source) {
-      toast("Enter a file path or URL first");
-      return;
-    }
-    try {
-      await lvglPreviewImport(lvglImportSourcePayload(source));
-    } catch (err) {
-      lvglClearImportPreview();
-      toast(err.message || "Failed to preview GUI import");
-    }
-  });
-  $("#lvglBtnPreviewJson")?.addEventListener("click", async () => {
-    const text = $("#lvglImportJson")?.value.trim();
-    if (!text) {
-      toast("Paste Zephyr or LVGL content first");
-      return;
-    }
-    try {
-      await lvglPreviewImport({ text, source_kind: lvglImportModeConfig().sourceKind });
-    } catch (err) {
-      lvglClearImportPreview();
-      toast(err.message || "Failed to preview GUI import");
-    }
-  });
-  $("#lvglImportFile")?.addEventListener("change", async (event) => {
-    const files = Array.from(event.target.files || []);
-    if (!files.length) return;
-    const mode = lvglCurrentImportMode();
-    $("#lvglImportFileName").textContent = files.length === 1 ? files[0].name : `${files.length} files selected`;
-    try {
-      if (mode === "gui-project") {
-        const projectFiles = [];
-        for (const file of files) {
-          projectFiles.push(await lvglReadSelectedFile(file, mode));
-        }
-        await lvglPreviewImport({
-          source_kind: lvglImportModeConfig(mode).sourceKind,
-          source: files.length === 1 ? files[0].name : `${files.length} browser-selected GUI files`,
-          files: projectFiles,
-        });
-        return;
-      }
-      const result = await lvglReadSelectedFile(files[0], mode);
-      if (typeof result === "string") {
-        $("#lvglImportJson").value = result;
-        await lvglPreviewImport({ text: result, source_kind: lvglImportModeConfig(mode).sourceKind });
-      } else {
-        await lvglPreviewImport(result);
-      }
-    } catch (err) {
-      lvglClearImportPreview();
-      toast(err.message || "Failed to read GUI file");
-    }
-  });
-  $("#lvglImportMode")?.addEventListener("change", (event) => {
-    lvglUpdateImportModeUi(event.target.value);
-  });
-  $("#lvglBtnApplyImport")?.addEventListener("click", lvglImportFromPending);
 
   bindPathBrowseButton("#btnBrowseZephyrCatalogRoot", "#zephyrCatalogRoot", {
     dialogKind: "directory",
@@ -9057,49 +8437,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }, async (input) => {
     arduinoWorkspaceState.validationPath = input.value.trim();
   });
-  bindPathBrowseButton("#lvglBtnBrowseImportSource", "#lvglImportSource", () => lvglImportBrowseDialogOptions(), async (input) => {
-    const source = input.value.trim();
-    if (!source) return;
-    try {
-      await lvglPreviewImport(lvglImportSourcePayload(source));
-    } catch (err) {
-      lvglClearImportPreview();
-      toast(err.message || "Failed to preview GUI import");
-    }
-  });
-  bindPathBrowseButton("#lvglBtnBrowseSaveFilePath", "#lvglSaveFilePath", {
-    dialogKind: "save-file",
-    title: "Save LVGL layout",
-    defaultExtension: ".json",
-    fileTypes: [
-      { name: "JSON files", patterns: ["*.json"] },
-      { name: "LVGL layout files", patterns: ["*.lvgl.json", "*.lvgl"] },
-      { name: "All files", patterns: ["*.*"] },
-    ],
-  });
-
-  $("#lvglBtnSaveGui")?.addEventListener("click", () => {
-    $("#lvglSaveFilePath").value = $("#lvglSaveFilePath").value || "ui_layout.lvgl.json";
-    $("#lvglSaveModal")?.classList.add("show");
-  });
-  $("#lvglBtnCancelSaveGui")?.addEventListener("click", () => {
-    $("#lvglSaveModal")?.classList.remove("show");
-  });
-  $("#lvglSaveModal")?.addEventListener("click", (e) => {
-    if (e.target === e.currentTarget) {
-      $("#lvglSaveModal").classList.remove("show");
-    }
-  });
-  $("#lvglBtnConfirmSaveGui")?.addEventListener("click", async () => {
-    const path = $("#lvglSaveFilePath")?.value.trim();
-    if (!path) {
-      toast("Enter a destination path for the GUI file");
-      return;
-    }
-    await lvglSaveLayoutFile(path);
-    $("#lvglSaveModal")?.classList.remove("show");
-  });
-
   // ── Zoom controls ─────────────────────────────────────────────────
   $("#zoomIn").addEventListener("click", zoomIn);
   $("#zoomOut").addEventListener("click", zoomOut);
@@ -9201,7 +8538,7 @@ function pkgEmptyStateMarkup() {
     <div>MCU Package Generator</div>
     <div class="hint">Upload an MCU datasheet PDF here to generate board, overlay,<br>
       KiCad footprint, and 3D model artifacts for parsed MCU packages.</div>
-    <div class="hint" data-pkg-ui-version="20260531zc">MCU-only Package Manager workflow active.</div>
+    <div class="hint" data-pkg-ui-version="20260531zc">For a sensor or other IC datasheet, use the Sensor Parser workspace.</div>
   </div>`;
 }
 
@@ -9879,7 +9216,7 @@ async function pkgLoadExisting() {
       const parts = f.module.split("_");
       let soc = "", pkg = "";
       // Find where package part starts (common suffixes: qfp, lqfp, ufbga, wlcsp, bga, qfn, etc.)
-      const pkgRe = /^(lqfp|qfp|ufbga|wlcsp|bga|qfn|csp|lga|ssop|tssop|soic)\d*$/i;
+      const pkgRe = /^([a-z]*bga|[a-z]*qfpn?|[a-z]*qfn|[a-z]*csp|lga|[a-z]*sop|soic|pdip|dip|son|plcc|sot)\d*$/i;
       for (let i = parts.length - 1; i >= 0; i--) {
         if (pkgRe.test(parts[i])) {
           pkg = parts.slice(i).join("_").toUpperCase();
@@ -10484,7 +9821,7 @@ function pcfgSelectInstance(instName) {
   main.innerHTML = `
     <div class="pcfg-header">
       <h2>${inst.icon || ''} ${inst.display}
-        <span class="pcfg-compat-badge">${inst.compatible}</span>
+        ${inst.compatible ? `<span class="pcfg-compat-badge">${escapeHtml(inst.compatible)}</span>` : ""}
       </h2>
       <div class="pcfg-desc">DTS node: <code>${inst.dts_node || '&' + inst.instance}</code></div>
       ${signalsHtml}
@@ -10524,7 +9861,7 @@ function pcfgRenderBody(inst) {
   const defs = pcfgDefaults[inst.instance] || {};
 
   if (!inst.groups || inst.groups.length === 0) {
-    body.innerHTML = '<div class="pkg-empty" style="padding:40px;"><div class="icon">⚙️</div><div>No configurable properties</div><div class="hint">This peripheral has no configuration template.</div></div>';
+    body.innerHTML = '<div class="pkg-empty" style="padding:40px;"><div class="icon">⚙️</div><div>No driver settings for this peripheral</div><div class="hint">There is no Zephyr driver template for it. Assign its pins in the Pin Configurator; clock and memory settings are in the System Configurator.</div></div>';
     return;
   }
 
@@ -10728,6 +10065,7 @@ async function pcfgGenerate() {
 // ══════════════════════════════════════════════════════════════════════
 
 let clkTrees = [];          // summary list from /api/clock-trees
+let clkNoTreeFor = "";      // the board's chip when no clock tree matches it
 let clkCurrentTree = null;  // full tree object
 let clkSelectedNode = null; // currently selected node id
 let clkValues = {};         // { "prop-key": value, ... }
@@ -10787,7 +10125,19 @@ async function clkAutoSelectTreeForBoard() {
     await clkLoadTrees();
   }
   const best = clkBestTreeForBoard(board);
-  if (!best) return;
+  if (!best) {
+    // No tree for this chip: say so instead of quietly showing another family's tree.
+    clkNoTreeFor = board.soc || board.board || board.name || "this board";
+    clkCurrentTree = null;
+    clkSelectedNode = null;
+    const sel = $("#clkTreeSelect");
+    if (sel) sel.value = "";
+    const list = $("#clkNodeList");
+    if (list) list.innerHTML = "";
+    clkRenderEmpty();
+    return;
+  }
+  clkNoTreeFor = "";
 
   const sel = $("#clkTreeSelect");
   if (sel && sel.value !== best.id) {
@@ -10803,7 +10153,7 @@ function clkInit() {
   if (sel) {
     sel.addEventListener("change", () => {
       const id = sel.value;
-      if (id) clkLoadTree(id);
+      if (id) { clkNoTreeFor = ""; clkLoadTree(id); }
     });
   }
 
@@ -10867,7 +10217,7 @@ async function clkLoadTrees() {
     });
     clkTreesLoaded = true;
     await clkAutoSelectTreeForBoard();
-    const fallbackId = sel.value || (clkTrees[0] && clkTrees[0].id) || "";
+    const fallbackId = sel.value || (!clkNoTreeFor && clkTrees[0] && clkTrees[0].id) || "";
     if ((!clkCurrentTree || !clkCurrentTree.id) && fallbackId) {
       if (sel.value !== fallbackId) {
         sel.value = fallbackId;
@@ -10991,8 +10341,10 @@ function clkRenderEmpty() {
   main.innerHTML = `
     <div class="pkg-empty">
       <div class="icon">⏱</div>
-      <div>Clock System Configurator</div>
-      <div class="hint">${clkCurrentTree
+      <div>${clkNoTreeFor && !clkCurrentTree ? `No clock tree for ${escapeHtml(clkNoTreeFor)} here` : "Clock System Configurator"}</div>
+      <div class="hint">${clkNoTreeFor && !clkCurrentTree
+        ? "Trees here: MSPM0, generic STM32 and nRF52 (pick one above to look anyway).<br>For a firmware project you imported (STM32, C2000, dsPIC/PIC24), the System Configurator's Clock tree view is worked out from its own settings."
+        : clkCurrentTree
         ? "Select a clock node from the sidebar to configure it."
         : "Select a clock tree and configure oscillators, PLLs,<br>multiplexers, and dividers for your Zephyr project."}</div>
     </div>

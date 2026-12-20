@@ -153,3 +153,8 @@ def test_candidate_matches_part_accepts_microchip_family_datasheet_title():
         "samc21n18a",
         vendor,
     )
+
+def test_st_ordering_code_tries_the_datasheet_name_first():
+    # CubeMX gives STM32G071RBTx; ST's datasheet is stm32g071rb.pdf (no package/temperature letters)
+    assert identify_vendor("STM32G071RBTx").datasheet_urls[0] == "https://www.st.com/resource/en/datasheet/stm32g071rb.pdf"
+    assert identify_vendor("STM32L476RGT6").datasheet_urls[0] == "https://www.st.com/resource/en/datasheet/stm32l476rg.pdf"

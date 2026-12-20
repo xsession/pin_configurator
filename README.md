@@ -19,12 +19,14 @@ The project is maintained independently in the `xsession/pin_configurator` repos
 - Peripheral, clock-tree, and Kconfig module configuration
 - Existing overlay and Zephyr-project import
 - Zephyr driver scaffolding
-- LVGL layout generation
-- CHSM / hierarchical state-machine editor and multi-language generator
 - CANopen Object Dictionary, PDO, EDS/DCF, and CANopenNode/Zephyr starter bundle editor
 - FPGA bring-up, JTAG/programmer command planning, configuration-image inspection, and smoke-test bundle generation
 - Renode and Robot Framework testbench integration
 - Web, Electron, and VS Code user interfaces
+
+State machines (CHSM) and display screens (LVGL) are designed in the embeddyn Lab's States and UI workspaces;
+this tool no longer has its own editors for them. Project files that hold an old `chsm_workspace` or `lvgl_layout`
+keep it when saved.
 
 ## Requirements
 
@@ -203,24 +205,6 @@ when the page is shown in the embeddyn Lab. `tests/test_path_browse_contract.py`
 button.
 
 The default generated scripts intentionally avoid nonvolatile flash programming. Use volatile SRAM configuration first, then run flash program/erase actions only after the detected JTAG chain and flash device match the board schematic/BOM.
-
-## State Machine / CHSM workbench
-
-The **State Machine / CHSM** tab provides a Pin Configurator-native editor for hierarchical state machines inspired by the CHSM projects. It stores a unified `chsm_workspace` model inside the project file, validates hierarchy and transition rules, simulates event dispatch, and generates a portable CHSM bundle:
-
-- C99 header/source plus hook template
-- Arduino sketch starter
-- Zephyr SMF starter project with `prj.conf`, `CMakeLists.txt`, and generated `src/` files
-- synthesizable SystemVerilog, Verilog-2001, and VHDL FSM modules
-- Python, JavaScript, and Java reference implementations
-- PlantUML, Mermaid, and Graphviz DOT diagrams
-- canonical `model.chsm.json` for round-trip editing
-
-Run the standalone generator check with:
-
-```bash
-python scripts/validate_chsm_codegen.py
-```
 
 ## West extension
 

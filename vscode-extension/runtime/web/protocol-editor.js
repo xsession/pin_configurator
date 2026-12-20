@@ -222,7 +222,7 @@ function protocolSelectedNodeRef(entry, template) {
 function protocolNodeLabel(nodeRef, fallback = "") {
   const raw = String(nodeRef || fallback || "").trim().replace(/^&/, "");
   const normalized = raw.replace(/[^A-Za-z0-9_]+/g, "_").replace(/^_+/, "");
-  return normalized || lvglCodeSymbol(fallback || "node", "node");
+  return normalized || codeSymbol(fallback || "node", "node");
 }
 
 function protocolNodeRef(nodeRef, fallback = "") {
@@ -437,7 +437,7 @@ function protocolBuildHeader() {
   ];
 
   activeEntries.forEach(entry => {
-    lines.push(`void protocol_init_${lvglCodeSymbol(protocolEntryName(entry, protocolTemplate(entry.templateId)), "proto")}(void);`);
+    lines.push(`void protocol_init_${codeSymbol(protocolEntryName(entry, protocolTemplate(entry.templateId)), "proto")}(void);`);
   });
 
   return lines.join("\n");
@@ -474,7 +474,7 @@ function protocolBuildCode() {
   activeEntries.forEach(entry => {
     const template = protocolTemplate(entry.templateId);
     const values = entry.values || {};
-    const symbol = lvglCodeSymbol(protocolEntryName(entry, template), "proto");
+    const symbol = codeSymbol(protocolEntryName(entry, template), "proto");
     const nodeRef = protocolSelectedNodeRef(entry, template);
     const nodeLabel = protocolNodeLabel(nodeRef, values.uartNode || values.usbNode || "proto");
     const diskName = entry.templateId === "usb_mass_storage" ? protocolMassStorageDiskName(values) : "";
@@ -578,7 +578,7 @@ function protocolBuildCode() {
 
   lines.push("void protocol_stack_init(void) {");
   activeEntries.forEach(entry => {
-    lines.push(`    protocol_init_${lvglCodeSymbol(protocolEntryName(entry, protocolTemplate(entry.templateId)), "proto")}();`);
+    lines.push(`    protocol_init_${codeSymbol(protocolEntryName(entry, protocolTemplate(entry.templateId)), "proto")}();`);
   });
   lines.push("}");
 

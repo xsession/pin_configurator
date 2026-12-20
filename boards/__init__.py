@@ -28,6 +28,8 @@ from .stm32f429_wlcsp143 import build_stm32f429_wlcsp143
 
 from .stm32f411_lqfp64 import build_stm32f411_lqfp64
 
+from .demo123_qfn8 import build_demo123_qfn8
+
 BOARDS = {
     "mspm0g3507": build_mspm0g3507_48qfp,
     "lp_mspm0g3507": build_lp_mspm0g3507,
@@ -60,6 +62,7 @@ BOARDS = {
     "stm32f427_bga216": build_stm32f429_tfbga216,
     "stm32f427_wlcsp143": build_stm32f429_wlcsp143,
     "stm32f411_lqfp64": build_stm32f411_lqfp64,
+    "demo123": build_demo123_qfn8,
 }
 
 # Microchip PIC/dsPIC parts from the MPLAB X device packs

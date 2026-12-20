@@ -179,6 +179,21 @@ class TestGenericFamilyTables:
         assert "TIM2_" not in names
         assert "CH1" not in names
 
+    def test_stm32_parse_af_reads_g0_style_tables_and_usart_compound_names(self):
+        # G0/G4/U5 data sheets: the pin is in column 0, no sub-header row, names wrap and USART1_RTS_DE_CK is one cell
+        tables = [[
+            ["Port", "AF0", "AF1", "AF2"],
+            ["PA1", "SPI1_SCK/\nI2S1_CK", "USART2_RTS\n_DE_CK", "TIM2_CH2"],
+            ["PA12", "SPI1_MOSI/\nI2S1_SD", "USART1_RTS\n_DE_CK", "LPUART1_RTS\n_DE"],
+        ]]
+
+        pinmux = _stm32_parse_af(tables)
+
+        pa1 = {(entry.function_id, entry.function_name) for entry in pinmux["PA1"]}
+        assert {(0, "SPI1_SCK"), (0, "I2S1_CK"), (1, "USART2_RTS"), (1, "USART2_DE"), (1, "USART2_CK"), (2, "TIM2_CH2")} <= pa1
+        pa12 = {(entry.function_id, entry.function_name) for entry in pinmux["PA12"]}
+        assert {(1, "USART1_CK"), (2, "LPUART1_RTS"), (2, "LPUART1_DE")} <= pa12
+
     def test_generic_parse_pinmux_table_handles_stacked_headers(self):
         table = [
             ["Pin", "I/O Pin", "Supply", "A", "", "B", "", "", "B(1,2)", "", "", "C", "D", "E"],

@@ -4,10 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Zephyr Pin Configurator</title>
-<link rel="stylesheet" href="lvgl-studio.css?v=20260828a">
-<link rel="stylesheet" href="fpga-bringup.css?v=20260828a">
-<link rel="stylesheet" href="neopixel-editor.css?v=20260828b">
-<link rel="stylesheet" href="canopen-editor.css?v=20260828a">
+<link rel="stylesheet" href="fpga-bringup.css?v=20261219a">
+<link rel="stylesheet" href="neopixel-editor.css?v=20261219a">
+<link rel="stylesheet" href="canopen-editor.css?v=20261219a">
 <style>
 /* ─── Reset & Base ─────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -120,6 +119,7 @@ body {
 }
 .periph-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 5px 8px;
@@ -167,6 +167,10 @@ body {
   flex-wrap: wrap;
   gap: 4px;
   margin-top: 3px;
+  /* a line of its own under the name, the dot and the switch: not squeezed between them */
+  order: 10;
+  flex-basis: 100%;
+  padding-left: 16px;
 }
 .periph-item .periph-signal-chip {
   border: 1px solid var(--border);
@@ -1701,7 +1705,8 @@ svg.chip-svg .bga-label {
 .board-editor-workbench {
   min-height: 100%;
   display: grid;
-  grid-template-rows: minmax(360px, 48%) minmax(260px, 1fr);
+  /* the toolbar wraps to 2-3 lines; a capped first row let the preview draw over the JSON editor */
+  grid-template-rows: auto minmax(260px, 1fr);
   gap: 16px;
 }
 .board-editor-canvas-panel {
@@ -1759,8 +1764,9 @@ svg.chip-svg .bga-label {
 .board-editor-canvas-status.ok { color: var(--green); }
 .board-editor-canvas-status.error { color: var(--red); }
 .board-editor-canvas-shell {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
+  /* with the JSON editor under it the preview got ~90 px and "fit" drew the package at 20% */
+  min-height: clamp(320px, 45vh, 560px);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
@@ -1962,781 +1968,11 @@ svg.chip-svg .bga-label {
 .tab-content[data-app-content="board-editor"] {
   overflow: auto;
 }
-.tab-content[data-app-content="lvgl-layout"] {
-  overflow: auto;
-}
 .tab-content[data-app-content="interrupts"] {
   overflow: auto;
 }
 .tab-content[data-app-content="protocols"] {
   overflow: auto;
-}
-.lvgl-layout {
-  display: grid;
-  grid-template-columns: clamp(190px, 20vw, 260px) minmax(0, 1fr) clamp(210px, 22vw, 300px);
-  flex: 1;
-  min-height: 0;
-  background: linear-gradient(180deg, rgba(15,23,42,.94), rgba(15,23,42,.86));
-}
-.lvgl-layout-sidebar,
-.lvgl-layout-panel {
-  background: color-mix(in srgb, var(--bg2) 92%, transparent);
-  border-right: 1px solid var(--border);
-  padding: 16px;
-  overflow: auto;
-  min-width: 0;
-}
-.lvgl-layout-panel {
-  border-right: 0;
-  border-left: 1px solid var(--border);
-}
-.lvgl-layout-sidebar h3,
-.lvgl-layout-panel h3 {
-  font-size: 12px;
-  text-transform: uppercase;
-  color: var(--fg-dim);
-  letter-spacing: .08em;
-  margin-bottom: 10px;
-}
-.lvgl-layout-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 16px;
-}
-.lvgl-layout-title {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.lvgl-layout-title h2 {
-  margin: 0;
-  font-size: 20px;
-}
-.lvgl-layout-title p {
-  margin: 0;
-  color: var(--fg-dim);
-  font-size: 13px;
-}
-.lvgl-layout-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.lvgl-layout-tool-btn.active {
-  border-color: rgba(56,189,248,.7);
-  background: rgba(14,116,144,.18);
-}
-.lvgl-layout-snap-btn.active {
-  border-color: rgba(74,222,128,.65);
-  background: rgba(22,101,52,.18);
-}
-.lvgl-layout-zoom-chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 58px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: rgba(15,23,42,.65);
-  color: var(--fg-dim);
-  font-size: 12px;
-}
-.lvgl-layout-quick-style {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: end;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: rgba(15,23,42,.4);
-}
-.lvgl-layout-quick-style-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 84px;
-}
-.lvgl-layout-quick-style-field label {
-  font-size: 10px;
-  color: var(--fg-dim);
-  text-transform: uppercase;
-  letter-spacing: .08em;
-}
-.lvgl-layout-quick-style-field input {
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: rgba(15,23,42,.72);
-  color: var(--fg);
-  padding: 7px 9px;
-  font-size: 12px;
-  box-sizing: border-box;
-}
-.lvgl-layout-quick-style-field input[type="color"] {
-  min-height: 38px;
-  padding: 4px;
-}
-.lvgl-layout-quick-style-note {
-  flex: 1 1 220px;
-  color: var(--fg-dim);
-  font-size: 12px;
-  line-height: 1.4;
-}
-.lvgl-history-btn:disabled {
-  opacity: .5;
-  cursor: default;
-}
-.lvgl-layout-stage-shell {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-  min-height: 0;
-  padding: 18px;
-  overflow: auto;
-}
-.lvgl-layout-canvas-wrap {
-  flex: 1;
-  min-height: clamp(320px, 48vh, 420px);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background:
-    radial-gradient(circle at top, rgba(56,189,248,.10), transparent 28%),
-    linear-gradient(180deg, rgba(15,23,42,.96), rgba(15,23,42,.78));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(10px, 2vw, 20px);
-  overflow: auto;
-  cursor: default;
-}
-.lvgl-layout-canvas-wrap.hand-tool {
-  cursor: grab;
-}
-.lvgl-layout-canvas-wrap.hand-tool.panning {
-  cursor: grabbing;
-}
-.lvgl-layout-stage-viewport {
-  transform-origin: center center;
-  will-change: transform;
-}
-.lvgl-layout-stage {
-  position: relative;
-  border-radius: 24px;
-  background:
-    linear-gradient(180deg, rgba(30,41,59,.98), rgba(15,23,42,.96));
-  box-shadow: 0 24px 70px rgba(2,6,23,.55);
-  border: 1px solid rgba(148,163,184,.18);
-  overflow: hidden;
-}
-.lvgl-layout-stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(148,163,184,.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148,163,184,.08) 1px, transparent 1px);
-  background-size: 20px 20px;
-  pointer-events: none;
-}
-.lvgl-layout-node {
-  position: absolute;
-  border: 1px solid rgba(148,163,184,.34);
-  border-radius: 14px;
-  background: rgba(51,65,85,.92);
-  color: var(--fg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 8px;
-  cursor: grab;
-  user-select: none;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-.lvgl-layout-node.selected {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgba(56,189,248,.24);
-}
-.lvgl-layout-node.multi-selected:not(.selected) {
-  border-color: rgba(56,189,248,.45);
-  box-shadow: 0 0 0 1px rgba(56,189,248,.16);
-}
-.lvgl-layout-node.dragging {
-  cursor: grabbing;
-  opacity: .92;
-}
-.lvgl-layout-node.resizing {
-  cursor: nwse-resize;
-}
-.lvgl-layout-node.t-screen {
-  border-style: dashed;
-  background: rgba(15,23,42,.42);
-}
-.lvgl-layout-node.t-button {
-  background: linear-gradient(180deg, rgba(59,130,246,.96), rgba(37,99,235,.86));
-}
-.lvgl-layout-node.t-label {
-  background: rgba(30,41,59,.86);
-}
-.lvgl-layout-node.t-panel,
-.lvgl-layout-node.t-container {
-  background: rgba(71,85,105,.88);
-}
-.lvgl-layout-node.t-slider {
-  background: linear-gradient(90deg, rgba(34,197,94,.24), rgba(34,197,94,.10));
-}
-.lvgl-layout-node.t-bar {
-  background: linear-gradient(90deg, rgba(251,191,36,.32), rgba(251,191,36,.14));
-}
-.lvgl-layout-node.t-image {
-  background: linear-gradient(135deg, rgba(216,180,254,.30), rgba(56,189,248,.18));
-}
-.lvgl-layout-node-label {
-  pointer-events: none;
-  font-size: 12px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-.lvgl-layout-resize-handle {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: #f8fafc;
-  border: 2px solid rgba(56,189,248,.85);
-  box-shadow: 0 0 0 1px rgba(15,23,42,.8);
-  z-index: 3;
-}
-.lvgl-layout-resize-handle.h-nw {
-  left: -6px;
-  top: -6px;
-  cursor: nwse-resize;
-}
-.lvgl-layout-resize-handle.h-ne {
-  right: -6px;
-  top: -6px;
-  cursor: nesw-resize;
-}
-.lvgl-layout-resize-handle.h-sw {
-  left: -6px;
-  bottom: -6px;
-  cursor: nesw-resize;
-}
-.lvgl-layout-resize-handle.h-se {
-  right: -6px;
-  bottom: -6px;
-  cursor: nwse-resize;
-}
-.lvgl-layout-guide {
-  position: absolute;
-  background: rgba(74,222,128,.9);
-  pointer-events: none;
-  z-index: 2;
-  box-shadow: 0 0 0 1px rgba(15,23,42,.45);
-}
-.lvgl-layout-guide.v {
-  top: 0;
-  bottom: 0;
-  width: 1px;
-}
-.lvgl-layout-guide.h {
-  left: 0;
-  right: 0;
-  height: 1px;
-}
-.lvgl-layout-stage-meta {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  color: var(--fg-dim);
-  font-size: 12px;
-}
-.lvgl-layout-stage-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  margin-left: 8px;
-  border-radius: 999px;
-  background: rgba(251,191,36,.18);
-  color: var(--yellow);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-}
-.lvgl-layout-palette {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 18px;
-}
-.lvgl-layout-palette-btn {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: rgba(15,23,42,.72);
-  color: var(--fg);
-  padding: 10px 8px;
-  font-size: 12px;
-  text-align: left;
-  cursor: pointer;
-}
-.lvgl-layout-palette-btn:hover {
-  border-color: var(--accent);
-}
-.lvgl-layout-tree {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.lvgl-layout-sidebar-actions {
-  display: flex;
-  margin-bottom: 10px;
-}
-.lvgl-layout-style-library {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 18px;
-}
-.lvgl-layout-style-item {
-  width: 100%;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: rgba(15,23,42,.45);
-  color: var(--fg);
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-align: left;
-  cursor: pointer;
-}
-.lvgl-layout-style-item.active {
-  border-color: rgba(56,189,248,.6);
-  background: rgba(14,116,144,.18);
-}
-.lvgl-layout-style-name {
-  font-size: 12px;
-  font-weight: 600;
-}
-.lvgl-layout-style-meta,
-.lvgl-layout-style-check-meta {
-  color: var(--fg-dim);
-  font-size: 10px;
-}
-.lvgl-layout-section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.lvgl-layout-section-title {
-  font-size: 11px;
-  color: var(--fg-dim);
-  text-transform: uppercase;
-  letter-spacing: .08em;
-}
-.lvgl-layout-style-checks {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.lvgl-layout-style-check {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  font-size: 12px;
-}
-.lvgl-layout-node.style-driven {
-  outline: 1px dashed rgba(251,191,36,.5);
-}
-.lvgl-layout-node-style-badges {
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  bottom: 4px;
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-.lvgl-layout-node-style-badge {
-  font-size: 9px;
-  border-radius: 999px;
-  padding: 2px 6px;
-  background: rgba(15,23,42,.55);
-  border: 1px solid rgba(148,163,184,.25);
-}
-.lvgl-layout-empty.compact {
-  padding: 12px;
-  font-size: 12px;
-}
-.lvgl-layout-tree-item {
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: rgba(15,23,42,.45);
-  color: var(--fg);
-  padding: 9px 10px;
-  font-size: 12px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.lvgl-layout-tree-item.active {
-  border-color: rgba(56,189,248,.6);
-  background: rgba(14,116,144,.18);
-}
-.lvgl-layout-tree-item.child {
-  margin-left: 16px;
-}
-.lvgl-layout-tree-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.lvgl-layout-tree-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(251,191,36,.18);
-  color: var(--yellow);
-  font-size: 9px;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-}
-.lvgl-layout-tree-meta {
-  color: var(--fg-dim);
-  font-size: 10px;
-  text-transform: uppercase;
-}
-.lvgl-layout-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-.lvgl-layout-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.lvgl-layout-field.full {
-  grid-column: 1 / -1;
-}
-.lvgl-layout-field label {
-  font-size: 11px;
-  color: var(--fg-dim);
-  text-transform: uppercase;
-  letter-spacing: .06em;
-}
-.lvgl-layout-field input,
-.lvgl-layout-field select,
-.lvgl-layout-field textarea {
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: rgba(15,23,42,.72);
-  color: var(--fg);
-  padding: 8px 10px;
-  font-size: 12px;
-  box-sizing: border-box;
-}
-.lvgl-layout-field textarea {
-  min-height: 90px;
-  resize: vertical;
-  font-family: Consolas, 'Courier New', monospace;
-}
-.lvgl-layout-empty {
-  border: 1px dashed var(--border);
-  border-radius: 14px;
-  padding: 20px 14px;
-  text-align: center;
-  color: var(--fg-dim);
-  font-size: 13px;
-}
-.lvgl-layout-output {
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: rgba(15,23,42,.78);
-  padding: 12px;
-}
-.lvgl-layout-validation {
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: rgba(15,23,42,.76);
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.lvgl-layout-validation-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: flex-start;
-}
-.lvgl-layout-validation-head h3 {
-  margin: 0;
-}
-.lvgl-layout-validation-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.lvgl-layout-validation-copy p {
-  margin: 0;
-  font-size: 12px;
-  color: var(--fg-dim);
-}
-.lvgl-layout-validation-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.lvgl-layout-validation-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-.lvgl-layout-validation-filters select {
-  min-width: 132px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: rgba(15,23,42,.72);
-  color: var(--fg);
-  padding: 6px 9px;
-  font-size: 12px;
-}
-.lvgl-layout-validation-filters input {
-  min-width: 180px;
-  flex: 1 1 220px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: rgba(15,23,42,.72);
-  color: var(--fg);
-  padding: 6px 9px;
-  font-size: 12px;
-}
-.lvgl-layout-validation-filters input::placeholder {
-  color: var(--fg-dim);
-}
-.lvgl-layout-validation-filter-chip {
-  font-size: 11px;
-  color: var(--fg-dim);
-}
-.lvgl-layout-validation-badge {
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 4px 9px;
-  font-size: 11px;
-  color: var(--fg-dim);
-  background: rgba(15,23,42,.48);
-}
-.lvgl-layout-validation-badge.sev-error {
-  border-color: rgba(244,63,94,.45);
-  color: #fecdd3;
-  background: rgba(127,29,29,.24);
-}
-.lvgl-layout-validation-badge.sev-warning {
-  border-color: rgba(251,191,36,.4);
-  color: #fde68a;
-  background: rgba(120,53,15,.24);
-}
-.lvgl-layout-validation-badge.sev-info {
-  border-color: rgba(56,189,248,.4);
-  color: #bae6fd;
-  background: rgba(12,74,110,.24);
-}
-.lvgl-layout-validation-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.lvgl-layout-validation-group {
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: rgba(15,23,42,.38);
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.lvgl-layout-validation-group-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: center;
-}
-.lvgl-layout-validation-group-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fg);
-}
-.lvgl-layout-validation-group-meta {
-  font-size: 11px;
-  color: var(--fg-dim);
-}
-.lvgl-layout-validation-group-items {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.lvgl-layout-validation-item {
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: rgba(15,23,42,.45);
-  color: var(--fg);
-  padding: 10px 12px;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.lvgl-layout-validation-item.actionable {
-  cursor: pointer;
-}
-.lvgl-layout-validation-item.actionable:hover {
-  border-color: rgba(56,189,248,.45);
-  background: rgba(14,116,144,.16);
-}
-.lvgl-layout-validation-item.sev-error {
-  border-left: 3px solid rgba(244,63,94,.7);
-}
-.lvgl-layout-validation-item.sev-warning {
-  border-left: 3px solid rgba(251,191,36,.7);
-}
-.lvgl-layout-validation-item.sev-info {
-  border-left: 3px solid rgba(56,189,248,.7);
-}
-.lvgl-layout-validation-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  align-items: center;
-  font-size: 11px;
-  color: var(--fg-dim);
-  text-transform: uppercase;
-  letter-spacing: .04em;
-}
-.lvgl-layout-validation-message {
-  font-size: 12px;
-  line-height: 1.5;
-}
-.lvgl-layout-validation-target {
-  font-size: 11px;
-  color: var(--accent);
-}
-.lvgl-layout-validation-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-.lvgl-layout-validation-action-btn {
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: rgba(15,23,42,.72);
-  color: var(--fg);
-  padding: 5px 10px;
-  font-size: 11px;
-  cursor: pointer;
-}
-.lvgl-layout-validation-action-btn:hover {
-  border-color: rgba(56,189,248,.45);
-  background: rgba(14,116,144,.16);
-}
-.lvgl-layout-validation-action-btn.rename {
-  border-color: rgba(251,191,36,.4);
-  color: #fde68a;
-}
-.lvgl-layout-validation-action-btn.rename:hover {
-  background: rgba(120,53,15,.24);
-}
-.lvgl-layout-symbol-preview {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border: 1px solid rgba(56,189,248,.2);
-  border-radius: 12px;
-  background: rgba(15,23,42,.46);
-  padding: 10px 12px;
-}
-.lvgl-layout-symbol-preview-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.lvgl-layout-symbol-preview-copy p {
-  margin: 0;
-  font-size: 11px;
-  line-height: 1.45;
-  color: var(--fg-dim);
-}
-.lvgl-layout-symbol-preview-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 8px;
-}
-.lvgl-layout-symbol-preview-item {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: rgba(15,23,42,.6);
-  padding: 8px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.lvgl-layout-symbol-preview-item.matching-issue {
-  border-color: rgba(251,191,36,.42);
-  background: rgba(120,53,15,.22);
-  box-shadow: inset 0 0 0 1px rgba(251,191,36,.12);
-}
-.lvgl-layout-symbol-preview-item label {
-  font-size: 10px;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--fg-dim);
-}
-.lvgl-layout-symbol-preview-item.matching-issue label {
-  color: #fde68a;
-}
-.lvgl-layout-symbol-preview-item code {
-  font-family: Consolas, 'Courier New', monospace;
-  font-size: 12px;
-  color: var(--fg);
-  word-break: break-word;
-}
-.lvgl-layout-symbol-preview-issue-note {
-  font-size: 11px;
-  color: #fde68a;
-}
-.lvgl-layout-output pre {
-  margin: 0;
-  white-space: pre-wrap;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--fg);
-  font-family: Consolas, 'Courier New', monospace;
-}
-.lvgl-layout-import-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.lvgl-layout-import-preview {
-  min-height: 120px;
-  margin-top: 12px;
 }
 .zcatalog {
   display: grid;
@@ -2786,6 +2022,7 @@ svg.chip-svg .bga-label {
   font-size: 12px;
   color: var(--fg-dim);
   line-height: 1.5;
+  overflow-wrap: anywhere; /* a long Zephyr path ran out of the sidebar */
 }
 .zcatalog-list {
   display: flex;
@@ -2795,6 +2032,11 @@ svg.chip-svg .bga-label {
   min-height: 0;
 }
 .zcatalog-item {
+  /* rows shrank to fit the scrolling list and the next title drew over this row's meta line */
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   width: 100%;
   border: 1px solid transparent;
   border-radius: 12px;
@@ -2874,121 +2116,13 @@ svg.chip-svg .bga-label {
   color: var(--fg-dim);
   line-height: 1.6;
 }
-.lvgl-layout-simlog {
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: rgba(15,23,42,.72);
-  padding: 10px 12px;
-}
-.lvgl-layout-simlog h3 {
-  margin: 0 0 8px 0;
-}
-.lvgl-layout-simlog-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: var(--fg-dim);
-  font-size: 12px;
-  min-height: 32px;
-}
-.lvgl-layout-simlog-entry {
-  border-left: 2px solid rgba(56,189,248,.45);
-  padding-left: 8px;
-}
-@media (max-width: 1360px) {
-  .lvgl-layout {
-    grid-template-columns: 190px minmax(0, 1fr) 210px;
-  }
-  .lvgl-layout-stage-shell {
-    padding: 14px;
-  }
-  .lvgl-layout-title h2 {
-    font-size: 18px;
-  }
-  .lvgl-layout-title p {
-    font-size: 12px;
-  }
-}
+
 @media (max-width: 1100px) {
-  .lvgl-layout {
-    grid-template-columns: 170px minmax(0, 1fr) 190px;
-  }
-  .lvgl-layout-sidebar,
-  .lvgl-layout-panel {
-    padding: 12px;
-  }
-  .lvgl-layout-palette {
-    grid-template-columns: 1fr;
-  }
-  .lvgl-layout-form {
-    grid-template-columns: 1fr;
-  }
   .zcatalog {
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 640px) {
-  .lvgl-layout {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "sidebar"
-      "stage"
-      "panel";
-  }
-  .lvgl-layout-sidebar {
-    grid-area: sidebar;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .lvgl-layout-stage-shell {
-    grid-area: stage;
-    min-height: auto;
-    padding: 14px;
-  }
-  .lvgl-layout-panel {
-    grid-area: panel;
-    border-left: 0;
-    border-right: 0;
-    border-top: 1px solid var(--border);
-  }
-  .lvgl-layout-header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .lvgl-layout-toolbar {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .lvgl-layout-stage-meta {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-@media (max-width: 520px) {
-  .lvgl-layout-sidebar,
-  .lvgl-layout-panel,
-  .lvgl-layout-stage-shell {
-    padding: 12px;
-  }
-  .lvgl-layout-toolbar {
-    grid-template-columns: 1fr;
-  }
-  .lvgl-layout-canvas-wrap {
-    min-height: 280px;
-    padding: 10px;
-  }
-  .lvgl-layout-title h2 {
-    font-size: 17px;
-  }
-  .lvgl-layout-title p,
-  .lvgl-layout-stage-meta,
-  .lvgl-layout-node-label,
-  .lvgl-layout-simlog-list,
-  .lvgl-layout-validation-message,
-  .lvgl-layout-output pre {
-    font-size: 11px;
-  }
-}
+
 .proto-editor {
   display: grid;
   grid-template-columns: clamp(190px, 20vw, 250px) minmax(0, 1fr) clamp(210px, 22vw, 290px);
@@ -3289,9 +2423,15 @@ svg.chip-svg .bga-label {
 .irq-editor-item-top,
 .irq-editor-detail-head {
   display: flex;
+  flex-wrap: wrap; /* the impact badge moves under a long name instead of leaving the card */
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px 10px;
+}
+.irq-editor-item-top > *,
+.irq-editor-detail-head > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .irq-editor-item-title,
 .irq-editor-card-title,
@@ -3310,6 +2450,8 @@ svg.chip-svg .bga-label {
   line-height: 1.5;
 }
 .irq-editor-badge {
+  white-space: nowrap;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--border);
@@ -3400,7 +2542,7 @@ svg.chip-svg .bga-label {
 }
 @media (max-width: 1320px) {
   .irq-editor {
-    grid-template-columns: 190px minmax(0, 1fr) 220px;
+    grid-template-columns: 230px minmax(0, 1fr) 260px;
   }
 }
 @media (max-width: 1040px) {
@@ -3458,7 +2600,7 @@ svg.chip-svg .bga-label {
 }
 @media (max-width: 1320px) {
   .proto-editor {
-    grid-template-columns: 180px minmax(0, 1fr) 210px;
+    grid-template-columns: 220px minmax(0, 1fr) 250px;
   }
 }
 @media (max-width: 1040px) {
@@ -3536,7 +2678,7 @@ svg.chip-svg .bga-label {
     padding: 14px;
   }
   .board-editor-workbench {
-    grid-template-rows: minmax(320px, 42%) minmax(320px, 1fr);
+    grid-template-rows: auto minmax(320px, 1fr);
     min-height: 940px;
   }
   .board-editor-canvas-input {
@@ -4061,8 +3203,7 @@ svg.chip-svg .bga-label {
 }
 .modcfg-search::placeholder { color: var(--fg-dim); }
 .clkcfg-search,
-.board-editor-search,
-.lvgl-layout-search {
+.board-editor-search {
   padding: 8px 10px;
   margin: 0 0 8px;
   background: var(--bg);
@@ -4073,8 +3214,7 @@ svg.chip-svg .bga-label {
   width: 100%;
 }
 .clkcfg-search::placeholder,
-.board-editor-search::placeholder,
-.lvgl-layout-search::placeholder {
+.board-editor-search::placeholder {
   color: var(--fg-dim);
 }
 .pkg-search,
@@ -4759,7 +3899,6 @@ svg.chip-svg .bga-label {
   background: var(--bg3);
 }
 
-
 /* ─── UI/UX review remediation layer ────────────────────────── */
 :root {
   --fg-dim: #a6adc8;
@@ -4867,52 +4006,6 @@ input[type="checkbox"], input[type="radio"] {
 .cfg-group-header { min-height: 38px; }
 .cfg-row { min-height: 42px; }
 .cfg-row .cfg-help { white-space: normal; line-height: 1.35; }
-
-.lvgl-layout-stage-shell { padding: 14px 16px; }
-.lvgl-layout-header {
-  position: sticky;
-  top: -14px;
-  z-index: 8;
-  display: grid;
-  grid-template-columns: minmax(170px, 0.55fr) minmax(420px, 1.45fr);
-  align-items: start;
-  gap: 10px 14px;
-  margin: -14px -16px 4px;
-  padding: 12px 16px;
-  background: rgba(30, 30, 46, .96);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(12px);
-}
-.lvgl-layout-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.lvgl-toolbar-group {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  padding: 4px;
-  border: 1px solid rgba(69, 71, 90, .8);
-  border-radius: 10px;
-  background: rgba(15, 23, 42, .44);
-}
-.lvgl-toolbar-group .btn { padding: 5px 9px; }
-.lvgl-toolbar-group .icon-only {
-  min-width: 32px;
-  padding-inline: 7px;
-  font-weight: 700;
-}
-.lvgl-layout-quick-style {
-  grid-column: 1 / -1;
-  padding: 7px 10px;
-}
-.lvgl-layout-quick-style-field input[type="color"] { min-height: 32px; }
-.lvgl-layout-canvas-wrap {
-  min-height: clamp(340px, 58vh, 620px);
-}
 
 .configurator-toolbar {
   display: grid;
@@ -5031,9 +4124,6 @@ input[type="checkbox"], input[type="radio"] {
   }
 }
 @media (max-width: 1180px) {
-  .lvgl-layout-header { grid-template-columns: 1fr; }
-  .lvgl-layout-toolbar { justify-content: flex-start; }
-  .lvgl-layout-quick-style { grid-column: 1; }
   .configurator-toolbar { grid-template-columns: 1fr; }
   .configurator-actions { justify-content: flex-start; }
 }
@@ -5102,7 +4192,6 @@ input[type="checkbox"], input[type="radio"] {
     border: 0;
     overflow: auto;
   }
-  .lvgl-toolbar-group { width: 100%; }
   .board-editor-actions { grid-template-columns: 1fr; }
   .board-editor-actions .btn.btn-accent,
   #boardEditorBtnLoad,
@@ -5143,64 +4232,141 @@ input[type="checkbox"], input[type="radio"] {
   }
 }
 
+/* System settings dialog */
+.sys-derived { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 12px; }
+.sys-derived td { padding: 2px 6px; border-bottom: 1px solid var(--border); }
+.sys-derived td:first-child { color: var(--fg-dim); white-space: nowrap; }
+.sys-group { margin: 10px 0 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-dim); }
+.sys-row { display: grid; grid-template-columns: minmax(150px, 1.1fr) minmax(140px, 1fr) minmax(120px, .9fr); gap: 8px; align-items: center; padding: 3px 0; font-size: 12px; }
+.sys-row input { width: 100%; font-family: var(--mono, monospace); font-size: 12px; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px; }
+.sys-row input:focus { outline: none; border-color: var(--accent); }
+.sys-row input:disabled { opacity: .55; }
+.sys-row.changed input { border-color: var(--accent); }
+.sys-src { color: var(--fg-dim); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sys-was { color: var(--accent); font-size: 11px; }
+.sys-readonly summary { cursor: pointer; font-size: 11px; color: var(--fg-dim); margin: 2px 0; }
+.sys-notes { font-size: 11px; color: var(--fg-dim); margin: 8px 0 0 16px; }
+/* System Configurator workspace */
+.syscfg { display: grid; grid-template-columns: 250px 1fr; height: 100%; min-height: 0; }
+.syscfg-sidebar { border-right: 1px solid var(--border); padding: 12px; overflow: auto; }
+.syscfg-sidebar h3 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-dim); margin: 12px 0 6px; }
+.syscfg-project { font-size: 11px; color: var(--fg-dim); word-break: break-all; }
+.syscfg-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.syscfg-filter { width: 100%; margin-bottom: 8px; padding: 5px 8px; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+.syscfg-groups button { display: flex; justify-content: space-between; width: 100%; text-align: left; padding: 6px 8px; margin-bottom: 2px; background: none; border: 1px solid transparent; border-radius: 6px; color: var(--fg); cursor: pointer; font-size: 13px; }
+.syscfg-groups button.active { border-color: var(--accent); background: var(--bg3, rgba(255,255,255,.04)); }
+.syscfg-groups button .n { color: var(--fg-dim); font-size: 11px; }
+.syscfg-groups button .chg { color: var(--accent); font-size: 11px; margin-left: 6px; }
+.syscfg-main { padding: 14px 18px; overflow: auto; }
+.syscfg-status { font-size: 12px; color: var(--fg-dim); margin-bottom: 10px; }
+.syscfg-status b { color: var(--accent); }
 
-/* LVGL editor feature-up additions */
-.lvgl-layout-palette-section {
-  grid-column: 1 / -1;
-  margin: 6px 0 2px;
+/* System Configurator: clock tree + memory map views (system-views.js) */
+.sysv-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+.sysv-tabs button { background: none; border: none; border-bottom: 2px solid transparent; color: var(--fg-dim); padding: 6px 14px; cursor: pointer; font-size: 13px; }
+.sysv-tabs button.active { color: var(--fg); border-bottom-color: var(--accent); }
+.sysv-empty { color: var(--fg-dim); font-size: 13px; }
+.sysv-dim { color: var(--fg-dim); font-size: 11px; }
+.sysv-mem { display: grid; grid-template-columns: minmax(360px, 1fr) 300px; gap: 16px; align-items: start; }
+.sysv-mem-title { font-size: 12px; font-weight: 600; margin: 10px 0 4px; color: var(--fg); }
+.sysv-mem-svg { max-width: 620px; display: block; }
+.sysv-mem-svg text { font-family: var(--mono, monospace); font-size: 11px; fill: var(--fg); }
+.sysv-mem-svg .sysv-mem-name { font-weight: 600; fill: #11111b; font-size: 12px; }
+.sysv-mem-svg .sysv-mem-size { fill: #11111b; opacity: .75; }
+.sysv-mem-svg .sysv-mem-addr { fill: var(--fg-dim); }
+.sysv-mem-svg .sysv-dim { opacity: .6; }
+.sysv-mem-svg .sysv-mem-gap { fill: var(--fg-dim); font-style: italic; }
+.sysv-mem-svg .sysv-mem-tip { fill: var(--accent); font-weight: 600; }
+.sysv-mem-block { cursor: pointer; outline: none; }
+.sysv-mem-block:focus-visible rect:first-child { stroke: var(--accent); stroke-width: 3; }
+.sysv-mem-handle { fill: var(--fg); opacity: .35; cursor: ns-resize; }
+.sysv-mem-handle:hover { opacity: .8; }
+.sysv-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--fg-dim); }
+.sysv-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.sysv-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sysv-swatch-bad { background: #f38ba8; }
+.sysv-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; background: var(--bg2, rgba(255,255,255,.02)); }
+.sysv-card h4 { margin: 0 0 4px; font-size: 14px; }
+.sysv-form { display: grid; grid-template-columns: 90px 1fr; gap: 6px 8px; align-items: center; margin-top: 10px; font-size: 12px; }
+.sysv-form .sysv-was { grid-column: 2; color: var(--accent); font-size: 11px; margin-top: -4px; }
+.sysv-form .sysv-was:empty, .sysv-form span:empty { display: none; }
+.sysv-form input, .sysv-ctl { width: 100%; box-sizing: border-box; font-family: var(--mono, monospace); font-size: 12px; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 4px; padding: 3px 5px; }
+.sysv-form input.bad, .sysv-ctl.bad { border-color: #f38ba8; }
+.sysv-form input:disabled, .sysv-ctl:disabled { opacity: .55; }
+.sysv-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sysv-checks { margin: 4px 0; padding-left: 18px; font-size: 12px; }
+.sysv-checks li.bad { color: #f38ba8; }
+.sysv-checks li.good { color: #a6e3a1; }
+.sysv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.sysv-chip { border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-family: var(--mono, monospace); }
+.sysv-chip b { color: var(--fg-dim); font-weight: 600; margin-right: 2px; }
+.sysv-chip.bad { border-color: #f38ba8; color: #f38ba8; }
+.sysv-clk-scroll { overflow-x: auto; }
+.sysv-clk-svg { display: block; }
+.sysv-edge { fill: none; stroke: var(--border); stroke-width: 1.5; }
+.sysv-edge.active { stroke: var(--accent); stroke-width: 2.5; }
+.sysv-node rect { fill: var(--bg2, #1e1e2e); stroke: var(--border); stroke-width: 1.2; }
+.sysv-node.source rect { fill: rgba(166,227,161,.10); stroke: #a6e3a1; }
+.sysv-node.mux rect { fill: rgba(137,180,250,.10); stroke: #89b4fa; }
+.sysv-node.mul rect, .sysv-node.div rect { fill: rgba(250,179,135,.08); stroke: #fab387; }
+.sysv-node.out rect { fill: rgba(203,166,247,.10); stroke: #cba6f7; }
+.sysv-node.wdt rect { fill: rgba(249,226,175,.08); stroke: #f9e2af; }
+.sysv-node.bad rect { stroke: #f38ba8; stroke-width: 2; }
+.sysv-node text { font-size: 11px; fill: var(--fg); }
+.sysv-node .sysv-node-title { font-weight: 600; }
+.sysv-node .sysv-node-freq { font-family: var(--mono, monospace); fill: var(--accent); }
+.sysv-node .sysv-node-freq.bad, .sysv-node .sysv-node-note.bad { fill: #f38ba8; }
+.sysv-node .sysv-node-note { fill: var(--fg-dim); font-size: 10px; }
+.sysv-node foreignObject select, .sysv-node foreignObject input { height: 22px; padding: 1px 4px; }
+.sysv-static { display: block; font-size: 10px; color: var(--fg-dim); border: none; padding: 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sysv-node-action { cursor: pointer; }
+.sysv-node-action rect { fill: var(--accent); opacity: .85; }
+.sysv-node-action text { font-size: 10px; fill: #11111b; font-weight: 600; }
+.sysv-notes { font-size: 12px; color: var(--fg-dim); padding-left: 18px; }
+.sysv-mem-tag.run { fill: #11111b; fill-opacity: .55; }
+.sysv-mem-tag.load { fill: #11111b; fill-opacity: .3; }
+.sysv-mem-svg .sysv-mem-tagtext { fill: #fff; font-size: 10px; font-family: var(--font, sans-serif); }
+.sysv-ramlist { list-style: none; margin: 8px 0; padding: 0; font-size: 12px; max-height: 220px; overflow: auto; }
+.sysv-ramlist li { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.sysv-ramlist li.changed .sysv-fn { color: var(--accent); }
+.sysv-fn { font-family: var(--mono, monospace); }
+.sysv-ramlist .sysv-mini { margin-left: auto; padding: 1px 8px; font-size: 11px; }
+.sysv-actions select.sysv-ctl { flex: 1; min-width: 0; }
+.sys-row select { width: 100%; font-family: var(--mono, monospace); font-size: 12px; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 4px; padding: 3px 6px; }
+/* One type scale across workspaces: some set no font size and fell back to the browser's 16 px,
+   so their fields and titles were a third larger than everywhere else. */
+.tab-content[data-app-content="canopen-editor"],
+.tab-content[data-app-content="board-editor"],
+.tab-content[data-app-content="arduino-workspace"],
+.tab-content[data-app-content="zephyr-catalog"] {
+  font-size: 13px;
+}
+.tab-content[data-app-content="canopen-editor"] :is(input, select, textarea),
+.tab-content[data-app-content="board-editor"] :is(input, select, textarea) {
+  font-size: 12px;
+}
+.tab-content[data-app-content="canopen-editor"] h2,
+.tab-content[data-app-content="arduino-workspace"] h2,
+.tab-content[data-app-content="zephyr-catalog"] h2 {
+  font-size: 18px;
+}
+#arduinoModulePreview {
+  margin: 8px 0 0;
+  padding: 8px;
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 11px Consolas, monospace;
   color: var(--fg-dim);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
 }
-.lvgl-layout-action-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+.tab-content[data-app-content="arduino-workspace"] h3,
+.tab-content[data-app-content="zephyr-catalog"] h3 {
+  font-size: 14px;
 }
-.lvgl-layout-action-grid.compact {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.lvgl-layout-action-grid .btn {
-  padding: 6px 7px;
-  font-size: 11px;
-}
-.lvgl-layout-check-field {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 36px;
-}
-.lvgl-layout-check-field input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
-}
-.lvgl-layout-node.t-checkbox {
-  border-style: dashed;
-  background-image: linear-gradient(90deg, rgba(248,250,252,.10), transparent 38%);
-}
-.lvgl-layout-node.t-switch {
-  border-radius: 999px !important;
-  background-image: linear-gradient(90deg, rgba(166,227,161,.22), rgba(137,180,250,.12));
-}
-.lvgl-layout-node.t-dropdown {
-  background-image: linear-gradient(180deg, rgba(203,166,247,.18), rgba(49,46,129,.22));
-}
-.lvgl-layout-node.t-textarea {
-  align-items: flex-start;
-  text-align: left;
-  padding: 10px;
-}
-.lvgl-layout-node.t-arc {
-  border-radius: 999px !important;
-  border-width: 3px;
-  background: radial-gradient(circle at center, rgba(15,23,42,.9) 42%, rgba(14,116,144,.32) 44%, rgba(14,116,144,.85) 74%);
-}
-
 </style>
 </head>
 <body>
@@ -5219,6 +4385,7 @@ input[type="checkbox"], input[type="radio"] {
       <option value="modules">Module Configurator</option>
       <option value="peripherals">Peripheral Configurator</option>
       <option value="clock">Clock Configurator</option>
+      <option value="system">System Configurator</option>
       <option value="interrupts">Interrupt Configurator</option>
       <option value="protocols">Protocol Editor</option>
       <option value="canopen-editor">CANopen Editor</option>
@@ -5227,9 +4394,7 @@ input[type="checkbox"], input[type="radio"] {
     <optgroup label="Design">
       <option value="configurator">Pin Configurator</option>
       <option value="board-editor">Board Editor</option>
-      <option value="lvgl-layout">LVGL Layout</option>
       <option value="neopixel-patterns">NeoPixel Patterns</option>
-      <option value="state-machine">State Machine / CHSM</option>
     </optgroup>
     <optgroup label="Import and assets">
       <option value="arduino-workspace">Arduino Importer</option>
@@ -5247,9 +4412,6 @@ input[type="checkbox"], input[type="radio"] {
   <div class="app-tab active" data-app-tab="modules">
     <span class="tab-icon">[MOD]</span>Module Configurator
   </div>
-  <div class="app-tab" data-app-tab="lvgl-layout">
-    <span class="tab-icon">[GUI]</span>LVGL Layout
-  </div>
   <div class="app-tab" data-app-tab="neopixel-patterns">
     <span class="tab-icon">[LED]</span>NeoPixel Patterns
   </div>
@@ -5258,9 +4420,6 @@ input[type="checkbox"], input[type="radio"] {
   </div>
   <div class="app-tab" data-app-tab="canopen-editor">
     <span class="tab-icon">[CAN]</span>CANopen Editor
-  </div>
-  <div class="app-tab" data-app-tab="state-machine">
-    <span class="tab-icon">[SM]</span>State Machine / CHSM
   </div>
   <div class="app-tab" data-app-tab="fpga-bringup">
     <span class="tab-icon">[FPGA]</span>FPGA Bring-up
@@ -5273,6 +4432,9 @@ input[type="checkbox"], input[type="radio"] {
   </div>
   <div class="app-tab" data-app-tab="clock">
     <span class="tab-icon">[CLK]</span>Clock Configurator
+  </div>
+  <div class="app-tab" data-app-tab="system">
+    <span class="tab-icon">[SYS]</span>System Configurator
   </div>
   <div class="app-tab" data-app-tab="configurator">
     <span class="tab-icon">[PIN]</span>Pin Configurator
@@ -5314,258 +4476,12 @@ input[type="checkbox"], input[type="radio"] {
       <div class="icon">&#9881;</div>
       <div>Module Configurator</div>
       <div class="hint">Select a module from the sidebar to configure it.<br>
-        Configure LVGL, display drivers, and more for your Zephyr project.</div>
+        Configure logging, display drivers, networking and more for your Zephyr project.</div>
     </div>
   </div>
 
 </div>
 </div><!-- /tab modules -->
-
-<!-- ══════════════════════════════════════════════════════════════
-     TAB: LVGL Layout Editor
-     ══════════════════════════════════════════════════════════ -->
-<div class="tab-content" data-app-content="lvgl-layout">
-<div class="lvgl-layout">
-  <div class="lvgl-layout-sidebar">
-    <h3>Widget Palette</h3>
-    <div class="lvgl-layout-palette" id="lvglPalette" aria-label="LVGL widget palette">
-      <div class="lvgl-layout-palette-section">Screens</div>
-      <button class="lvgl-layout-palette-btn" data-lvgl-add="screen">🪟 Screen</button>
-      <div class="lvgl-layout-palette-section">Layout</div>
-      <button class="lvgl-layout-palette-btn" data-lvgl-add="container">▣ Container</button>
-      <button class="lvgl-layout-palette-btn" data-lvgl-add="panel">◫ Panel</button>
-      <div class="lvgl-layout-palette-section">Text</div>
-      <button class="lvgl-layout-palette-btn" data-lvgl-add="label">Aa Label</button>
-      <button class="lvgl-layout-palette-btn" data-lvgl-add="textarea">▤ Textarea</button>
-      <div class="lvgl-layout-palette-section">Controls</div>
-      <button class="lvgl-layout-palette-btn" data-lvgl-add="button">⦿ Button</button>
-      <button class="lvgl-layout-palette-btn" data-lvgl-add="checkbox">☑ Checkbox</button>
-      <button class="lvgl-layout-palette-btn" data-lvgl-add="switch">⏽ Switch</button>
-      <button class="lvgl-layout-palette-btn" data-lvgl-add="dropdown">▾ Dropdown</button>
-      <button class="lvgl-layout-palette-btn" data-lvgl-add="slider">⇆ Slider</button>
-      <div class="lvgl-layout-palette-section">Indicators & media</div>
-      <button class="lvgl-layout-palette-btn" data-lvgl-add="bar">▤ Bar</button>
-      <button class="lvgl-layout-palette-btn" data-lvgl-add="arc">◔ Arc Gauge</button>
-      <button class="lvgl-layout-palette-btn" data-lvgl-add="image">🖼 Image</button>
-    </div>
-
-    <h3>Layout Tree</h3>
-    <input class="lvgl-layout-search" id="lvglTreeSearch" type="text" placeholder="Search layout tree..." aria-label="Search layout tree" hidden>
-    <div class="lvgl-layout-tree" id="lvglTree"></div>
-
-    <h3>Shared Styles</h3>
-    <div class="lvgl-layout-sidebar-actions">
-      <button class="btn" id="lvglBtnAddStyle">New Shared Style</button>
-    </div>
-    <input class="lvgl-layout-search" id="lvglStyleSearch" type="text" placeholder="Search shared styles..." aria-label="Search shared styles" hidden>
-    <div class="lvgl-layout-style-library" id="lvglStyleLibrary"></div>
-  </div>
-
-  <div class="lvgl-layout-stage-shell">
-    <div class="lvgl-layout-header">
-      <div class="lvgl-layout-title">
-        <h2>LVGL Layout Editor</h2>
-        <p>Compose a screen visually, drag widgets into place, and generate starter LVGL code.</p>
-      </div>
-      <div class="lvgl-layout-toolbar" aria-label="LVGL editor controls">
-        <div class="lvgl-toolbar-group" role="group" aria-label="Canvas tools">
-          <button class="btn lvgl-layout-tool-btn active" id="lvglBtnSelectTool">Select</button>
-          <button class="btn lvgl-layout-tool-btn" id="lvglBtnHandTool">Hand</button>
-          <button class="btn lvgl-layout-snap-btn active" id="lvglBtnSnapToggle">Snap On</button>
-        </div>
-        <div class="lvgl-toolbar-group" role="group" aria-label="Canvas zoom">
-          <button class="btn icon-only" id="lvglBtnZoomOut" aria-label="Zoom out" title="Zoom out">-</button>
-          <span class="lvgl-layout-zoom-chip" id="lvglZoomLevel" aria-live="polite">100%</span>
-          <button class="btn icon-only" id="lvglBtnZoomIn" aria-label="Zoom in" title="Zoom in">+</button>
-          <button class="btn" id="lvglBtnZoomFit">Fit</button>
-          <button class="btn" id="lvglBtnZoomReset">100%</button>
-        </div>
-        <div class="lvgl-toolbar-group" role="group" aria-label="Screen and file controls">
-          <select class="board-editor-canvas-input" id="lvglPresetSelect" aria-label="Screen preset">
-            <option value="phone">Phone 360 x 640</option>
-            <option value="dashboard">Dashboard 480 x 272</option>
-            <option value="watch">Watch 240 x 240</option>
-            <option value="panel">Panel 800 x 480</option>
-          </select>
-          <button class="btn" id="lvglBtnAddScreen">New Screen</button>
-          <button class="btn" id="lvglBtnImportGui">Import</button>
-          <button class="btn" id="lvglBtnSaveGui">Save</button>
-        </div>
-        <div class="lvgl-toolbar-group" role="group" aria-label="Clipboard and history">
-          <button class="btn lvgl-history-btn" id="lvglBtnCopy" disabled>Copy</button>
-          <button class="btn lvgl-history-btn" id="lvglBtnPaste" disabled>Paste</button>
-          <button class="btn lvgl-history-btn" id="lvglBtnDuplicate" disabled>Duplicate</button>
-          <button class="btn lvgl-history-btn" id="lvglBtnUndo" disabled>Undo</button>
-          <button class="btn lvgl-history-btn" id="lvglBtnRedo" disabled>Redo</button>
-        </div>
-        <div class="lvgl-toolbar-group" role="group" aria-label="Preview and generation">
-          <button class="btn" id="lvglBtnSimulate">Simulate</button>
-          <button class="btn" id="lvglBtnReset">Reset Layout</button>
-          <button class="btn btn-accent" id="lvglBtnGenerate">Generate Code</button>
-        </div>
-      </div>
-      <div class="lvgl-layout-quick-style" id="lvglQuickStyleBar">
-        <div class="lvgl-layout-quick-style-field">
-          <label for="lvglQuickStyleBg">Fill</label>
-          <input type="color" id="lvglQuickStyleBg" value="#334155">
-        </div>
-        <div class="lvgl-layout-quick-style-field">
-          <label for="lvglQuickStyleColor">Text</label>
-          <input type="color" id="lvglQuickStyleColor" value="#f8fafc">
-        </div>
-        <div class="lvgl-layout-quick-style-field">
-          <label for="lvglQuickStyleRadius">Radius</label>
-          <input type="number" id="lvglQuickStyleRadius" min="0" step="1" value="14">
-        </div>
-        <div class="lvgl-layout-quick-style-note" id="lvglQuickStyleHint">Select a locally styled widget to edit fill, text, and radius directly from the canvas toolbar.</div>
-      </div>
-    </div>
-
-    <div class="lvgl-layout-canvas-wrap">
-      <div class="lvgl-layout-stage-viewport" id="lvglStageViewport">
-        <div class="lvgl-layout-stage" id="lvglStage"></div>
-      </div>
-    </div>
-
-    <div class="lvgl-layout-stage-meta">
-      <span id="lvglStageMeta">Screen 360 x 640</span>
-      <span id="lvglSelectionMeta">No widget selected</span>
-    </div>
-
-    <div class="lvgl-layout-simlog">
-      <h3>Simulation Log</h3>
-      <div class="lvgl-layout-simlog-list" id="lvglSimLog">
-        <div class="lvgl-layout-simlog-entry">Simulation is idle.</div>
-      </div>
-    </div>
-
-    <div class="lvgl-layout-validation" id="lvglValidationPanel">
-      <div class="lvgl-layout-validation-head">
-        <div class="lvgl-layout-validation-copy">
-          <h3>Layout Validation</h3>
-          <p>Review layout and code-generation risks directly in the editor. Click a finding to focus the related screen, widget, or style when available.</p>
-        </div>
-        <div class="lvgl-layout-validation-summary" id="lvglValidationSummary">
-          <span class="lvgl-layout-validation-badge">Checking layout...</span>
-        </div>
-      </div>
-      <div class="lvgl-layout-validation-filters">
-        <span class="lvgl-layout-validation-filter-chip">Filter:</span>
-        <input id="lvglValidationSearch" type="text" placeholder="Search findings, symbols, targets..." aria-label="Search validation findings">
-        <select id="lvglValidationSeverityFilter" aria-label="Filter validation findings by severity">
-          <option value="all">All severities</option>
-          <option value="error">Errors</option>
-          <option value="warning">Warnings</option>
-          <option value="info">Info</option>
-        </select>
-        <select id="lvglValidationScopeFilter" aria-label="Filter validation findings by scope">
-          <option value="all">All scopes</option>
-          <option value="screen">Screens</option>
-          <option value="widget">Widgets</option>
-          <option value="style">Styles</option>
-        </select>
-        <button class="btn" type="button" id="lvglBtnApplyValidationRenames">Apply Rename Fixes</button>
-        <button class="btn" type="button" id="lvglBtnResetValidationFilters">Clear Filters</button>
-      </div>
-      <div class="lvgl-layout-validation-list" id="lvglValidationList">
-        <div class="lvgl-layout-empty compact">Validation findings will appear here as you edit the layout.</div>
-      </div>
-    </div>
-
-    <div class="lvgl-layout-output">
-      <div class="reviewable-generated-code" data-code-review-panel="lvglGeneratedReview">
-        <div class="output-files-view">
-          <div class="output-files-sidebar">
-            <input class="output-files-search" data-code-review-search type="search" placeholder="Filter generated files">
-            <div data-code-review-list></div>
-          </div>
-          <div class="output-files-editor-shell">
-            <div class="output-files-current-path">
-              <div class="output-files-current-path-text" data-code-review-path>No file selected</div>
-              <div class="output-files-current-actions">
-                <button class="output-files-action" data-code-review-copy type="button">Copy</button>
-                <button class="output-files-action" data-code-review-download type="button">Download</button>
-              </div>
-            </div>
-            <pre class="output-files-fallback" data-code-review-fallback>Press "Generate LVGL Code" to export the current layout as starter C code.</pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="lvgl-layout-panel">
-    <h3>Widget Properties</h3>
-    <div id="lvglPropsPanel" class="lvgl-layout-empty">Select a widget from the canvas or tree to edit its properties.</div>
-  </div>
-</div>
-</div><!-- /tab lvgl-layout -->
-
-<div class="modal-backdrop" id="lvglImportModal">
-  <div class="modal" style="max-width:760px;">
-    <h3>Import GUI Layout</h3>
-    <p style="font-size:12px;color:var(--fg-dim);margin:-8px 0 16px;">Import a saved GUI JSON file, an existing GUI project/source tree, a Zephyr display config, or a display datasheet PDF.</p>
-    <div class="lvgl-layout-form">
-      <div class="lvgl-layout-field full">
-        <label>Import Mode</label>
-        <select id="lvglImportMode">
-          <option value="json">Saved GUI JSON</option>
-          <option value="gui-project">Existing GUI Project</option>
-          <option value="zephyr">Zephyr Display Config</option>
-          <option value="display-pdf">Display Datasheet PDF</option>
-        </select>
-      </div>
-      <div class="lvgl-layout-field full">
-        <label>External Source</label>
-        <div class="path-input-row">
-          <input type="text" id="lvglImportSource" placeholder="C:\GIT\layouts\ui_layout.lvgl.json or https://example.com/ui_layout.json">
-          <button class="btn" type="button" id="lvglBtnBrowseImportSource">Browse File</button>
-        </div>
-      </div>
-      <div class="lvgl-layout-field full">
-        <div class="lvgl-layout-import-actions">
-          <button class="btn" id="lvglBtnPreviewSource">Load Source</button>
-          <label class="btn" id="lvglImportFileTrigger" for="lvglImportFile">Choose JSON</label>
-          <span id="lvglImportFileName" style="font-size:12px;color:var(--fg-dim);align-self:center;">No file selected</span>
-          <input type="file" id="lvglImportFile" accept=".json,.zpinproj,.lvgl,.eez-project,.slint,.qml,.c,.cpp,.h,.hpp,.ino,.zip,.txt" style="display:none;">
-        </div>
-      </div>
-      <div class="lvgl-layout-field full">
-        <label id="lvglImportJsonLabel">Paste JSON</label>
-        <textarea id="lvglImportJson" placeholder="Paste a saved GUI JSON document or a .zpinproj payload here..."></textarea>
-      </div>
-      <div class="lvgl-layout-field full">
-        <div class="lvgl-layout-import-actions">
-          <button class="btn" id="lvglBtnPreviewJson">Preview Pasted JSON</button>
-        </div>
-      </div>
-    </div>
-    <div class="lvgl-layout-import-preview">
-      <div id="lvglImportPreview" class="lvgl-layout-empty compact">Load a file, URL, or pasted JSON to preview the imported GUI.</div>
-    </div>
-    <div class="modal-btns" style="margin-top:16px;">
-      <button class="btn" id="lvglBtnCancelImport">Cancel</button>
-      <button class="btn btn-accent" id="lvglBtnApplyImport" disabled>Import GUI</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="lvglSaveModal">
-  <div class="modal" style="max-width:560px;">
-    <h3>Save GUI Layout</h3>
-    <p style="font-size:12px;color:var(--fg-dim);margin:-8px 0 16px;">Write the current LVGL editor state to a reusable JSON file that can be imported again later.</p>
-    <label style="font-size:12px;color:var(--fg-dim);display:block;margin-bottom:4px;">Destination file</label>
-    <div class="path-input-row">
-      <input type="text" id="lvglSaveFilePath" placeholder="C:\GIT\layouts\ui_layout.lvgl.json">
-      <button class="btn" type="button" id="lvglBtnBrowseSaveFilePath">Browse</button>
-    </div>
-    <div class="modal-btns" style="margin-top:16px;">
-      <button class="btn" id="lvglBtnCancelSaveGui">Cancel</button>
-      <button class="btn btn-accent" id="lvglBtnConfirmSaveGui">Save GUI</button>
-    </div>
-  </div>
-</div>
-
 
 <!-- ══════════════════════════════════════════════════════════════
      TAB: NeoPixel Pattern / Matrix Editor
@@ -5779,91 +4695,6 @@ input[type="checkbox"], input[type="radio"] {
 
 
 <!-- ══════════════════════════════════════════════════════════════
-     TAB: State Machine / CHSM Editor
-     ══════════════════════════════════════════════════════════ -->
-<div class="tab-content" data-app-content="state-machine">
-  <div class="chsm-workbench" aria-label="CHSM state machine editor">
-    <aside class="chsm-sidebar">
-      <div class="chsm-panel-head">
-        <h3>State Machine</h3>
-        <button class="btn" id="chsmBtnSample" type="button">Sample</button>
-      </div>
-      <input class="chsm-search" id="chsmSearch" type="text" placeholder="Search states, events, hooks..." aria-label="Search state machine">
-      <div class="chsm-stats" id="chsmStats" aria-live="polite"></div>
-      <div class="chsm-toolbar-grid" role="group" aria-label="State machine authoring tools">
-        <button class="btn" id="chsmBtnAddState" type="button">Add State</button>
-        <button class="btn" id="chsmBtnAddComposite" type="button">Add Composite</button>
-        <button class="btn" id="chsmBtnAddTransition" type="button">Add Transition</button>
-        <button class="btn" id="chsmBtnImport" type="button">Import File</button>
-        <button class="btn" id="chsmBtnImportPaste" type="button">Paste</button>
-        <button class="btn btn-accent" id="chsmBtnGenerate" type="button">Generate</button>
-        <input type="file" id="chsmImportFile" accept=".json,.chsm,.smjson,.txt,.puml,.mmd" style="display:none;">
-      </div>
-      <div class="chsm-history-row">
-        <button class="btn" id="chsmBtnUndo" type="button">Undo</button>
-        <button class="btn" id="chsmBtnRedo" type="button">Redo</button>
-      </div>
-      <h3>Outline</h3>
-      <div class="chsm-tree" id="chsmTree" role="tree" aria-label="State machine outline"></div>
-    </aside>
-
-    <section class="chsm-stage-shell">
-      <div class="chsm-stage-header">
-        <div>
-          <h2>State Machine / CHSM Workbench</h2>
-          <p>Unified hierarchical state-machine editor inspired by CHSM Cgen/CRF, with multi-language embedded code generation.</p>
-        </div>
-        <div class="chsm-badge-row">
-          <span>RTC dispatch</span><span>Hierarchy</span><span>Guards</span><span>Actions</span><span>Zephyr SMF</span><span>HDL</span><span>Simulation</span>
-        </div>
-      </div>
-      <div class="chsm-canvas-wrap">
-        <svg id="chsmCanvas" class="chsm-canvas" role="img" aria-label="State machine diagram"></svg>
-      </div>
-      <div class="chsm-bottom-grid">
-        <div class="chsm-panel">
-          <div class="chsm-panel-head"><h3>Validation</h3><span id="chsmValidationSummary">Checking...</span></div>
-          <div id="chsmValidationList" class="chsm-validation-list"></div>
-        </div>
-        <div class="chsm-panel">
-          <div class="chsm-panel-head"><h3>Simulator</h3><span>event-driven</span></div>
-          <div id="chsmSimulator" class="chsm-simulator"></div>
-        </div>
-        <div class="chsm-panel chsm-code-panel">
-          <div class="chsm-panel-head">
-            <h3>Code Preview</h3>
-            <select id="chsmCodeTarget" aria-label="CHSM code target">
-              <option value="c-source">C source</option>
-              <option value="c-header">C header</option>
-              <option value="c-hooks">C hooks</option>
-              <option value="arduino">Arduino sketch</option>
-              <option value="zephyr-smf-c">Zephyr SMF source</option>
-              <option value="zephyr-smf-h">Zephyr SMF header</option>
-              <option value="zephyr-prj-conf">Zephyr prj.conf</option>
-              <option value="systemverilog">SystemVerilog</option>
-              <option value="verilog">Verilog</option>
-              <option value="vhdl">VHDL</option>
-              <option value="python">Python</option>
-              <option value="javascript">JavaScript</option>
-              <option value="java">Java</option>
-              <option value="mermaid">Mermaid</option>
-              <option value="plantuml">PlantUML</option>
-              <option value="dot">Graphviz DOT</option>
-              <option value="model-json">Model JSON</option>
-            </select>
-          </div>
-          <pre id="chsmCodePreview" class="chsm-code-preview">Generate output to preview code.</pre>
-        </div>
-      </div>
-    </section>
-
-    <aside class="chsm-inspector" id="chsmInspector" aria-label="State machine inspector">
-      <div class="empty-state">Select a state or transition.</div>
-    </aside>
-  </div>
-</div><!-- /tab state-machine -->
-
-<!-- ══════════════════════════════════════════════════════════════
      TAB: FPGA Bring-up / Configure
      ══════════════════════════════════════════════════════════ -->
 <div class="tab-content" data-app-content="fpga-bringup">
@@ -5955,7 +4786,8 @@ input[type="checkbox"], input[type="radio"] {
     </div>
     <div class="fpga-section">
       <div class="fpga-section-title">Programmer log <span class="spacer"></span><button class="btn fpga-btn-small" id="fpgaClearLog" type="button">Clear</button></div>
-      <pre id="fpgaLog" class="fpga-log">FPGA bring-up console ready.\n</pre>
+      <pre id="fpgaLog" class="fpga-log">FPGA bring-up console ready.
+</pre>
     </div>
   </section>
 
@@ -6138,6 +4970,38 @@ input[type="checkbox"], input[type="radio"] {
 </div><!-- /tab clock -->
 
 <!-- ══════════════════════════════════════════════════════════════
+     TAB: System Configurator (tabs.system: clock, watchdog, configuration bits,
+     memory layout as a firmware project has them; OpenOCD Studio writes them back)
+     ══════════════════════════════════════════════════════════ -->
+<div class="tab-content" data-app-content="system">
+<div class="syscfg">
+  <div class="syscfg-sidebar">
+    <h3>Project</h3>
+    <div class="syscfg-project" id="sysProject">No project loaded</div>
+    <div class="syscfg-actions">
+      <button class="btn" type="button" id="sysBtnLoad" title="Load a .zpinproj made by OpenOCD Studio">Load Project File</button>
+      <button class="btn btn-accent" type="button" id="sysBtnSave" title="Save the changes into the .zpinproj">Save Project File</button>
+      <button class="btn" type="button" id="sysBtnUndo" title="Put every value back as the project has it">Undo my changes</button>
+      <button class="btn" type="button" id="sysBtnPins" title="Back to the pins">Pin Configurator</button>
+    </div>
+    <h3>Settings</h3>
+    <input class="syscfg-filter" id="sysFilter" type="search" placeholder="Filter by name (PLL, WDT, RAM...)" aria-label="Filter settings by name">
+    <div class="syscfg-groups" id="sysGroups"></div>
+  </div>
+  <div class="syscfg-main">
+    <div class="sysv-tabs" id="sysViews" role="tablist" aria-label="System view">
+      <button type="button" role="tab" data-sysview="settings" class="active">Settings</button>
+      <button type="button" role="tab" data-sysview="clock">Clock tree</button>
+      <button type="button" role="tab" data-sysview="memory">Memory map</button>
+    </div>
+    <div class="syscfg-status" id="sysStatus"></div>
+    <div id="systemSettingsBody"></div>
+  </div>
+</div>
+</div><!-- /tab system -->
+
+
+<!-- ══════════════════════════════════════════════════════════════
      TAB 2: Pin Configurator
      ══════════════════════════════════════════════════════════ -->
 <div class="tab-content" data-app-content="configurator">
@@ -6155,6 +5019,7 @@ input[type="checkbox"], input[type="radio"] {
     <button class="btn" id="btnImport" title="Import existing overlay and prj.conf files">Import Config</button>
     <button class="btn" id="btnGenerate" title="Generate Zephyr configuration files">Generate Files</button>
     <button class="btn" id="btnSaveProject" title="Save editor state as a .zpinproj file">Save Project File</button>
+    <button class="btn" id="btnSystemSettings" title="Open the System Configurator: clock, watchdog, configuration bits and memory layout of the imported firmware project">System Settings</button>
     <button class="btn btn-accent" id="btnSave" title="Write generated files into a Zephyr project directory">Write to Zephyr Project</button>
   </div>
 </div>
@@ -6289,7 +5154,7 @@ input[type="checkbox"], input[type="radio"] {
     <h3>Zephyr Project</h3>
     <div class="zcatalog-controls">
       <div class="path-input-row">
-        <input type="text" id="arduinoProjectPath" placeholder="C:\GIT\WORK\codelayer\locator_base\apps\locator_base">
+        <input type="text" id="arduinoProjectPath" placeholder="Zephyr application folder, e.g. ~/zephyrproject/app">
         <button class="btn" type="button" id="arduinoBtnBrowseProjectPath">Browse</button>
       </div>
       <div class="zcatalog-actions">
@@ -6351,7 +5216,7 @@ input[type="checkbox"], input[type="radio"] {
         </div>
         <div class="zcatalog-controls" style="margin-bottom:12px;">
           <div class="path-input-row">
-            <input type="text" id="arduinoOutputPath" placeholder="C:\GIT\WORK\arduino\locator_base_bridge">
+            <input type="text" id="arduinoOutputPath" placeholder="Arduino output folder, e.g. ~/Arduino/my_board_bridge">
             <button class="btn" type="button" id="arduinoBtnBrowseOutputPath">Browse</button>
           </div>
           <div class="path-input-row">
@@ -6359,12 +5224,12 @@ input[type="checkbox"], input[type="radio"] {
             <button class="btn" id="arduinoBtnExportProject">Export Arduino Project</button>
           </div>
           <div class="path-input-row">
-            <input type="text" id="platformioOutputPath" aria-label="PlatformIO output directory" placeholder="C:\GIT\WORK\platformio\locator_base_bridge">
+            <input type="text" id="platformioOutputPath" aria-label="PlatformIO output directory" placeholder="PlatformIO output folder, e.g. ~/pio/my_board_bridge">
             <button class="btn" type="button" id="platformioBtnBrowseOutputPath">Browse</button>
             <button class="btn" id="platformioBtnExportProject">Export PlatformIO Project</button>
           </div>
           <div class="path-input-row">
-            <input type="text" id="arduinoValidationPath" placeholder="C:\GIT\WORK\renode\locator_base_validation">
+            <input type="text" id="arduinoValidationPath" placeholder="Renode bundle folder, e.g. ~/renode/my_board_validation">
             <button class="btn" type="button" id="arduinoBtnBrowseValidationPath">Browse</button>
           </div>
           <div class="zcatalog-actions">
@@ -6644,7 +5509,7 @@ input[type="checkbox"], input[type="radio"] {
       Project directory (absolute path)
     </label>
     <div class="path-input-row">
-      <input type="text" id="projectPath" placeholder="C:\GIT\WORK\codelayer\locator_base\apps\locator_base">
+      <input type="text" id="projectPath" placeholder="Zephyr application folder, e.g. ~/zephyrproject/app">
       <button class="btn" type="button" id="btnBrowseProjectPath">Browse</button>
     </div>
     <div class="modal-btns">
@@ -6665,7 +5530,7 @@ input[type="checkbox"], input[type="radio"] {
       File path (absolute)
     </label>
     <div class="path-input-row">
-      <input type="text" id="projectFilePath" placeholder="C:\GIT\my_project\pin_config.zpinproj">
+      <input type="text" id="projectFilePath" placeholder="Project file, e.g. ~/my_project/pin_config.zpinproj">
       <button class="btn" type="button" id="btnBrowseProjectFilePath">Browse</button>
     </div>
     <div class="modal-btns">
@@ -6686,7 +5551,7 @@ input[type="checkbox"], input[type="radio"] {
       File path (absolute)
     </label>
     <div class="path-input-row">
-      <input type="text" id="loadProjectFilePath" placeholder="C:\GIT\my_project\pin_config.zpinproj">
+      <input type="text" id="loadProjectFilePath" placeholder="Project file, e.g. ~/my_project/pin_config.zpinproj">
       <button class="btn" type="button" id="btnBrowseLoadProjectFilePath">Browse</button>
     </div>
     <div class="modal-btns">
@@ -6731,7 +5596,7 @@ input[type="checkbox"], input[type="radio"] {
         Zephyr project directory (absolute path)
       </label>
       <div class="path-input-row" style="margin-bottom:12px;">
-        <input type="text" id="impProjectPath" placeholder="C:\GIT\WORK\codelayer\locator_base\apps\locator_base">
+        <input type="text" id="impProjectPath" placeholder="Zephyr application folder, e.g. ~/zephyrproject/app">
         <button class="btn" type="button" id="impBtnBrowseProjectPath">Browse</button>
         <button class="btn" id="impBtnScan">Scan Directory</button>
       </div>
@@ -6762,19 +5627,13 @@ input[type="checkbox"], input[type="radio"] {
 <!-- ─── Toast ───────────────────────────────────────────────── -->
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="main.js?v=20260531x"></script>
-  <script src="package-manager-live.js?v=20260531zb"></script>
-  <script src="lvgl-registry.js?v=20260531g"></script>
-  <script src="lvgl-model.js?v=20260531g"></script>
-  <script src="lvgl-build.js?v=20260531g"></script>
-  <script src="lvgl-ui.js?v=20260531g"></script>
-  <script src="lvgl-studio.js?v=20260828a"></script>
-  <script src="lvgl-framework-export.js?v=20260828b"></script>
-  <script src="chsm-editor.js?v=20260828a"></script>
+  <script src="system-views.js?v=20261219e"></script>
+  <script src="main.js?v=20261219h"></script>
+  <script src="package-manager-live.js?v=20261219a"></script>
   <script src="fpga-bringup.js?v=20260828a"></script>
   <script src="neopixel-editor.js?v=20260828b"></script>
   <script src="canopen-editor.js?v=20260828a"></script>
-  <script src="protocol-editor.js?v=20260531g"></script>
+  <script src="protocol-editor.js?v=20261219a"></script>
   <script src="interrupt-configurator.js?v=20260531g"></script>
 </body>
 </html>

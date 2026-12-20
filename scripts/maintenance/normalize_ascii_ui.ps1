@@ -18,7 +18,6 @@ function Apply-Replacements {
 
 $indexRules = @(
   @{ Pattern = '<span class="tab-icon">[^<]*</span>Module Configurator'; Replacement = '<span class="tab-icon">[MOD]</span>Module Configurator' },
-  @{ Pattern = '<span class="tab-icon">[^<]*</span>LVGL Layout'; Replacement = '<span class="tab-icon">[GUI]</span>LVGL Layout' },
   @{ Pattern = '<span class="tab-icon">[^<]*</span>Protocol Editor'; Replacement = '<span class="tab-icon">[PRT]</span>Protocol Editor' },
   @{ Pattern = '<span class="tab-icon">[^<]*</span>Interrupt Configurator'; Replacement = '<span class="tab-icon">[INT]</span>Interrupt Configurator' },
   @{ Pattern = '<span class="tab-icon">[^<]*</span>Peripheral Configurator'; Replacement = '<span class="tab-icon">[PER]</span>Peripheral Configurator' },

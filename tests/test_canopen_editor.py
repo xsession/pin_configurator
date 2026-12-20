@@ -177,3 +177,25 @@ def test_flask_canopen_endpoints():
     artifacts = client.post("/api/canopen/artifacts", json=base_project())
     assert artifacts.status_code == 200
     assert "eds/device.eds" in artifacts.get_json()["files"]
+
+
+def test_export_accepts_a_project_sent_back_by_the_page_with_hex_text_identity_fields():
+    """The page sends normalize_project's output back with schema_version kept but the
+    identity fields re-typed as text; EDS/DCF export used to fail on "0x00000000"."""
+    from src.canopen_editor import export_dcf, export_eds, normalize_project
+
+    project = normalize_project({"device": {"device_name": "Node"}})
+    project["device"].update(
+        vendor_number="0x00000000", product_number="0x00000001",
+        revision_number="0x00000001", serial_number="0x00000000",
+    )
+    eds = export_eds(project)
+    assert "VendorNumber=0x00000000" in eds
+    assert "ProductNumber=0x00000001" in eds
+    assert export_dcf(project)
+
+
+def test_export_rebuilds_a_project_marked_normalized_but_missing_parts():
+    from src.canopen_editor import export_eds
+
+    assert "[DeviceInfo]" in export_eds({"schema_version": 1, "entries": []})

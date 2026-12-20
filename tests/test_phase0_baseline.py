@@ -15,7 +15,6 @@ class TestPhase0ShellBaseline:
 
         for tab_key in [
             "modules",
-            "lvgl-layout",
             "protocols",
             "interrupts",
             "peripherals",
@@ -67,8 +66,6 @@ class TestPhase0RouteBaseline:
             "/api/board-editor/save",
             "/api/board-editor/delete",
             "/api/zephyr/catalog",
-            "/api/lvgl/import",
-            "/api/lvgl/export",
             "/api/modules",
             "/api/generate-module-config",
             "/api/peripheral-templates",

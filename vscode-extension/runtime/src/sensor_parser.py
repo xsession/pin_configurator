@@ -49,7 +49,10 @@ import textwrap
 from dataclasses import dataclass, field
 from typing import Optional
 
-import pdfplumber
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # loaded on first use: importing it takes long, and only PDF parsing needs it
+    import pdfplumber
 
 log = logging.getLogger(__name__)
 
@@ -2472,6 +2475,8 @@ def parse_sensor_datasheet(
         logging.basicConfig(level=logging.DEBUG)
 
     log.info("Parsing sensor datasheet: %s", pdf_path)
+
+    import pdfplumber
 
     with pdfplumber.open(pdf_path) as pdf:
         texts = _extract_all_text(pdf, pdf_path=pdf_path)

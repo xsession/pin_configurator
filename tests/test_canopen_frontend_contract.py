@@ -41,7 +41,9 @@ def test_canopen_backend_contract_is_wired_to_flask_and_typescript_runtime():
     server = (ROOT / "server.py").read_text(encoding="utf-8")
     job_runtime = (ROOT / "backend_ts" / "job_runtime.py").read_text(encoding="utf-8")
     ts_server = (ROOT / "backend_ts" / "src" / "server.ts").read_text(encoding="utf-8")
-    dist_server = (ROOT / "backend_ts" / "dist" / "server.js").read_text(encoding="utf-8")
+    dist_file = ROOT / "backend_ts" / "dist" / "server.js"
+    # the built server only when backend_ts is built here (CI builds it in the extension job)
+    dist_server = dist_file.read_text(encoding="utf-8") if dist_file.is_file() else None
     py_jobs = (ROOT / "backend_ts" / "src" / "python_jobs.ts").read_text(encoding="utf-8")
 
     assert "from src.canopen_editor import" in server
@@ -50,6 +52,6 @@ def test_canopen_backend_contract_is_wired_to_flask_and_typescript_runtime():
     assert "elif str(operation).startswith('canopen-')" in job_runtime
     assert "CanopenPythonJobRequest" in py_jobs
     assert "operation: 'canopen-capabilities'" in ts_server
-    assert "operation: 'canopen-capabilities'" in dist_server
+    assert dist_server is None or "operation: 'canopen-capabilities'" in dist_server
     assert "operation: 'canopen-export-xdd'" in ts_server
-    assert "operation: 'canopen-export-xdd'" in dist_server
+    assert dist_server is None or "operation: 'canopen-export-xdd'" in dist_server

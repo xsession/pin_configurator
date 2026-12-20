@@ -172,8 +172,10 @@ def _hex32(value: Any, field: str = "value", default: int = 0) -> int:
     return _int_value(value, field, minimum=0, maximum=0xFFFFFFFF, default=default)
 
 
-def _hexstr(value: int, width: int = 4) -> str:
-    return f"0x{int(value):0{width}X}"
+def _hexstr(value: Any, width: int = 4) -> str:
+    # The page sends identity fields (vendor ID, product code, ...) as typed: "0x00000000" or 42
+    number = value if isinstance(value, int) else int(str(value).strip() or "0", 0)
+    return f"0x{number:0{width}X}"
 
 
 def _eds_int(value: Any, default: int = 0) -> int:
@@ -451,8 +453,26 @@ def normalize_project(raw: dict[str, Any] | None) -> dict[str, Any]:
 
 
 
+_NUMERIC_DEVICE_FIELDS = ("node_id", "bitrate", "vendor_number", "product_number", "revision_number", "serial_number")
+
+
+def _is_normalized(project: dict[str, Any]) -> bool:
+    """True only for the output of normalize_project. The page sends that output back with
+    the identity fields re-typed as text ("0x00000000"), so schema_version alone proves nothing."""
+    device = project.get("device")
+    entries = project.get("entries")
+    return (
+        project.get("schema_version") == 1
+        and isinstance(device, dict)
+        and all(isinstance(device.get(field), int) for field in _NUMERIC_DEVICE_FIELDS)
+        and isinstance(entries, list)
+        and all(isinstance(entry, dict) and "key" in entry and isinstance(entry.get("index"), int) for entry in entries)
+        and isinstance(project.get("pdos"), list)
+    )
+
+
 def _ensure_project(project_or_raw: dict[str, Any]) -> dict[str, Any]:
-    if project_or_raw.get("schema_version") == 1 and all("key" in entry for entry in project_or_raw.get("entries", [])):
+    if _is_normalized(project_or_raw):
         return project_or_raw
     return normalize_project(project_or_raw)
 

@@ -13,7 +13,7 @@ Laid out like MPLAB Code Configurator (MCC) output, for XC16 (XC8 for 8-bit):
     mcc_generated_files/i2c/i2c<n>.c/.h         I2C<n>_Initialize (host)
 
 and, for the ``project`` scope, ``main.c``, an MPLAB X project
-(``nbproject/project.xml``, ``nbproject/configuration.xml``, ``Makefile``) and
+(``nbproject/project.xml``, ``nbproject/configurations.xml``, ``Makefile``) and
 ``xc16.mk`` (``xc8.mk``) to build from the command line.
 
 Every register and bit used is checked against the part's data
@@ -232,6 +232,9 @@ class _Gen:
 
             if a.function_id == -1:
                 name = _c_name(a.custom_name or a.pin_name)
+                # MCC names pin macros IO_<name>; a name read back from such macros already has the prefix.
+                if name.startswith("IO_"):
+                    name = name[3:]
                 macros += [
                     f"/* {a.pin_name}{' - ' + a.custom_name if a.custom_name else ''} */",
                     f"#define IO_{name}_SetHigh()        (LAT{port}bits.LAT{port}{bit} = 1)",
@@ -540,7 +543,7 @@ def _project_files(g, name: str, sources: list[str], headers: list[str], xc8: bo
                 </configuration>
             </project>
         """),
-        "nbproject/configuration.xml": (
+        "nbproject/configurations.xml": (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<configurationDescriptor version="65">\n'
             '  <logicalFolder name="root" displayName="root" projectFiles="true">\n'

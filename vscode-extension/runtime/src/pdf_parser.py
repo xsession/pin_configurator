@@ -44,7 +44,10 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Optional
 
-import pdfplumber
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # loaded on first use: importing it takes long, and only PDF parsing needs it
+    import pdfplumber
 
 log = logging.getLogger(__name__)
 
@@ -1413,6 +1416,8 @@ def parse_datasheet(pdf_path: str, verbose: bool = False) -> DatasheetInfo:
         logging.basicConfig(level=logging.DEBUG)
 
     log.info("Parsing datasheet: %s", pdf_path)
+
+    import pdfplumber
 
     with pdfplumber.open(pdf_path) as pdf:
         front_texts = _extract_front_text(pdf)

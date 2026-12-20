@@ -7,8 +7,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
 MAIN = (ROOT / "web" / "main.js").read_text(encoding="utf-8")
-LVGL_JS = (ROOT / "web" / "lvgl-ui.js").read_text(encoding="utf-8")
-LVGL_TS = (ROOT / "web" / "ts" / "lvgl-ui.ts").read_text(encoding="utf-8")
 
 
 def test_application_has_semantic_navigation_and_main_landmark():
@@ -54,20 +52,6 @@ def test_pin_summary_is_collapsible_and_file_actions_are_unambiguous():
     assert '>Save Project File</button>' in INDEX
     assert '>Write to Zephyr Project</button>' in INDEX
     assert '>Save to Project</button>' not in INDEX
-
-
-def test_lvgl_toolbar_is_grouped_and_canvas_has_fit_control_in_source_and_runtime():
-    assert 'aria-label="LVGL editor controls"' in INDEX
-    assert 'aria-label="Canvas tools"' in INDEX
-    assert 'aria-label="Canvas zoom"' in INDEX
-    assert 'aria-label="Screen and file controls"' in INDEX
-    assert 'aria-label="Clipboard and history"' in INDEX
-    assert 'aria-label="Preview and generation"' in INDEX
-    assert 'id="lvglBtnZoomFit"' in INDEX
-    for source in (LVGL_JS, LVGL_TS):
-        assert 'function fitCanvasView()' in source
-        assert '"#lvglBtnZoomFit"' in source
-        assert 'fitCanvasView,' in source
 
 
 def test_dense_editor_breakpoints_preserve_working_columns():

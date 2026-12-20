@@ -210,8 +210,13 @@ def _collect_peripherals(mux: dict[str, list[PinMuxEntry]]) -> list[str]:
 
 
 def _is_mspm0_device(device: DeviceSummary) -> bool:
+    # The part number decides, not the vendor: TI also makes C2000, MSP430, Tiva and Sitara
+    # parts, and those got MSPM0 GPIO addresses and ti,mspm0-* drivers.
+    soc = (device.soc or "").strip().upper()
+    if soc:
+        return soc.startswith("MSPM0")
     vendor = (device.vendor or "").strip().lower()
-    return device.soc.upper().startswith("MSPM0") or vendor in {"ti", "texas instruments", "texas_instruments"}
+    return vendor in {"ti", "texas instruments", "texas_instruments"}
 
 
 def _gen_peripheral_line(periph_id: str,

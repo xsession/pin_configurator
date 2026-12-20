@@ -7,7 +7,14 @@ import shutil
 import subprocess
 import textwrap
 
+from pathlib import Path
+
 import pytest
+
+pytestmark = pytest.mark.skipif(
+    not (Path(__file__).resolve().parents[1] / "backend_ts" / "dist" / "server.js").is_file(),
+    reason="backend_ts is not built here (cd backend_ts && npm ci && npm run build; CI builds it in the extension job)",
+)
 
 
 def test_backend_ts_rp2040_zephyr_suppresses_unsupported_open_drain_property():

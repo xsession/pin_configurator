@@ -82,7 +82,7 @@ def test_dspic33e_pins_pps_and_uart():
     config = files["mcc_generated_files/system/config_bits.c"]
     assert "#pragma config FNOSC = FRC" in config and "#pragma config FWDTEN = OFF" in config
     assert "UART1_Initialize();" in files["mcc_generated_files/system/system.c"]
-    assert "<targetDevice>dsPIC33EP512GM710</targetDevice>" in files["nbproject/configuration.xml"]
+    assert "<targetDevice>dsPIC33EP512GM710</targetDevice>" in files["nbproject/configurations.xml"]
     assert "-mcpu=$(CPU)" in files["xc16.mk"] and "CPU := 33EP512GM710" in files["xc16.mk"]
     assert {"main.c", "Makefile", "nbproject/project.xml", "README.md"} <= set(files)
 
@@ -169,7 +169,7 @@ def test_pic16_pps_eusart_and_pins():
     assert "#define _XTAL_FREQ 16000000UL" in files["mcc_generated_files/system/clock.h"]
     config = files["mcc_generated_files/system/config_bits.c"]
     assert "#pragma config RSTOSC = HFINT1" in config and "#pragma config WDTE = OFF" in config
-    assert "<languageToolchain>XC8</languageToolchain>" in files["nbproject/configuration.xml"]
+    assert "<languageToolchain>XC8</languageToolchain>" in files["nbproject/configurations.xml"]
     assert "CPU := 16F18446" in files["xc8.mk"] and "xc16.mk" not in files
     assert "make -f xc8.mk" in files["README.md"]
 

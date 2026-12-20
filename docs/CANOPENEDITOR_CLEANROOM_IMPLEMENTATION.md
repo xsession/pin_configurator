@@ -149,9 +149,7 @@ Result:
 Additional validators:
 
 ```text
-python3 scripts/validate_chsm_codegen.py
 python3 scripts/validate_multitarget_codegen.py
-node scripts/validate_lvgl_framework_exports.js
 ```
 
 All passed.

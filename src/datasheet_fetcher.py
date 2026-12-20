@@ -142,6 +142,29 @@ _register_vendor(
 )
 
 
+# ── TI C2000 (TMS320F28xxx, F28P/F2837x/F28004x ...) ─────────────────
+
+def _ti_c2000_urls(part: str, m: re.Match) -> list[str]:
+    """TI publishes one data sheet per family under the lowest part's name; try the part, without its
+    variant letter (F28069M -> F28069) and with the TMS320 prefix."""
+    pn = part.upper()
+    core = re.sub(r'^TMS320', '', pn)
+    names = [pn, core, re.sub(r'[A-Z]+$', '', core)]
+    names += [f"TMS320{name}" for name in names if not name.startswith("TMS320")]
+    urls: list[str] = []
+    for name in names:
+        url = f"https://www.ti.com/lit/ds/symlink/{name.lower()}.pdf"
+        if url not in urls:
+            urls.append(url)
+    return urls
+
+_register_vendor(
+    r'^((?:TMS320)?F28[A-Z]?\d{3,5}\w*)',
+    "ti", "Texas Instruments",
+    _ti_c2000_urls,
+)
+
+
 # ── STMicroelectronics STM32 ──────────────────────────────────────────
 
 def _stm32_urls(part: str, m: re.Match) -> list[str]:
@@ -154,6 +177,11 @@ def _stm32_urls(part: str, m: re.Match) -> list[str]:
     base = re.match(r'(STM32(?:MP\d{2,3}|[A-Z]\d{3}))', pn, re.IGNORECASE)
     base_pn = base.group(1).lower() if base else pn_low
     urls: list[str] = []
+    # ST names a datasheet after the line plus the pin-count and flash letters (stm32g071rb.pdf, stm32l476rg.pdf);
+    # the package/temperature letters that follow in an ordering code (STM32G071RBTx, STM32L476RGT6) are not in it
+    code = re.match(r'(STM32[A-Z]\d{3}[A-Z][0-9A-Z])[A-Z]', pn)
+    if code and code.group(1).lower() != base_pn:
+        urls.append(f"https://www.st.com/resource/en/datasheet/{code.group(1).lower()}.pdf")
     if pn_low == base_pn and not pn_low.endswith("xx"):
         urls.append(f"https://www.st.com/resource/en/datasheet/{base_pn}xx.pdf")
     urls.append(f"https://www.st.com/resource/en/datasheet/{pn_low}.pdf")
@@ -209,6 +237,7 @@ def _microchip_urls(part: str, m: re.Match) -> list[str]:
     ]
 
 _register_vendor(r'^(PIC\d+\w+)', "microchip", "Microchip Technology", _microchip_urls)
+_register_vendor(r'^(DSPIC\d+\w+)', "microchip", "Microchip Technology", _microchip_urls)
 _register_vendor(r'^(ATSAMD?\d+\w*)', "microchip", "Microchip Technology", _microchip_urls)
 _register_vendor(r'^(SAMD?\d+\w*)', "microchip", "Microchip Technology", _microchip_urls)
 _register_vendor(r'^(ATSAMC\d+\w*)', "microchip", "Microchip Technology", _microchip_urls)
@@ -307,7 +336,7 @@ def _extract_family(match: str, vendor: str) -> str:
         return fm.group(1) if fm else up
     if vendor == "ti":
         # MSPM0G3507 → MSPM0
-        fm = re.match(r'^(MSPM0|MSP430|CC\d{2})', up)
+        fm = re.match(r'^(MSPM0|MSP430|CC\d{2}|(?:TMS320)?F28[A-Z]?\d{2})', up)
         return fm.group(1) if fm else up
     if vendor == "nordic":
         # nRF52840 → nRF52
@@ -320,7 +349,7 @@ def _extract_family(match: str, vendor: str) -> str:
         fm = re.match(r'^(ESP32\w?\d?)', up)
         return fm.group(1) if fm else up
     if vendor == "microchip":
-        fm = re.match(r'^((?:AT)?SAM[CD]\d{2}|ATSAMD?\d+|SAMD?\d+|PIC\d+)', up)
+        fm = re.match(r'^((?:AT)?SAM[CD]\d{2}|ATSAMD?\d+|SAMD?\d+|PIC\d+|DSPIC\d+[A-Z]+)', up)
         return fm.group(1) if fm else up
     if vendor == "infineon":
         fm = re.match(r'^(CY8C\d|PSOC\d|XMC\d{4})', up)

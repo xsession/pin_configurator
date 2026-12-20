@@ -87,9 +87,7 @@ python3 -m compileall -q .
 node --check over web/backend/runtime JavaScript
 pytest -q tests/test_neopixel_patterns.py tests/test_neopixel_frontend_contract.py tests/test_vscode_runtime_sync.py
 pytest -q -m "not integration and not browser and not slow"
-python3 scripts/validate_chsm_codegen.py
 python3 scripts/validate_multitarget_codegen.py
-node scripts/validate_lvgl_framework_exports.js
 ```
 
 Focused NeoPixel/runtime result:

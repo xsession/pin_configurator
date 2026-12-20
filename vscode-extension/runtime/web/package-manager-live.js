@@ -540,7 +540,7 @@ pkgEmptyStateMarkup = function() {
     <div>MCU Package Generator</div>
     <div class="hint">Upload an MCU datasheet PDF here to generate peripheral driver sets,<br>
       KiCad footprints, and 3D models for parsed MCU packages.</div>
-    <div class="hint" data-pkg-ui-version="20260531r">MCU-only Package Manager workflow active.</div>
+    <div class="hint" data-pkg-ui-version="20260531r">For a sensor or other IC datasheet, use the Sensor Parser workspace.</div>
   </div>`;
 };
 
@@ -1410,7 +1410,7 @@ pkgLoadExisting = async function() {
     list.innerHTML = files.map(f => {
       const parts = f.module.split("_");
       let soc = "", pkg = "";
-      const pkgRe = /^(lqfp|qfp|ufbga|wlcsp|bga|qfn|csp|lga|ssop|tssop|soic)\d*$/i;
+      const pkgRe = /^([a-z]*bga|[a-z]*qfpn?|[a-z]*qfn|[a-z]*csp|lga|[a-z]*sop|soic|pdip|dip|son|plcc|sot)\d*$/i;
       for (let i = parts.length - 1; i >= 0; i--) {
         if (pkgRe.test(parts[i])) {
           pkg = parts.slice(i).join("_").toUpperCase();

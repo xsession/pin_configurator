@@ -106,6 +106,12 @@
 .fpga-status-pill.ok { color:var(--green); border-color:rgba(166,227,161,.45); }
 .fpga-inline { display:flex; gap:6px; align-items:center; }
 .fpga-inline > *:first-child { flex:1; min-width:0; }
+/* inputs outside a .fpga-field (the register name next to "Read register") kept the browser's white box */
+.fpga-inline input {
+  height: 29px; padding: 4px 7px;
+  color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
+  font: 11px Consolas, monospace;
+}
 .fpga-btn-small { padding:5px 8px; font-size:10px; }
 .fpga-danger { border-color:rgba(243,139,168,.4); color:var(--red); }
 .fpga-muted { color:var(--fg-dim); font-size:10px; line-height:1.4; }
