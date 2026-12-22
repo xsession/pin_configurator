@@ -545,6 +545,8 @@ def generate_overlay():
         }
     # The TI SysConfig export needs the exact device and package.
     target_options = with_board_options(target_options, board)
+    if body.get("soc"):         # a board of the user's own is not in the registry
+        target_options.setdefault("zephyr", {}).setdefault("soc", str(body["soc"]))
 
     assignments = [
         PinAssignment(
@@ -1438,6 +1440,7 @@ from src.peripheral_registry import (
     generate_peripheral_config,
 )
 from src.clock_registry import (
+    clock_warnings,
     get_all_clock_trees,
     get_clock_tree,
     compute_frequencies,
@@ -1565,7 +1568,7 @@ def api_compute_clock_frequencies():
     freqs = compute_frequencies(tree_id, values)
     if not freqs:
         return jsonify({"error": f"Clock tree '{tree_id}' not found"}), 404
-    return jsonify({"frequencies": freqs})
+    return jsonify({"frequencies": freqs, "warnings": clock_warnings(tree_id, values)})
 
 
 @app.route("/api/generate-clock-config", methods=["POST"])

@@ -7697,6 +7697,7 @@ async function generateOutput() {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
+      soc: boardData.soc || "",
       board_id: boardSelect.value,
       board: boardData.board,
       assignments: assignments,
@@ -7732,9 +7733,16 @@ async function generateOutput() {
   const tiNotes = tiMeta.warnings?.length
     ? ` (${tiMeta.warnings.length} TI SysConfig note${tiMeta.warnings.length > 1 ? "s" : ""} in ti-sysconfig/README.md)`
     : "";
-  toast((tiMeta.buildable
-    ? `Generated Zephyr, Arduino, PlatformIO, bare-metal and TI SysConfig outputs${tiNotes}`
-    : "Generated Zephyr, Arduino, PlatformIO, and bare-metal outputs") + bmNote);
+  const zephyrMeta = generatedTargetMeta.zephyr || {};
+  const zephyrNote = zephyrMeta.warnings?.length
+    ? ` Zephyr: ${zephyrMeta.warnings.length} pin function${zephyrMeta.warnings.length > 1 ? "s" : ""} left out, named at the top of the overlay.`
+    : "";
+  const names = [
+    ...(zephyrMeta.buildable === false ? [] : ["Zephyr"]), "Arduino", "PlatformIO", "bare-metal",
+    ...(tiMeta.buildable ? ["TI SysConfig"] : []),
+  ];
+  toast(`Generated ${names.slice(0, -1).join(", ")} and ${names.at(-1)} outputs${tiMeta.buildable ? tiNotes : ""}`
+    + (zephyrMeta.buildable === false ? `. No Zephyr overlay: ${zephyrMeta.reason}.` : zephyrNote ? `.${zephyrNote}` : "") + bmNote);
 }
 
 // ── Output bar ───────────────────────────────────────────────────────

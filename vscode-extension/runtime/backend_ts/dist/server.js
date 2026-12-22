@@ -15,23 +15,13 @@ var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (
 }) : function(o, v) {
     o["default"] = v;
 });
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
+var __importStar = (this && this.__importStar) || function (mod) {
+    if (mod && mod.__esModule) return mod;
+    var result = {};
+    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
+    __setModuleDefault(result, mod);
+    return result;
+};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -76,7 +66,6 @@ function boardEditorDir(rootDir) {
 function legacyWebDir(rootDir) {
     return path.join(rootDir, 'web');
 }
-
 function configuredCorsOrigins() {
     return new Set(String(process.env.PIN_CONFIGURATOR_CORS_ORIGINS ?? '')
         .split(',')
@@ -402,7 +391,8 @@ async function deleteBoardEditorDraft(rootDir, filenameValue) {
 }
 async function resolveBoardByName(rootDir, boardName) {
     const boards = await (0, board_registry_1.listBoards)(rootDir);
-    const summary = boards.find((board) => board.id === boardName || board.board === boardName);
+    // A registry id wins over a board name that several boards may share.
+    const summary = boards.find((board) => board.id === boardName) ?? boards.find((board) => board.board === boardName);
     if (!summary) {
         return null;
     }
@@ -477,7 +467,7 @@ function parseGenerateBody(body) {
     }
     const targetsValue = Array.isArray(body.targets) ? body.targets : ['zephyr', 'arduino', 'platformio', 'baremetal'];
     const targets = targetsValue.map((target) => String(target).trim().toLowerCase()).filter(Boolean);
-    const supportedTargets = new Set(['zephyr', 'arduino', 'platformio', 'baremetal']);
+    const supportedTargets = new Set(['zephyr', 'arduino', 'platformio', 'baremetal', 'ti-sysconfig']);
     const unknownTarget = targets.find((target) => !supportedTargets.has(target));
     if (unknownTarget) {
         throw new HttpError(400, `Unsupported output target '${unknownTarget}'`);
@@ -565,6 +555,8 @@ function parseGenerateBody(body) {
                 }];
         })
         : [];
+    if (body.soc)
+        targetOptions.zephyr = { soc: String(body.soc), ...targetOptions.zephyr };
     return {
         boardName,
         assignments,
@@ -573,6 +565,11 @@ function parseGenerateBody(body) {
         targets: [...new Set(targets)],
         targetOptions,
     };
+}
+/** The PDF's tables, read once for all the native parsers tried on it (reading takes most of the time). */
+function mcuPdfSnapshotOnce(rootDir, uploadPath, filename) {
+    let snapshot;
+    return () => (snapshot ??= extractMcuPdfSnapshot(rootDir, uploadPath, filename));
 }
 function createApp(rootDir = pinConfiguratorRoot()) {
     const app = (0, express_1.default)();
@@ -710,7 +707,8 @@ function createApp(rootDir = pinConfiguratorRoot()) {
         if (!pdfFile) {
             throw new HttpError(400, "No 'pdf' file in request");
         }
-        const nativeResult = await (0, pdf_ti_parser_1.tryParseTiPdfNative)(rootDir, pdfFile.path, pdfFile.originalname, async (uploadPath, filename) => await extractMcuPdfSnapshot(rootDir, uploadPath, filename));
+        const snapshot = mcuPdfSnapshotOnce(rootDir, pdfFile.path, pdfFile.originalname);
+        const nativeResult = await (0, pdf_ti_parser_1.tryParseTiPdfNative)(rootDir, pdfFile.path, pdfFile.originalname, async () => await snapshot());
         if (nativeResult) {
             for (const file of files) {
                 void node_fs_1.promises.unlink(file.path).catch(() => undefined);
@@ -718,7 +716,7 @@ function createApp(rootDir = pinConfiguratorRoot()) {
             res.json(nativeResult);
             return;
         }
-        const nativeStm32Result = await (0, pdf_stm32_parser_1.tryParseStm32PdfNative)(rootDir, pdfFile.path, pdfFile.originalname, async (uploadPath, filename) => await extractMcuPdfSnapshot(rootDir, uploadPath, filename));
+        const nativeStm32Result = await (0, pdf_stm32_parser_1.tryParseStm32PdfNative)(rootDir, pdfFile.path, pdfFile.originalname, async () => await snapshot());
         if (nativeStm32Result) {
             for (const file of files) {
                 void node_fs_1.promises.unlink(file.path).catch(() => undefined);
@@ -726,7 +724,7 @@ function createApp(rootDir = pinConfiguratorRoot()) {
             res.json(nativeStm32Result);
             return;
         }
-        const nativeGenericResult = await (0, pdf_generic_parser_1.tryParseGenericPdfNative)(rootDir, pdfFile.path, pdfFile.originalname, async (uploadPath, filename) => await extractMcuPdfSnapshot(rootDir, uploadPath, filename));
+        const nativeGenericResult = await (0, pdf_generic_parser_1.tryParseGenericPdfNative)(rootDir, pdfFile.path, pdfFile.originalname, snapshot);
         if (nativeGenericResult) {
             for (const file of files) {
                 void node_fs_1.promises.unlink(file.path).catch(() => undefined);
@@ -760,7 +758,8 @@ function createApp(rootDir = pinConfiguratorRoot()) {
             const isDownloadFailure = message.startsWith('Could not download datasheet for');
             throw new HttpError(isUnknownPart || isDownloadFailure ? 404 : 500, message);
         }
-        const nativeResult = await (0, pdf_ti_parser_1.tryParseTiPdfNative)(rootDir, downloaded.filePath, downloaded.filename, async (uploadPath, filename) => await extractMcuPdfSnapshot(rootDir, uploadPath, filename));
+        const snapshot = mcuPdfSnapshotOnce(rootDir, downloaded.filePath, downloaded.filename);
+        const nativeResult = await (0, pdf_ti_parser_1.tryParseTiPdfNative)(rootDir, downloaded.filePath, downloaded.filename, async () => await snapshot());
         if (nativeResult) {
             res.json({
                 ...nativeResult,
@@ -769,7 +768,7 @@ function createApp(rootDir = pinConfiguratorRoot()) {
             });
             return;
         }
-        const nativeStm32Result = await (0, pdf_stm32_parser_1.tryParseStm32PdfNative)(rootDir, downloaded.filePath, downloaded.filename, async (uploadPath, filename) => await extractMcuPdfSnapshot(rootDir, uploadPath, filename));
+        const nativeStm32Result = await (0, pdf_stm32_parser_1.tryParseStm32PdfNative)(rootDir, downloaded.filePath, downloaded.filename, async () => await snapshot());
         if (nativeStm32Result) {
             res.json({
                 ...nativeStm32Result,
@@ -778,7 +777,7 @@ function createApp(rootDir = pinConfiguratorRoot()) {
             });
             return;
         }
-        const nativeGenericResult = await (0, pdf_generic_parser_1.tryParseGenericPdfNative)(rootDir, downloaded.filePath, downloaded.filename, async (uploadPath, filename) => await extractMcuPdfSnapshot(rootDir, uploadPath, filename));
+        const nativeGenericResult = await (0, pdf_generic_parser_1.tryParseGenericPdfNative)(rootDir, downloaded.filePath, downloaded.filename, snapshot);
         if (nativeGenericResult) {
             res.json({
                 ...nativeGenericResult,
@@ -993,7 +992,10 @@ function createApp(rootDir = pinConfiguratorRoot()) {
         res.status(response.status).json(response.json);
     }));
     app.post('/api/fpga/plan', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'fpga-plan', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'fpga-plan',
+            config: req.body ?? {},
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/fpga/upload-bitstream', upload.any(), asyncHandler(async (req, res) => {
@@ -1027,21 +1029,35 @@ function createApp(rootDir = pinConfiguratorRoot()) {
         res.json({ path: targetPath, name: safeName, inspection: inspection.json });
     }));
     app.post('/api/fpga/inspect', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'fpga-inspect', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'fpga-inspect',
+            config: req.body ?? {},
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/fpga/execute', asyncHandler(async (req, res) => {
         const body = req.body ?? {};
         const { operation: liveOperation, timeout, ...config } = body;
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'fpga-execute', config, liveOperation: String(liveOperation ?? ''), timeout: timeout === undefined ? 600 : Number(timeout) });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'fpga-execute',
+            config,
+            liveOperation: String(liveOperation ?? ''),
+            timeout: timeout === undefined ? 600 : Number(timeout),
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/fpga/artifacts', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'fpga-artifacts', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'fpga-artifacts',
+            config: req.body ?? {},
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/fpga/bundle', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'fpga-bundle', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'fpga-bundle',
+            config: req.body ?? {},
+        });
         if (response.status !== 200 || !response.json || typeof response.json !== 'object') {
             res.status(response.status).json(response.json);
             return;
@@ -1074,20 +1090,32 @@ function createApp(rootDir = pinConfiguratorRoot()) {
         res.status(response.status).json(response.json);
     }));
     app.post('/api/neopixel/wled-state', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'neopixel-wled-state', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'neopixel-wled-state',
+            config: req.body ?? {},
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/neopixel/import-wled', asyncHandler(async (req, res) => {
         const body = req.body ?? {};
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'neopixel-import-wled', state: body.state ?? body });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'neopixel-import-wled',
+            state: body.state ?? body,
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/neopixel/artifacts', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'neopixel-artifacts', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'neopixel-artifacts',
+            config: req.body ?? {},
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/neopixel/bundle', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'neopixel-bundle', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'neopixel-bundle',
+            config: req.body ?? {},
+        });
         if (response.status !== 200 || !response.json || typeof response.json !== 'object') {
             res.status(response.status).json(response.json);
             return;
@@ -1105,56 +1133,89 @@ function createApp(rootDir = pinConfiguratorRoot()) {
             }
         });
     }));
-
     app.get('/api/canopen/capabilities', asyncHandler(async (_req, res) => {
         const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'canopen-capabilities' });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/canopen/validate', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'canopen-validate', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'canopen-validate',
+            config: req.body ?? {},
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/canopen/import-eds', asyncHandler(async (req, res) => {
         const body = req.body ?? {};
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'canopen-import-eds', text: String(body.text ?? '') });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'canopen-import-eds',
+            text: String(body.text ?? ''),
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/canopen/import-xdd', asyncHandler(async (req, res) => {
         const body = req.body ?? {};
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'canopen-import-xdd', text: String(body.text ?? '') });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'canopen-import-xdd',
+            text: String(body.text ?? ''),
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/canopen/export-eds', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'canopen-export-eds', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'canopen-export-eds',
+            config: req.body ?? {},
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/canopen/export-dcf', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'canopen-export-dcf', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'canopen-export-dcf',
+            config: req.body ?? {},
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/canopen/export-xdd', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'canopen-export-xdd', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'canopen-export-xdd',
+            config: req.body ?? {},
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/canopen/export-xdc', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'canopen-export-xdc', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'canopen-export-xdc',
+            config: req.body ?? {},
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/canopen/apply-profile', asyncHandler(async (req, res) => {
         const body = req.body ?? {};
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'canopen-apply-profile', config: body, profileTemplate: String(body.profile_template ?? '') });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'canopen-apply-profile',
+            config: body,
+            profileTemplate: String(body.profile_template ?? ''),
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/canopen/network-report', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'canopen-network-report', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'canopen-network-report',
+            config: req.body ?? {},
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/canopen/artifacts', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'canopen-artifacts', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'canopen-artifacts',
+            config: req.body ?? {},
+        });
         res.status(response.status).json(response.json);
     }));
     app.post('/api/canopen/bundle', asyncHandler(async (req, res) => {
-        const response = await (0, python_jobs_1.callPythonJob)(rootDir, { operation: 'canopen-bundle', config: req.body ?? {} });
+        const response = await (0, python_jobs_1.callPythonJob)(rootDir, {
+            operation: 'canopen-bundle',
+            config: req.body ?? {},
+        });
         if (response.status !== 200 || !response.json || typeof response.json !== 'object') {
             res.status(response.status).json(response.json);
             return;
@@ -1172,7 +1233,6 @@ function createApp(rootDir = pinConfiguratorRoot()) {
             }
         });
     }));
-
     app.post('/api/generate', asyncHandler(async (req, res) => {
         const { boardName, assignments, peripherals, externalDevices, targets, targetOptions } = parseGenerateBody(req.body);
         res.json((0, dts_generator_1.generateOverlay)(assignments, peripherals, boardName, targets, externalDevices, targetOptions));

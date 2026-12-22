@@ -599,6 +599,8 @@ function parseGenerateBody(body: Record<string, unknown>): {
       })
     : [];
 
+  if (body.soc) targetOptions.zephyr = { soc: String(body.soc), ...targetOptions.zephyr };
+
   return {
     boardName,
     assignments,

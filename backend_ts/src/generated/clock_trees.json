@@ -9,6 +9,38 @@
       "node_count": 14
     },
     {
+      "id": "stm32l476",
+      "name": "STM32L476 Clock Tree",
+      "soc": "STM32L476",
+      "desc": "HSI/HSE, PLL and bus prescalers of the STM32L476, up to 80 MHz. Settings the chip cannot run are reported and not written.",
+      "max_freq": 80000000,
+      "node_count": 12
+    },
+    {
+      "id": "stm32f411",
+      "name": "STM32F411 Clock Tree",
+      "soc": "STM32F411",
+      "desc": "HSI/HSE, PLL and bus prescalers of the STM32F411, up to 100 MHz. Settings the chip cannot run are reported and not written.",
+      "max_freq": 100000000,
+      "node_count": 12
+    },
+    {
+      "id": "stm32f427",
+      "name": "STM32F427 Clock Tree",
+      "soc": "STM32F427",
+      "desc": "HSI/HSE, PLL and bus prescalers of the STM32F427, up to 180 MHz. Settings the chip cannot run are reported and not written.",
+      "max_freq": 180000000,
+      "node_count": 12
+    },
+    {
+      "id": "stm32f429",
+      "name": "STM32F429 Clock Tree",
+      "soc": "STM32F429",
+      "desc": "HSI/HSE, PLL and bus prescalers of the STM32F429, up to 180 MHz. Settings the chip cannot run are reported and not written.",
+      "max_freq": 180000000,
+      "node_count": 12
+    },
+    {
       "id": "stm32_generic",
       "name": "STM32 Generic Clock Tree",
       "soc": "STM32 (Generic)",
@@ -28,6 +60,28 @@
   "byId": {
     "mspm0g3507": {
       "id": "mspm0g3507",
+      "limits": {
+        "hfxt": [
+          4000000,
+          48000000
+        ],
+        "vco": [
+          80000000,
+          400000000
+        ],
+        "syspll-qdiv": [
+          2,
+          128
+        ],
+        "mclk": [
+          0,
+          80000000
+        ],
+        "ulpclk": [
+          0,
+          40000000
+        ]
+      },
       "name": "MSPM0G3507 Clock Tree",
       "soc": "MSPM0G3507",
       "desc": "MSPM0G3507 has SYSOSC (up to 32 MHz), LFOSC (32 kHz), optional HFXT (4\u201348 MHz crystal), LFXT (32.768 kHz crystal), SYSPLL (up to 80 MHz), and flexible MCLK / ULPCLK / LFCLK routing.",
@@ -510,11 +564,1650 @@
         "timg12": "mclk_out"
       }
     },
+    "stm32l476": {
+      "id": "stm32l476",
+      "name": "STM32L476 Clock Tree",
+      "soc": "STM32L476",
+      "desc": "HSI/HSE, PLL and bus prescalers of the STM32L476, up to 80 MHz. Settings the chip cannot run are reported and not written.",
+      "max_freq": 80000000,
+      "nodes": [
+        {
+          "id": "hsi",
+          "name": "HSI",
+          "type": "source",
+          "icon": "\ud83d\udd37",
+          "desc": "Internal high-speed RC oscillator (8/16 MHz)",
+          "parent": null,
+          "freq_hz": 16000000,
+          "props": []
+        },
+        {
+          "id": "hse",
+          "name": "HSE",
+          "type": "source",
+          "icon": "\ud83d\udc8e",
+          "desc": "High-speed external crystal (4\u201348 MHz)",
+          "parent": null,
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "hse-enable",
+              "label": "Enable HSE",
+              "type": "bool",
+              "default": false,
+              "help": "Enable the high-speed external oscillator",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "hse-freq",
+              "label": "HSE Frequency (Hz)",
+              "type": "int",
+              "default": 8000000,
+              "help": "External crystal frequency",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "lsi",
+          "name": "LSI",
+          "type": "source",
+          "icon": "\ud83d\udd37",
+          "desc": "Internal low-speed RC oscillator (~32 kHz)",
+          "parent": null,
+          "freq_hz": 32000,
+          "props": []
+        },
+        {
+          "id": "lse",
+          "name": "LSE",
+          "type": "source",
+          "icon": "\ud83d\udc8e",
+          "desc": "Low-speed external crystal (32.768 kHz)",
+          "parent": null,
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "lse-enable",
+              "label": "Enable LSE",
+              "type": "bool",
+              "default": false,
+              "help": "Enable the low-speed external crystal",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "pll_main",
+          "name": "PLL",
+          "type": "pll",
+          "icon": "\u26a1",
+          "desc": "Main PLL",
+          "parent": "hsi",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "pll-enable",
+              "label": "Enable PLL",
+              "type": "bool",
+              "default": true,
+              "help": "Enable the main PLL",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-source",
+              "label": "PLL Source",
+              "type": "choice",
+              "choices": [
+                "HSI",
+                "HSE"
+              ],
+              "default": "HSI",
+              "help": "PLL reference clock source",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-m",
+              "label": "PLL M (pre-divider)",
+              "type": "int",
+              "default": 1,
+              "help": "Divider of the source (1-8)",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-n",
+              "label": "PLL N (multiplier)",
+              "type": "int",
+              "default": 20,
+              "help": "Multiplier of the VCO (8-86)",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-r",
+              "label": "PLL R (SYSCLK div)",
+              "type": "choice",
+              "choices": [
+                2,
+                4,
+                6,
+                8
+              ],
+              "default": 4,
+              "help": "PLL output divider for SYSCLK",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-q",
+              "label": "PLL Q (48 MHz div)",
+              "type": "choice",
+              "choices": [
+                2,
+                4,
+                6,
+                8
+              ],
+              "default": 8,
+              "help": "PLL output divider for USB/SDIO (target 48 MHz)",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "sysclk_mux",
+          "name": "SYSCLK Source",
+          "type": "mux",
+          "icon": "\ud83d\udd00",
+          "desc": "System clock source selector",
+          "parent": null,
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "sysclk-source",
+              "label": "SYSCLK Source",
+              "type": "choice",
+              "choices": [
+                "HSI",
+                "HSE",
+                "PLL"
+              ],
+              "default": "PLL",
+              "help": "Select the system clock source",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "ahb_div",
+          "name": "AHB Prescaler",
+          "type": "divider",
+          "icon": "\u2797",
+          "desc": "AHB bus clock prescaler",
+          "parent": "sysclk_mux",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "ahb-prescaler",
+              "label": "AHB Prescaler",
+              "type": "choice",
+              "choices": [
+                1,
+                2,
+                4,
+                8,
+                16,
+                64,
+                128,
+                256,
+                512
+              ],
+              "default": 1,
+              "help": "HCLK = SYSCLK / prescaler",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "apb1_div",
+          "name": "APB1 Prescaler",
+          "type": "divider",
+          "icon": "\u2797",
+          "desc": "APB1 low-speed bus prescaler",
+          "parent": "ahb_div",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "apb1-prescaler",
+              "label": "APB1 Prescaler",
+              "type": "choice",
+              "choices": [
+                1,
+                2,
+                4,
+                8,
+                16
+              ],
+              "default": 1,
+              "help": "PCLK1 = HCLK / prescaler",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "apb2_div",
+          "name": "APB2 Prescaler",
+          "type": "divider",
+          "icon": "\u2797",
+          "desc": "APB2 high-speed bus prescaler",
+          "parent": "ahb_div",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "apb2-prescaler",
+              "label": "APB2 Prescaler",
+              "type": "choice",
+              "choices": [
+                1,
+                2,
+                4,
+                8,
+                16
+              ],
+              "default": 1,
+              "help": "PCLK2 = HCLK / prescaler",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "hclk",
+          "name": "HCLK",
+          "type": "output",
+          "icon": "\ud83c\udfc1",
+          "desc": "CPU / AHB bus clock",
+          "parent": "ahb_div",
+          "freq_hz": 0,
+          "props": []
+        },
+        {
+          "id": "pclk1",
+          "name": "PCLK1",
+          "type": "output",
+          "icon": "\ud83c\udfc1",
+          "desc": "APB1 peripheral clock (UART2-5, SPI2-3, I2C, CAN)",
+          "parent": "apb1_div",
+          "freq_hz": 0,
+          "props": []
+        },
+        {
+          "id": "pclk2",
+          "name": "PCLK2",
+          "type": "output",
+          "icon": "\ud83c\udfc1",
+          "desc": "APB2 peripheral clock (UART1, SPI1, TIM1, ADC)",
+          "parent": "apb2_div",
+          "freq_hz": 0,
+          "props": []
+        }
+      ],
+      "connections": [
+        {
+          "from": "hsi",
+          "to": "sysclk_mux"
+        },
+        {
+          "from": "hse",
+          "to": "sysclk_mux"
+        },
+        {
+          "from": "hsi",
+          "to": "pll_main"
+        },
+        {
+          "from": "hse",
+          "to": "pll_main"
+        },
+        {
+          "from": "pll_main",
+          "to": "sysclk_mux"
+        },
+        {
+          "from": "sysclk_mux",
+          "to": "ahb_div"
+        },
+        {
+          "from": "ahb_div",
+          "to": "apb1_div"
+        },
+        {
+          "from": "ahb_div",
+          "to": "apb2_div"
+        },
+        {
+          "from": "ahb_div",
+          "to": "hclk"
+        },
+        {
+          "from": "apb1_div",
+          "to": "pclk1"
+        },
+        {
+          "from": "apb2_div",
+          "to": "pclk2"
+        }
+      ],
+      "kconfig": [
+        "CONFIG_CLOCK_CONTROL=y"
+      ],
+      "peripheral_clocks": {
+        "usart1": "pclk2",
+        "usart2": "pclk1",
+        "usart3": "pclk1",
+        "spi1": "pclk2",
+        "spi2": "pclk1",
+        "i2c1": "pclk1",
+        "i2c2": "pclk1",
+        "can1": "pclk1",
+        "adc1": "pclk2",
+        "tim1": "pclk2",
+        "tim2": "pclk1",
+        "tim3": "pclk1"
+      },
+      "engine": "stm32",
+      "limits": {
+        "pll-div": "r",
+        "hse": [
+          4000000,
+          48000000
+        ],
+        "pll-m": [
+          1,
+          8
+        ],
+        "pll-n": [
+          8,
+          86
+        ],
+        "pll-q": [
+          2,
+          8
+        ],
+        "pll-in": [
+          4000000,
+          16000000
+        ],
+        "vco": [
+          64000000,
+          344000000
+        ],
+        "sysclk": [
+          0,
+          80000000
+        ],
+        "pclk1": [
+          0,
+          80000000
+        ],
+        "pclk2": [
+          0,
+          80000000
+        ]
+      }
+    },
+    "stm32f411": {
+      "id": "stm32f411",
+      "name": "STM32F411 Clock Tree",
+      "soc": "STM32F411",
+      "desc": "HSI/HSE, PLL and bus prescalers of the STM32F411, up to 100 MHz. Settings the chip cannot run are reported and not written.",
+      "max_freq": 100000000,
+      "nodes": [
+        {
+          "id": "hsi",
+          "name": "HSI",
+          "type": "source",
+          "icon": "\ud83d\udd37",
+          "desc": "Internal high-speed RC oscillator (8/16 MHz)",
+          "parent": null,
+          "freq_hz": 16000000,
+          "props": []
+        },
+        {
+          "id": "hse",
+          "name": "HSE",
+          "type": "source",
+          "icon": "\ud83d\udc8e",
+          "desc": "High-speed external crystal (4\u201348 MHz)",
+          "parent": null,
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "hse-enable",
+              "label": "Enable HSE",
+              "type": "bool",
+              "default": false,
+              "help": "Enable the high-speed external oscillator",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "hse-freq",
+              "label": "HSE Frequency (Hz)",
+              "type": "int",
+              "default": 8000000,
+              "help": "External crystal frequency",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "lsi",
+          "name": "LSI",
+          "type": "source",
+          "icon": "\ud83d\udd37",
+          "desc": "Internal low-speed RC oscillator (~32 kHz)",
+          "parent": null,
+          "freq_hz": 32000,
+          "props": []
+        },
+        {
+          "id": "lse",
+          "name": "LSE",
+          "type": "source",
+          "icon": "\ud83d\udc8e",
+          "desc": "Low-speed external crystal (32.768 kHz)",
+          "parent": null,
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "lse-enable",
+              "label": "Enable LSE",
+              "type": "bool",
+              "default": false,
+              "help": "Enable the low-speed external crystal",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "pll_main",
+          "name": "PLL",
+          "type": "pll",
+          "icon": "\u26a1",
+          "desc": "Main PLL",
+          "parent": "hsi",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "pll-enable",
+              "label": "Enable PLL",
+              "type": "bool",
+              "default": true,
+              "help": "Enable the main PLL",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-source",
+              "label": "PLL Source",
+              "type": "choice",
+              "choices": [
+                "HSI",
+                "HSE"
+              ],
+              "default": "HSI",
+              "help": "PLL reference clock source",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-m",
+              "label": "PLL M (pre-divider)",
+              "type": "int",
+              "default": 8,
+              "help": "Divider of the source (2-63)",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-n",
+              "label": "PLL N (multiplier)",
+              "type": "int",
+              "default": 100,
+              "help": "Multiplier of the VCO (50-432)",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-p",
+              "label": "PLL P (SYSCLK div)",
+              "type": "choice",
+              "choices": [
+                2,
+                4,
+                6,
+                8
+              ],
+              "default": 2,
+              "help": "PLL output divider for SYSCLK",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-q",
+              "label": "PLL Q (48 MHz div)",
+              "type": "choice",
+              "choices": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "default": 4,
+              "help": "PLL output divider for USB/SDIO (target 48 MHz)",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "sysclk_mux",
+          "name": "SYSCLK Source",
+          "type": "mux",
+          "icon": "\ud83d\udd00",
+          "desc": "System clock source selector",
+          "parent": null,
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "sysclk-source",
+              "label": "SYSCLK Source",
+              "type": "choice",
+              "choices": [
+                "HSI",
+                "HSE",
+                "PLL"
+              ],
+              "default": "PLL",
+              "help": "Select the system clock source",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "ahb_div",
+          "name": "AHB Prescaler",
+          "type": "divider",
+          "icon": "\u2797",
+          "desc": "AHB bus clock prescaler",
+          "parent": "sysclk_mux",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "ahb-prescaler",
+              "label": "AHB Prescaler",
+              "type": "choice",
+              "choices": [
+                1,
+                2,
+                4,
+                8,
+                16,
+                64,
+                128,
+                256,
+                512
+              ],
+              "default": 1,
+              "help": "HCLK = SYSCLK / prescaler",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "apb1_div",
+          "name": "APB1 Prescaler",
+          "type": "divider",
+          "icon": "\u2797",
+          "desc": "APB1 low-speed bus prescaler",
+          "parent": "ahb_div",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "apb1-prescaler",
+              "label": "APB1 Prescaler",
+              "type": "choice",
+              "choices": [
+                1,
+                2,
+                4,
+                8,
+                16
+              ],
+              "default": 2,
+              "help": "PCLK1 = HCLK / prescaler",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "apb2_div",
+          "name": "APB2 Prescaler",
+          "type": "divider",
+          "icon": "\u2797",
+          "desc": "APB2 high-speed bus prescaler",
+          "parent": "ahb_div",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "apb2-prescaler",
+              "label": "APB2 Prescaler",
+              "type": "choice",
+              "choices": [
+                1,
+                2,
+                4,
+                8,
+                16
+              ],
+              "default": 1,
+              "help": "PCLK2 = HCLK / prescaler",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "hclk",
+          "name": "HCLK",
+          "type": "output",
+          "icon": "\ud83c\udfc1",
+          "desc": "CPU / AHB bus clock",
+          "parent": "ahb_div",
+          "freq_hz": 0,
+          "props": []
+        },
+        {
+          "id": "pclk1",
+          "name": "PCLK1",
+          "type": "output",
+          "icon": "\ud83c\udfc1",
+          "desc": "APB1 peripheral clock (UART2-5, SPI2-3, I2C, CAN)",
+          "parent": "apb1_div",
+          "freq_hz": 0,
+          "props": []
+        },
+        {
+          "id": "pclk2",
+          "name": "PCLK2",
+          "type": "output",
+          "icon": "\ud83c\udfc1",
+          "desc": "APB2 peripheral clock (UART1, SPI1, TIM1, ADC)",
+          "parent": "apb2_div",
+          "freq_hz": 0,
+          "props": []
+        }
+      ],
+      "connections": [
+        {
+          "from": "hsi",
+          "to": "sysclk_mux"
+        },
+        {
+          "from": "hse",
+          "to": "sysclk_mux"
+        },
+        {
+          "from": "hsi",
+          "to": "pll_main"
+        },
+        {
+          "from": "hse",
+          "to": "pll_main"
+        },
+        {
+          "from": "pll_main",
+          "to": "sysclk_mux"
+        },
+        {
+          "from": "sysclk_mux",
+          "to": "ahb_div"
+        },
+        {
+          "from": "ahb_div",
+          "to": "apb1_div"
+        },
+        {
+          "from": "ahb_div",
+          "to": "apb2_div"
+        },
+        {
+          "from": "ahb_div",
+          "to": "hclk"
+        },
+        {
+          "from": "apb1_div",
+          "to": "pclk1"
+        },
+        {
+          "from": "apb2_div",
+          "to": "pclk2"
+        }
+      ],
+      "kconfig": [
+        "CONFIG_CLOCK_CONTROL=y"
+      ],
+      "peripheral_clocks": {
+        "usart1": "pclk2",
+        "usart2": "pclk1",
+        "usart3": "pclk1",
+        "spi1": "pclk2",
+        "spi2": "pclk1",
+        "i2c1": "pclk1",
+        "i2c2": "pclk1",
+        "can1": "pclk1",
+        "adc1": "pclk2",
+        "tim1": "pclk2",
+        "tim2": "pclk1",
+        "tim3": "pclk1"
+      },
+      "engine": "stm32",
+      "limits": {
+        "pll-div": "p",
+        "hse": [
+          4000000,
+          26000000
+        ],
+        "pll-m": [
+          2,
+          63
+        ],
+        "pll-n": [
+          50,
+          432
+        ],
+        "pll-q": [
+          2,
+          15
+        ],
+        "pll-in": [
+          950000,
+          2100000
+        ],
+        "vco": [
+          100000000,
+          432000000
+        ],
+        "sysclk": [
+          0,
+          100000000
+        ],
+        "pclk1": [
+          0,
+          50000000
+        ],
+        "pclk2": [
+          0,
+          100000000
+        ]
+      }
+    },
+    "stm32f427": {
+      "id": "stm32f427",
+      "name": "STM32F427 Clock Tree",
+      "soc": "STM32F427",
+      "desc": "HSI/HSE, PLL and bus prescalers of the STM32F427, up to 180 MHz. Settings the chip cannot run are reported and not written.",
+      "max_freq": 180000000,
+      "nodes": [
+        {
+          "id": "hsi",
+          "name": "HSI",
+          "type": "source",
+          "icon": "\ud83d\udd37",
+          "desc": "Internal high-speed RC oscillator (8/16 MHz)",
+          "parent": null,
+          "freq_hz": 16000000,
+          "props": []
+        },
+        {
+          "id": "hse",
+          "name": "HSE",
+          "type": "source",
+          "icon": "\ud83d\udc8e",
+          "desc": "High-speed external crystal (4\u201348 MHz)",
+          "parent": null,
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "hse-enable",
+              "label": "Enable HSE",
+              "type": "bool",
+              "default": false,
+              "help": "Enable the high-speed external oscillator",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "hse-freq",
+              "label": "HSE Frequency (Hz)",
+              "type": "int",
+              "default": 8000000,
+              "help": "External crystal frequency",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "lsi",
+          "name": "LSI",
+          "type": "source",
+          "icon": "\ud83d\udd37",
+          "desc": "Internal low-speed RC oscillator (~32 kHz)",
+          "parent": null,
+          "freq_hz": 32000,
+          "props": []
+        },
+        {
+          "id": "lse",
+          "name": "LSE",
+          "type": "source",
+          "icon": "\ud83d\udc8e",
+          "desc": "Low-speed external crystal (32.768 kHz)",
+          "parent": null,
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "lse-enable",
+              "label": "Enable LSE",
+              "type": "bool",
+              "default": false,
+              "help": "Enable the low-speed external crystal",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "pll_main",
+          "name": "PLL",
+          "type": "pll",
+          "icon": "\u26a1",
+          "desc": "Main PLL",
+          "parent": "hsi",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "pll-enable",
+              "label": "Enable PLL",
+              "type": "bool",
+              "default": true,
+              "help": "Enable the main PLL",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-source",
+              "label": "PLL Source",
+              "type": "choice",
+              "choices": [
+                "HSI",
+                "HSE"
+              ],
+              "default": "HSI",
+              "help": "PLL reference clock source",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-m",
+              "label": "PLL M (pre-divider)",
+              "type": "int",
+              "default": 8,
+              "help": "Divider of the source (2-63)",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-n",
+              "label": "PLL N (multiplier)",
+              "type": "int",
+              "default": 180,
+              "help": "Multiplier of the VCO (50-432)",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-p",
+              "label": "PLL P (SYSCLK div)",
+              "type": "choice",
+              "choices": [
+                2,
+                4,
+                6,
+                8
+              ],
+              "default": 2,
+              "help": "PLL output divider for SYSCLK",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-q",
+              "label": "PLL Q (48 MHz div)",
+              "type": "choice",
+              "choices": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "default": 8,
+              "help": "PLL output divider for USB/SDIO (target 48 MHz)",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "sysclk_mux",
+          "name": "SYSCLK Source",
+          "type": "mux",
+          "icon": "\ud83d\udd00",
+          "desc": "System clock source selector",
+          "parent": null,
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "sysclk-source",
+              "label": "SYSCLK Source",
+              "type": "choice",
+              "choices": [
+                "HSI",
+                "HSE",
+                "PLL"
+              ],
+              "default": "PLL",
+              "help": "Select the system clock source",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "ahb_div",
+          "name": "AHB Prescaler",
+          "type": "divider",
+          "icon": "\u2797",
+          "desc": "AHB bus clock prescaler",
+          "parent": "sysclk_mux",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "ahb-prescaler",
+              "label": "AHB Prescaler",
+              "type": "choice",
+              "choices": [
+                1,
+                2,
+                4,
+                8,
+                16,
+                64,
+                128,
+                256,
+                512
+              ],
+              "default": 1,
+              "help": "HCLK = SYSCLK / prescaler",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "apb1_div",
+          "name": "APB1 Prescaler",
+          "type": "divider",
+          "icon": "\u2797",
+          "desc": "APB1 low-speed bus prescaler",
+          "parent": "ahb_div",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "apb1-prescaler",
+              "label": "APB1 Prescaler",
+              "type": "choice",
+              "choices": [
+                1,
+                2,
+                4,
+                8,
+                16
+              ],
+              "default": 4,
+              "help": "PCLK1 = HCLK / prescaler",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "apb2_div",
+          "name": "APB2 Prescaler",
+          "type": "divider",
+          "icon": "\u2797",
+          "desc": "APB2 high-speed bus prescaler",
+          "parent": "ahb_div",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "apb2-prescaler",
+              "label": "APB2 Prescaler",
+              "type": "choice",
+              "choices": [
+                1,
+                2,
+                4,
+                8,
+                16
+              ],
+              "default": 2,
+              "help": "PCLK2 = HCLK / prescaler",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "hclk",
+          "name": "HCLK",
+          "type": "output",
+          "icon": "\ud83c\udfc1",
+          "desc": "CPU / AHB bus clock",
+          "parent": "ahb_div",
+          "freq_hz": 0,
+          "props": []
+        },
+        {
+          "id": "pclk1",
+          "name": "PCLK1",
+          "type": "output",
+          "icon": "\ud83c\udfc1",
+          "desc": "APB1 peripheral clock (UART2-5, SPI2-3, I2C, CAN)",
+          "parent": "apb1_div",
+          "freq_hz": 0,
+          "props": []
+        },
+        {
+          "id": "pclk2",
+          "name": "PCLK2",
+          "type": "output",
+          "icon": "\ud83c\udfc1",
+          "desc": "APB2 peripheral clock (UART1, SPI1, TIM1, ADC)",
+          "parent": "apb2_div",
+          "freq_hz": 0,
+          "props": []
+        }
+      ],
+      "connections": [
+        {
+          "from": "hsi",
+          "to": "sysclk_mux"
+        },
+        {
+          "from": "hse",
+          "to": "sysclk_mux"
+        },
+        {
+          "from": "hsi",
+          "to": "pll_main"
+        },
+        {
+          "from": "hse",
+          "to": "pll_main"
+        },
+        {
+          "from": "pll_main",
+          "to": "sysclk_mux"
+        },
+        {
+          "from": "sysclk_mux",
+          "to": "ahb_div"
+        },
+        {
+          "from": "ahb_div",
+          "to": "apb1_div"
+        },
+        {
+          "from": "ahb_div",
+          "to": "apb2_div"
+        },
+        {
+          "from": "ahb_div",
+          "to": "hclk"
+        },
+        {
+          "from": "apb1_div",
+          "to": "pclk1"
+        },
+        {
+          "from": "apb2_div",
+          "to": "pclk2"
+        }
+      ],
+      "kconfig": [
+        "CONFIG_CLOCK_CONTROL=y"
+      ],
+      "peripheral_clocks": {
+        "usart1": "pclk2",
+        "usart2": "pclk1",
+        "usart3": "pclk1",
+        "spi1": "pclk2",
+        "spi2": "pclk1",
+        "i2c1": "pclk1",
+        "i2c2": "pclk1",
+        "can1": "pclk1",
+        "adc1": "pclk2",
+        "tim1": "pclk2",
+        "tim2": "pclk1",
+        "tim3": "pclk1"
+      },
+      "engine": "stm32",
+      "limits": {
+        "pll-div": "p",
+        "hse": [
+          4000000,
+          26000000
+        ],
+        "pll-m": [
+          2,
+          63
+        ],
+        "pll-n": [
+          50,
+          432
+        ],
+        "pll-q": [
+          2,
+          15
+        ],
+        "pll-in": [
+          950000,
+          2100000
+        ],
+        "vco": [
+          100000000,
+          432000000
+        ],
+        "sysclk": [
+          0,
+          180000000
+        ],
+        "pclk1": [
+          0,
+          45000000
+        ],
+        "pclk2": [
+          0,
+          90000000
+        ]
+      }
+    },
+    "stm32f429": {
+      "id": "stm32f429",
+      "name": "STM32F429 Clock Tree",
+      "soc": "STM32F429",
+      "desc": "HSI/HSE, PLL and bus prescalers of the STM32F429, up to 180 MHz. Settings the chip cannot run are reported and not written.",
+      "max_freq": 180000000,
+      "nodes": [
+        {
+          "id": "hsi",
+          "name": "HSI",
+          "type": "source",
+          "icon": "\ud83d\udd37",
+          "desc": "Internal high-speed RC oscillator (8/16 MHz)",
+          "parent": null,
+          "freq_hz": 16000000,
+          "props": []
+        },
+        {
+          "id": "hse",
+          "name": "HSE",
+          "type": "source",
+          "icon": "\ud83d\udc8e",
+          "desc": "High-speed external crystal (4\u201348 MHz)",
+          "parent": null,
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "hse-enable",
+              "label": "Enable HSE",
+              "type": "bool",
+              "default": false,
+              "help": "Enable the high-speed external oscillator",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "hse-freq",
+              "label": "HSE Frequency (Hz)",
+              "type": "int",
+              "default": 8000000,
+              "help": "External crystal frequency",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "lsi",
+          "name": "LSI",
+          "type": "source",
+          "icon": "\ud83d\udd37",
+          "desc": "Internal low-speed RC oscillator (~32 kHz)",
+          "parent": null,
+          "freq_hz": 32000,
+          "props": []
+        },
+        {
+          "id": "lse",
+          "name": "LSE",
+          "type": "source",
+          "icon": "\ud83d\udc8e",
+          "desc": "Low-speed external crystal (32.768 kHz)",
+          "parent": null,
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "lse-enable",
+              "label": "Enable LSE",
+              "type": "bool",
+              "default": false,
+              "help": "Enable the low-speed external crystal",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "pll_main",
+          "name": "PLL",
+          "type": "pll",
+          "icon": "\u26a1",
+          "desc": "Main PLL",
+          "parent": "hsi",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "pll-enable",
+              "label": "Enable PLL",
+              "type": "bool",
+              "default": true,
+              "help": "Enable the main PLL",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-source",
+              "label": "PLL Source",
+              "type": "choice",
+              "choices": [
+                "HSI",
+                "HSE"
+              ],
+              "default": "HSI",
+              "help": "PLL reference clock source",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-m",
+              "label": "PLL M (pre-divider)",
+              "type": "int",
+              "default": 8,
+              "help": "Divider of the source (2-63)",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-n",
+              "label": "PLL N (multiplier)",
+              "type": "int",
+              "default": 180,
+              "help": "Multiplier of the VCO (50-432)",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-p",
+              "label": "PLL P (SYSCLK div)",
+              "type": "choice",
+              "choices": [
+                2,
+                4,
+                6,
+                8
+              ],
+              "default": 2,
+              "help": "PLL output divider for SYSCLK",
+              "dts": true,
+              "kconfig": null
+            },
+            {
+              "key": "pll-q",
+              "label": "PLL Q (48 MHz div)",
+              "type": "choice",
+              "choices": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "default": 8,
+              "help": "PLL output divider for USB/SDIO (target 48 MHz)",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "sysclk_mux",
+          "name": "SYSCLK Source",
+          "type": "mux",
+          "icon": "\ud83d\udd00",
+          "desc": "System clock source selector",
+          "parent": null,
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "sysclk-source",
+              "label": "SYSCLK Source",
+              "type": "choice",
+              "choices": [
+                "HSI",
+                "HSE",
+                "PLL"
+              ],
+              "default": "PLL",
+              "help": "Select the system clock source",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "ahb_div",
+          "name": "AHB Prescaler",
+          "type": "divider",
+          "icon": "\u2797",
+          "desc": "AHB bus clock prescaler",
+          "parent": "sysclk_mux",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "ahb-prescaler",
+              "label": "AHB Prescaler",
+              "type": "choice",
+              "choices": [
+                1,
+                2,
+                4,
+                8,
+                16,
+                64,
+                128,
+                256,
+                512
+              ],
+              "default": 1,
+              "help": "HCLK = SYSCLK / prescaler",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "apb1_div",
+          "name": "APB1 Prescaler",
+          "type": "divider",
+          "icon": "\u2797",
+          "desc": "APB1 low-speed bus prescaler",
+          "parent": "ahb_div",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "apb1-prescaler",
+              "label": "APB1 Prescaler",
+              "type": "choice",
+              "choices": [
+                1,
+                2,
+                4,
+                8,
+                16
+              ],
+              "default": 4,
+              "help": "PCLK1 = HCLK / prescaler",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "apb2_div",
+          "name": "APB2 Prescaler",
+          "type": "divider",
+          "icon": "\u2797",
+          "desc": "APB2 high-speed bus prescaler",
+          "parent": "ahb_div",
+          "freq_hz": 0,
+          "props": [
+            {
+              "key": "apb2-prescaler",
+              "label": "APB2 Prescaler",
+              "type": "choice",
+              "choices": [
+                1,
+                2,
+                4,
+                8,
+                16
+              ],
+              "default": 2,
+              "help": "PCLK2 = HCLK / prescaler",
+              "dts": true,
+              "kconfig": null
+            }
+          ]
+        },
+        {
+          "id": "hclk",
+          "name": "HCLK",
+          "type": "output",
+          "icon": "\ud83c\udfc1",
+          "desc": "CPU / AHB bus clock",
+          "parent": "ahb_div",
+          "freq_hz": 0,
+          "props": []
+        },
+        {
+          "id": "pclk1",
+          "name": "PCLK1",
+          "type": "output",
+          "icon": "\ud83c\udfc1",
+          "desc": "APB1 peripheral clock (UART2-5, SPI2-3, I2C, CAN)",
+          "parent": "apb1_div",
+          "freq_hz": 0,
+          "props": []
+        },
+        {
+          "id": "pclk2",
+          "name": "PCLK2",
+          "type": "output",
+          "icon": "\ud83c\udfc1",
+          "desc": "APB2 peripheral clock (UART1, SPI1, TIM1, ADC)",
+          "parent": "apb2_div",
+          "freq_hz": 0,
+          "props": []
+        }
+      ],
+      "connections": [
+        {
+          "from": "hsi",
+          "to": "sysclk_mux"
+        },
+        {
+          "from": "hse",
+          "to": "sysclk_mux"
+        },
+        {
+          "from": "hsi",
+          "to": "pll_main"
+        },
+        {
+          "from": "hse",
+          "to": "pll_main"
+        },
+        {
+          "from": "pll_main",
+          "to": "sysclk_mux"
+        },
+        {
+          "from": "sysclk_mux",
+          "to": "ahb_div"
+        },
+        {
+          "from": "ahb_div",
+          "to": "apb1_div"
+        },
+        {
+          "from": "ahb_div",
+          "to": "apb2_div"
+        },
+        {
+          "from": "ahb_div",
+          "to": "hclk"
+        },
+        {
+          "from": "apb1_div",
+          "to": "pclk1"
+        },
+        {
+          "from": "apb2_div",
+          "to": "pclk2"
+        }
+      ],
+      "kconfig": [
+        "CONFIG_CLOCK_CONTROL=y"
+      ],
+      "peripheral_clocks": {
+        "usart1": "pclk2",
+        "usart2": "pclk1",
+        "usart3": "pclk1",
+        "spi1": "pclk2",
+        "spi2": "pclk1",
+        "i2c1": "pclk1",
+        "i2c2": "pclk1",
+        "can1": "pclk1",
+        "adc1": "pclk2",
+        "tim1": "pclk2",
+        "tim2": "pclk1",
+        "tim3": "pclk1"
+      },
+      "engine": "stm32",
+      "limits": {
+        "pll-div": "p",
+        "hse": [
+          4000000,
+          26000000
+        ],
+        "pll-m": [
+          2,
+          63
+        ],
+        "pll-n": [
+          50,
+          432
+        ],
+        "pll-q": [
+          2,
+          15
+        ],
+        "pll-in": [
+          950000,
+          2100000
+        ],
+        "vco": [
+          100000000,
+          432000000
+        ],
+        "sysclk": [
+          0,
+          180000000
+        ],
+        "pclk1": [
+          0,
+          45000000
+        ],
+        "pclk2": [
+          0,
+          90000000
+        ]
+      }
+    },
     "stm32_generic": {
       "id": "stm32_generic",
       "name": "STM32 Generic Clock Tree",
       "soc": "STM32 (Generic)",
       "desc": "Generic STM32 clock tree with HSI/HSE, PLL, and AHB/APB prescalers. Covers F4, L4, G4, H7 families at a high level.",
+      "sketch": true,
       "max_freq": 170000000,
       "nodes": [
         {

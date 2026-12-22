@@ -14,6 +14,10 @@ an interactive visual tree + per-node configuration panel.
 
 from __future__ import annotations
 
+import copy
+
+from . import clock_zephyr
+
 
 # ═══════════════════════════════════════════════════════════════════════
 # Schema
@@ -53,6 +57,9 @@ from __future__ import annotations
 
 _MSPM0G3507_CLOCK_TREE: dict = {
     "id": "mspm0g3507",
+    # MSPM0G350x data sheet, clock specifications
+    "limits": {"hfxt": [4_000_000, 48_000_000], "vco": [80_000_000, 400_000_000], "syspll-qdiv": [2, 128],
+               "mclk": [0, 80_000_000], "ulpclk": [0, 40_000_000]},
     "name": "MSPM0G3507 Clock Tree",
     "soc": "MSPM0G3507",
     "desc": (
@@ -437,6 +444,7 @@ _STM32_GENERIC_CLOCK_TREE: dict = {
         "Generic STM32 clock tree with HSI/HSE, PLL, and AHB/APB prescalers. "
         "Covers F4, L4, G4, H7 families at a high level."
     ),
+    "sketch": True,
     "max_freq": 170_000_000,
     "nodes": [
         {
@@ -889,8 +897,57 @@ _NRF52_CLOCK_TREE: dict = {
 
 # ── Registry ──────────────────────────────────────────────────────────
 
+def _stm32_tree(soc: str, top: int, limits: dict, defaults: dict) -> dict:
+    """The generic tree with the ranges, the default settings and the name of one chip."""
+    tree = copy.deepcopy(_STM32_GENERIC_CLOCK_TREE)
+    div = limits["pll-div"]
+    tree.pop("sketch")
+    tree.update(id=soc.lower(), engine="stm32", name=f"{soc} Clock Tree", soc=soc, max_freq=top, limits=limits,
+                desc=f"HSI/HSE, PLL and bus prescalers of the {soc}, up to {top // 1_000_000} MHz. "
+                     "Settings the chip cannot run are reported and not written.",
+                kconfig=["CONFIG_CLOCK_CONTROL=y"])
+    for node in tree["nodes"]:
+        node["props"] = [p for p in node.get("props", []) if p["key"] != "hsi-freq"]
+        for prop in node["props"]:
+            key = prop["key"]
+            if key == "pll-p" and div != "p":
+                prop.update(key=f"pll-{div}", label=f"PLL {div.upper()} (SYSCLK div)")
+                key = prop["key"]
+            if key == "pll-q" and limits["pll-q"] == [2, 15]:
+                prop["choices"] = list(range(2, 16))
+            if key in ("pll-m", "pll-n"):
+                prop["help"] = f"{'Divider of the source' if key == 'pll-m' else 'Multiplier of the VCO'} ({limits[key][0]}-{limits[key][1]})"
+            prop["default"] = defaults.get(key, prop["default"])
+    return tree
+
+
+# Ranges: Zephyr's PLL bindings (st,stm32l4-pll-clock, st,stm32fx-pll-clock) and the data sheets.
+# F427/F429: 180 MHz with the over-drive mode, which Zephyr switches on.
+_STM32L476 = _stm32_tree("STM32L476", 80_000_000, {
+    "pll-div": "r", "hse": [4_000_000, 48_000_000], "pll-m": [1, 8], "pll-n": [8, 86], "pll-q": [2, 8],
+    "pll-in": [4_000_000, 16_000_000], "vco": [64_000_000, 344_000_000],
+    "sysclk": [0, 80_000_000], "pclk1": [0, 80_000_000], "pclk2": [0, 80_000_000],
+}, {"pll-m": 1, "pll-n": 20, "pll-r": 4, "pll-q": 8})
+
+
+def _stm32f4(soc: str, top: int, pclk1: int, pclk2: int, defaults: dict) -> dict:
+    return _stm32_tree(soc, top, {
+        "pll-div": "p", "hse": [4_000_000, 26_000_000], "pll-m": [2, 63], "pll-n": [50, 432], "pll-q": [2, 15],
+        "pll-in": [950_000, 2_100_000], "vco": [100_000_000, 432_000_000],
+        "sysclk": [0, top], "pclk1": [0, pclk1], "pclk2": [0, pclk2],
+    }, {"pll-m": 8, "pll-p": 2, "apb1-prescaler": 2, **defaults})
+
+
+_STM32F4_TREES = [
+    _stm32f4("STM32F411", 100_000_000, 50_000_000, 100_000_000, {"pll-n": 100, "pll-q": 4}),
+    *(_stm32f4(soc, 180_000_000, 45_000_000, 90_000_000, {"pll-n": 180, "pll-q": 8, "apb1-prescaler": 4, "apb2-prescaler": 2})
+      for soc in ("STM32F427", "STM32F429")),
+]
+
 _ALL_CLOCK_TREES: list[dict] = [
     _MSPM0G3507_CLOCK_TREE,
+    _STM32L476,
+    *_STM32F4_TREES,
     _STM32_GENERIC_CLOCK_TREE,
     _NRF52_CLOCK_TREE,
 ]
@@ -934,7 +991,10 @@ def compute_frequencies(tree_id: str, values: dict) -> dict:
 
     if tree_id == "mspm0g3507":
         freqs = _compute_mspm0(node_map, values)
-    elif tree_id == "stm32_generic":
+    elif tree_id == "stm32_generic" or tree.get("engine") == "stm32":
+        if tree.get("engine") == "stm32":
+            values = clock_zephyr.stm32_values(tree, values)
+            values["pll-p"] = values[f"pll-{tree['limits']['pll-div']}"]
         freqs = _compute_stm32(node_map, values)
     elif tree_id == "nrf52":
         freqs = _compute_nrf52(node_map, values)
@@ -1094,10 +1154,9 @@ def generate_clock_config(tree_id: str, values: dict) -> dict:
     """
     tree = get_clock_tree(tree_id)
     if not tree:
-        return {"overlay": "", "prj_conf": "", "frequencies": {}}
+        return {"overlay": "", "prj_conf": "", "frequencies": {}, "warnings": []}
 
     freqs = compute_frequencies(tree_id, values)
-    node_map = {n["id"]: n for n in tree["nodes"]}
 
     # ── DTS overlay ──
     dts = [
@@ -1109,36 +1168,11 @@ def generate_clock_config(tree_id: str, values: dict) -> dict:
         "",
     ]
 
-    # Collect DTS properties from all nodes
-    for node in tree["nodes"]:
-        dts_props = []
-        for prop in node.get("props", []):
-            if not prop.get("dts"):
-                continue
-            key = prop["key"]
-            val = values.get(key, prop["default"])
-            if val == prop["default"]:
-                continue  # skip defaults
-
-            if prop["type"] == "bool":
-                if val:
-                    dts_props.append(f"\t{key};")
-            elif prop["type"] == "int":
-                dts_props.append(f"\t{key} = <{val}>;")
-            elif prop["type"] == "choice":
-                if isinstance(val, (int, float)):
-                    dts_props.append(f"\t{key} = <{int(val)}>;")
-                else:
-                    dts_props.append(f'\t{key} = "{val}";')
-            else:
-                dts_props.append(f'\t{key} = "{val}";')
-
-        if dts_props:
-            dts.append(f"/* {node['name']} ({node['type']}) */")
-            dts.append(f"&clocks {{")
-            dts.extend(dts_props)
-            dts.append("};")
-            dts.append("")
+    warnings = clock_zephyr.check(tree, values, freqs)
+    node_lines, kconfig_lines = clock_zephyr.nodes(tree, values, freqs) if not warnings else ([], [])
+    if warnings:
+        dts += ["/*", " * No clock nodes are written:", *(f" *   {w}" for w in warnings), " */", ""]
+    dts += node_lines
 
     # ── Frequency summary comment ──
     dts.append("/*")
@@ -1162,7 +1196,7 @@ def generate_clock_config(tree_id: str, values: dict) -> dict:
         "# Generated by Zephyr Clock System Configurator",
         "",
     ]
-    for line in tree.get("kconfig", []):
+    for line in [*tree.get("kconfig", []), *kconfig_lines]:
         kc.append(line)
 
     # Add Kconfig props from nodes
@@ -1183,4 +1217,11 @@ def generate_clock_config(tree_id: str, values: dict) -> dict:
         "overlay": "\n".join(dts),
         "prj_conf": "\n".join(kc),
         "frequencies": {k: v for k, v in freqs.items() if not k.startswith("_")},
+        "warnings": warnings,
     }
+
+
+def clock_warnings(tree_id: str, values: dict) -> list[str]:
+    """Settings the chip cannot run."""
+    tree = get_clock_tree(tree_id)
+    return clock_zephyr.check(tree, values, compute_frequencies(tree_id, values)) if tree else []

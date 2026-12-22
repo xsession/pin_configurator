@@ -24,6 +24,15 @@ The project is maintained independently in the `xsession/pin_configurator` repos
 - Renode and Robot Framework testbench integration
 - Web, Electron, and VS Code user interfaces
 
+### What the generated Zephyr files cover
+
+- **Overlays** are written for STM32, nRF and MSPM0 with the pin nodes that Zephyr's own drivers read. For another
+  family the tool says that it has no Zephyr output, instead of writing a file that does not build. Functions that
+  could not be placed are named in the warnings.
+- **Clocks** are checked against the limits of the chip (STM32L476, F411, F427, F429 and MSPM0): PLL input, VCO and
+  output ranges and the bus limits. A clock tree without such data is a sketch and writes no overlay.
+- `tests/test_zephyr_devicetree.py` puts the overlays through Zephyr's own devicetree parser when `ZEPHYR_BASE` is set.
+
 State machines (CHSM) and display screens (LVGL) are designed in the embeddyn Lab's States and UI workspaces;
 this tool no longer has its own editors for them. Project files that hold an old `chsm_workspace` or `lvgl_layout`
 keep it when saved.
