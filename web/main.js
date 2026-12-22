@@ -8034,6 +8034,7 @@ async function saveProjectFile(filePath) {
   const result = await res.json();
   if (result.saved) {
     toast(`Project saved to ${result.file_path}`);
+    document.dispatchEvent(new CustomEvent("project-file", { detail: { saved: true, path: result.file_path, board: boardSelect.value } }));
   } else {
     toast(`Error: ${result.error}`);
   }
@@ -8059,9 +8060,10 @@ async function loadProjectFile(filePath) {
     chsm_workspace: project.chsm_workspace || undefined,
   };
 
-  // Load the board first if different from current
+  // Load the board first if different from current. The catalog id decides: two packages can be one board
+  // (mspm0g3507 is the 48-pin part of lp_mspm0g3507), and the board's own name cannot tell them apart.
   const boardId = project.board_id;
-  if (!boardData || boardData.board !== boardId) {
+  if (!boardData || (boardSelect.value || boardData.board) !== boardId) {
     // Find it in the select dropdown
     const opts = [...boardSelect.options];
     const match = opts.find(o => o.value === boardId);
@@ -8180,6 +8182,8 @@ async function loadProjectFile(filePath) {
 
   toast(`Project loaded (${Object.keys(pinStates).length} pin(s))`);
   renderSystemSettings();
+  $("#projectFilePath").value = filePath;               // Save goes back to this file, not to the one opened before
+  document.dispatchEvent(new CustomEvent("project-file", { detail: { path: filePath, board: boardId } }));
 }
 
 
