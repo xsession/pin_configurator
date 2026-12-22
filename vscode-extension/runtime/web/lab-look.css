@@ -1,0 +1,229 @@
+/* The look of the embeddyn Lab (embeddyn/mechatronics/gui/static/style.css) over the page's own rules: dense, flat,
+   2 px corners, 24 px controls, texts of 10 to 13 px. Colours come from the tokens at the top of index.html. */
+
+/* -- controls ---------------------------------------------------------------------------------------------------- */
+body { font: 12px/1.4 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, .btn, select, input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]) { min-height: var(--ctl); }
+.btn { padding: 0 9px; font-size: 12px; line-height: 1.3; white-space: nowrap; }
+.btn:hover:not(:disabled) { background: var(--hover); border-color: var(--fg-dim); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn-accent, .btn.btn-accent { background: var(--primary); border-color: var(--primary-line); color: var(--on-primary); font-weight: 500; }
+.btn-accent:hover:not(:disabled) { background: var(--primary); border-color: var(--accent); opacity: 1; filter: brightness(1.12); }
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]), select, textarea {
+  background-color: var(--field); color: var(--fg); border: 1px solid var(--border); border-radius: var(--radius); padding: 2px 7px; font-size: 12px; }
+textarea { padding: 6px 8px; }
+textarea, pre, code { font-family: var(--mono); font-size: 11px; }
+input::placeholder, textarea::placeholder { color: var(--fg-dim); opacity: .8; }
+input[type="checkbox"], input[type="radio"] { width: 14px; height: 14px; accent-color: var(--accent); }
+input[type="range"] { accent-color: var(--accent); min-height: 0; }
+.checkbox-hit-target { min-width: var(--ctl); min-height: var(--ctl); }
+.modcfg-module-item .mod-enable-cb { width: 14px; height: 14px; }
+.input { width: 100%; }
+:where(button, input, select, textarea, [tabindex]):focus-visible { outline: 1px solid var(--focus-ring) !important; outline-offset: 0; box-shadow: none; }
+.app-main:focus-visible { outline: none !important; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border: 2px solid transparent; background-clip: padding-box; border-radius: 0; }
+.path-input-row { align-items: end; gap: 6px; }
+.icon-btn { display: grid; place-items: center; width: var(--ctl); min-width: var(--ctl); height: var(--ctl); padding: 0; border: 1px solid transparent;
+  border-radius: var(--radius); background: none; color: var(--fg-dim); cursor: pointer; }
+.icon-btn:hover { color: var(--fg); border-color: var(--border); }
+.icon-btn svg, .app-tab svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; }
+.framed #btnTheme { display: none; }
+
+/* -- title bar and workspaces -------------------------------------------------------------------------------------- */
+.app-brand-header { min-height: var(--bar-h); padding: 3px 10px; gap: 12px; background: var(--chrome); }
+.app-brand-header h1 { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.app-section-context { display: flex; align-items: baseline; gap: 10px; flex: 1; min-width: 0; padding-left: 12px; }
+.app-section-context strong { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); white-space: nowrap; }
+.app-section-context span { margin: 0; }
+.app-shell { display: flex; flex: 1; min-height: 0; }
+.app-main { min-width: 0; }
+.app-tab-selector { display: none; padding: 0; border: 0; background: none; }
+.app-tabs { display: flex; flex-direction: column; width: 136px; padding: 0 0 4px; background: var(--chrome); border: 0; border-right: 1px solid var(--border);
+  overflow-x: hidden; overflow-y: auto; scrollbar-width: none; transition: none; }
+.app-tab-heading { padding: 9px 10px 3px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-dim); white-space: nowrap; }
+.app-tab { display: flex; align-items: center; gap: 9px; width: 100%; height: 27px; min-height: 0; margin: 0; padding: 0 10px; border: 0; border-left: 2px solid transparent;
+  border-radius: 0; background: none; color: var(--fg-dim); font-size: 12px; font-weight: 400; text-align: left; transition: none; }
+.app-tab:hover { color: var(--fg); background: var(--bg2); }
+.app-tab.active { color: var(--accent); background: var(--bg2); border-left-color: var(--accent); }
+.app-tab:focus-visible { outline-offset: -1px; }
+.app-tab span { overflow: hidden; text-overflow: ellipsis; }
+.app-rail-toggle { margin-top: auto; flex: none; }
+.rail-closed .app-tabs { width: 40px; }
+.rail-closed .app-tab { padding: 0 10px; }
+.rail-closed .app-tab span { display: none; }
+.rail-closed .app-tab-heading { height: 0; padding: 0; margin: 5px 8px; border-top: 1px solid var(--border); overflow: hidden; }
+.rail-closed .app-tab-group:first-child .app-tab-heading { border: 0; margin: 2px; }
+.rail-closed .app-rail-toggle svg { transform: rotate(180deg); }
+
+/* -- side panels and lists, the same in every workspace -------------------------------------------------------------- */
+.periph-panel, .config-panel, .modcfg-sidebar, .pcfg-sidebar, .clkcfg-sidebar, .pkg-sidebar, .sns-sidebar, .zcatalog-sidebar, .board-editor-sidebar, .syscfg-sidebar { background: var(--bg2); }
+.tab-content :is(.periph-panel, .modcfg-sidebar, .pcfg-sidebar, .clkcfg-sidebar, .pkg-sidebar, .sns-sidebar, .zcatalog-sidebar, .board-editor-sidebar, .syscfg-sidebar) h3 {
+  font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-dim); }
+.modcfg-module-item { min-height: 28px; padding-block: 2px; }
+.pcfg-instance-item, .clkcfg-node-item { min-height: 26px; padding-block: 3px; }
+.modcfg-module-item .mod-label, .pcfg-instance-item .pcfg-inst-label { font-size: 12px; }
+.pcfg-instance-item .pcfg-inst-label { flex: 1 0 auto; }
+.pcfg-instance-item .pcfg-inst-compat { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mod-icon, .pcfg-inst-icon { filter: grayscale(1); }
+.modcfg-module-item.active, .pcfg-instance-item.active, .clkcfg-node-item.active { background: var(--bg3); color: var(--accent); box-shadow: inset 2px 0 var(--accent); font-weight: 500; }
+.clkcfg-node-item.active .node-freq { color: var(--fg-dim); }
+.clkcfg-node-item .node-name { min-width: 0; }
+.clkcfg-node-item .node-type { width: 46px; text-align: center; padding-inline: 0; }
+.clkcfg-node-item .node-freq { min-width: 62px; text-align: right; }
+.cfg-group-header { min-height: 28px; padding-block: 3px; }
+.cfg-row { min-height: 32px; padding-block: 3px; }
+:is(.pkg-empty, .sns-empty) .icon { font-size: 24px; filter: grayscale(1); opacity: .6; }
+.upload-icon { font-size: 18px !important; filter: grayscale(1); }
+.pkg-upload-area, .sns-upload-area, .imp-drop-zone { min-height: 0; padding: 12px; border-width: 1px; }
+.upload-hint { overflow-wrap: anywhere; }
+.pkg-sidebar { overflow-y: auto; }
+.pkg-sidebar > * { flex-shrink: 0; }
+.pkg-upload-area { margin-bottom: 4px; }
+.pkg-mcu-lookup { padding: 0 14px; }
+.pkg-job-list { flex: none; max-height: 34vh; }
+.named-field { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; font-size: 11px; color: var(--fg-dim); }
+.named-field input { width: 100%; }
+.zcatalog-item.active .zcatalog-item-meta { color: var(--fg); }
+.zcatalog-sidebar .zcatalog-actions .btn { flex: 1 1 auto; }
+
+/* -- pins ----------------------------------------------------------------------------------------------------------- */
+.configurator-toolbar { display: flex; flex-wrap: wrap; gap: 4px 12px; min-height: 34px; padding: 4px 10px; background: var(--bg2); }
+.configurator-context { flex: 1 1 400px; flex-wrap: nowrap; min-width: 0; }
+.configurator-context select { min-width: 170px; max-width: 260px; }
+.configurator-actions { flex-wrap: wrap; gap: 5px; }
+.header .chip-name { background: var(--bg3); color: var(--accent); padding: 1px 7px; font: 11px/18px var(--mono); border-radius: var(--radius); }
+.header .info { font: 11px var(--mono); }
+.config-health-pill { flex: none; min-height: 0; border: 0; border-radius: var(--radius); padding: 0 7px; font: 11px/20px var(--mono); letter-spacing: 0; cursor: pointer; white-space: nowrap; }
+.config-health-pill.ok { background: color-mix(in srgb, var(--green) 10%, var(--bg2)); color: var(--green); cursor: default; }
+.config-health-pill.alert { background: color-mix(in srgb, var(--red) 10%, var(--bg2)); color: var(--red); }
+.config-health-panel { overflow: auto; }
+.config-health-panel { max-height: 24vh; padding: 5px 10px; }
+.config-health-card { padding: 4px 8px; }
+.config-health-head { align-items: center; }
+.config-health-title { font-size: 12px; color: var(--red); }
+.config-health-list { gap: 0; margin-top: 3px; }
+.config-health-item { display: flex; align-items: center; gap: 10px; padding: 2px 0; border: 0; border-top: 1px solid var(--border); background: none; }
+.config-health-item-title { flex: none; }
+.config-health-item-meta { flex: 1; min-width: 0; margin: 0; }
+.config-health-actions { margin: 0; flex-wrap: nowrap; }
+.chip-area { align-items: safe center; justify-content: safe center; padding: 0; }
+.chip-container { flex: none; transition: none; }
+.side-panel-handle { width: 12px; padding-top: 6px; background: var(--bg); }
+.side-panel-toggle { width: 12px; height: 30px; min-height: 0; border-radius: var(--radius); box-shadow: none; padding: 0; color: var(--fg-dim); }
+.periph-panel { padding: 4px 8px 10px; }
+.periph-panel h3:first-child { display: none; }
+.periph-item { padding: 3px 6px; font-size: 12px; border: 1px solid transparent; }
+.periph-item .periph-signal-chip { min-width: 26px; min-height: 0; padding: 1px 5px; font: 10px/14px var(--mono); text-align: center; }
+.periph-toggle { width: 26px; height: 14px; }
+.periph-toggle::after { width: 10px; height: 10px; }
+.periph-toggle.on::after { left: 13px; }
+.config-panel { padding: 10px; overflow-x: hidden; }
+.config-panel h3 { font-size: 13px; margin-bottom: 8px; }
+.config-panel h3 .pin-badge { border-radius: var(--radius); font: 600 12px/18px var(--mono); padding: 0 7px; background: var(--bg3); color: var(--accent); }
+.config-section { margin-bottom: 12px; }
+/* only the title over a field, not the texts inside a device's own label */
+.config-section label { font-size: 12px; text-transform: none; letter-spacing: 0; }
+.config-section > label:not(.prop-row), .config-section-title { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-dim); }
+.af-list li { padding: 3px 8px; font-size: 12px; margin-bottom: 1px; }
+.prop-row, .prop-row.checkbox-row { min-height: var(--ctl); padding: 0; font-size: 12px; }
+.device-list { gap: 6px; }
+.device-row { padding: 7px 8px; }
+.config-section label.device-toggle-row { display: flex; gap: 8px; }
+.device-title-row { flex-wrap: wrap; }
+.device-title { font-size: 12px; color: var(--fg); }
+.pin-summary-overlay { background: var(--bg2); box-shadow: none; backdrop-filter: none; top: 8px; left: 8px; }
+.pin-summary-header { padding: 4px 8px; }
+.pin-summary-overlay.is-collapsed { width: auto !important; }
+.pin-summary-overlay.is-collapsed .pin-summary-header { padding: 2px 4px 2px 8px; }
+.pin-summary-count { white-space: nowrap; }
+.pin-summary-toggle { width: 20px; height: 20px; min-height: 0; padding: 0; }
+.pin-summary-table th { background: var(--bg3); }
+.pin-summary-table th, .pin-summary-table td { padding: 3px 8px; border-bottom-color: var(--border); }
+.zoom-controls { bottom: 8px; right: 8px; padding: 2px; gap: 2px; box-shadow: none; }
+.zoom-btn, .board-editor-canvas-zoom .zoom-btn { width: auto; min-width: 24px; height: 22px; min-height: 0; padding: 0 6px; font-size: 12px; border-color: transparent; }
+.zoom-btn:hover { background: var(--hover); color: var(--fg); border-color: var(--border); }
+.output-bar { max-height: none; position: relative; }
+.output-bar:not(.collapsed) { height: var(--output-height, 34vh); max-height: 75vh; }
+.output-bar.collapsed { max-height: none; height: 27px; }
+.output-bar.collapsed .output-content, .output-bar.collapsed .output-resize { display: none; }
+.output-bar.collapsed .output-tab.active { border-bottom-color: transparent; color: var(--fg-dim); }
+.output-resize { position: absolute; top: -4px; left: 0; right: 0; height: 7px; cursor: ns-resize; z-index: 5; touch-action: none; }
+.output-resize:hover, .output-resize:focus-visible { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.output-tabs { padding: 0 6px; height: 27px; }
+.output-tab { padding: 0 12px; line-height: 25px; }
+.output-toggle { min-height: 0; padding: 0 10px; border: 0; background: none; color: var(--fg-dim); }
+.output-toggle:hover { color: var(--fg); }
+.generated-file-item { min-height: 0; padding: 4px 8px; margin-bottom: 1px; }
+
+/* -- board editor ----------------------------------------------------------------------------------------------------- */
+.board-editor-sidebar { padding: 10px; gap: 10px; }
+.board-editor-meta { gap: 0; }
+.board-editor-stat { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border: 0; border-bottom: 1px solid var(--border); background: none; }
+.board-editor-stat-label { margin: 0; }
+.board-editor-stat-value { font: 11px var(--mono); text-align: right; }
+.board-editor-actions { gap: 5px; margin-top: 6px; }
+#boardEditorBtnSaveRepo { grid-column: 1 / -1; }
+.board-editor-main { min-width: 0; }
+.board-editor-canvas-toolbar :is(input, select) { min-width: 0; width: 128px; height: var(--ctl); min-height: var(--ctl); padding: 0 6px; }
+.board-editor-canvas-toolbar .btn { height: var(--ctl); min-height: var(--ctl); padding: 0 8px; }
+.board-editor-header { display: flex; align-items: baseline; gap: 12px; padding: 7px 12px; }
+.board-editor-header h2 { font-size: 13px; margin: 0; white-space: nowrap; }
+.board-editor-header p { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-editor-status { margin: 0; white-space: nowrap; }
+.board-editor-body { padding: 10px 12px; }
+.board-editor-canvas-panel { gap: 6px; }
+.board-editor-canvas-toolbar { gap: 6px; }
+.board-editor-canvas-form, .board-editor-canvas-actions { gap: 5px; }
+.board-editor-canvas-form { flex: 1 1 640px; }
+.board-editor-canvas-input { min-width: 0; flex: 1 1 130px; max-width: 260px; }
+.board-editor-canvas-shell { background-color: var(--bg); }
+.board-editor-canvas-zoom { padding: 0 2px; gap: 2px; background: none; }
+
+/* -- panels of the editors -------------------------------------------------------------------------------------------- */
+.modcfg-header, .pcfg-header, .clkcfg-header, .pkg-detail-header { padding: 8px 14px; }
+.tab-content :is(h2) { font-size: 14px !important; }
+.syscfg-main { padding: 8px 14px; font-size: 12px; }
+.syscfg-sidebar { padding: 8px 10px; }
+.sysv-tabs button, .syscfg-groups button { min-height: var(--ctl); font-size: 12px; }
+
+/* kinds of clock nodes: tinted, so that the frequencies stay the loudest thing */
+.t-source { --kind: var(--teal); } .t-pll { --kind: var(--yellow); } .t-mux { --kind: var(--mauve); } .t-divider { --kind: var(--blue); } .t-output { --kind: var(--green); }
+:is(.node-type, .clkcfg-summary-type, .clkcfg-overview-type):is(.t-source, .t-pll, .t-mux, .t-divider, .t-output) {
+  background: color-mix(in srgb, var(--kind) 10%, var(--bg2)) !important; color: var(--kind) !important; font: 10px/16px var(--mono) !important; }
+.clkcfg-overview-wire { stroke: color-mix(in srgb, var(--accent) 55%, var(--bg2)); stroke-width: 1.4; }
+/* a switched-on button is tinted: filled is only the page's main action */
+.clkcfg-mode-btn { background: var(--bg3); border-color: var(--border); color: var(--fg); font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 12px; padding: 2px 8px; }
+.clkcfg-mode-btn.active { background: color-mix(in srgb, var(--accent) 14%, var(--bg2)); border-color: var(--accent); color: var(--accent); }
+
+/* -- dialogs, messages ------------------------------------------------------------------------------------------------ */
+.modal { border-radius: 4px; padding: 14px 16px; }
+.modal h3 { font-size: 13px; }
+.toast { background: var(--bg3); color: var(--fg); border: 1px solid var(--border); border-left: 3px solid var(--accent); font-size: 12px; padding: 7px 12px; }
+
+/* -- touch and narrow windows ----------------------------------------------------------------------------------------- */
+@media (pointer: coarse) {
+  :root { --ctl: 32px; }
+  .periph-item .periph-signal-chip { min-width: 32px; min-height: 28px; }
+  .modcfg-module-item, .pcfg-instance-item, .clkcfg-node-item, .app-tab { min-height: 34px; }
+}
+@media (max-width: 1400px) {
+  .configurator-context .info { display: none; }
+}
+@media (max-width: 760px) {
+  .app-tabs { display: none; }
+  .app-brand-header h1, .app-section-context { display: none; }
+  .app-tab-selector { display: block; flex: 1; }
+  .app-tab-select { width: 100%; min-width: 0; }
+  .configurator-context { flex-wrap: wrap; }
+  .board-editor-header { flex-wrap: wrap; }
+  /* list above, page below */
+  .clkcfg, .pkg-mgr, .sns-parser { flex-direction: column; overflow: auto; }
+  .syscfg { grid-template-columns: minmax(0, 1fr); overflow: auto; }
+  .zcatalog { grid-template-columns: minmax(0, 1fr); }
+  :is(.clkcfg, .pkg-mgr, .sns-parser, .syscfg) > :first-child { width: auto; min-width: 0; max-width: none; max-height: 40vh; overflow: auto; flex: none; }
+  :is(.clkcfg-main, .pkg-main, .sns-main, .syscfg-main) { min-width: 0; min-height: 50vh; }
+  .clkcfg-header, .clkcfg-title { flex-wrap: wrap; }
+  .output-files-view { flex-direction: column; }
+}

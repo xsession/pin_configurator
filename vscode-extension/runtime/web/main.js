@@ -2774,7 +2774,7 @@ function ensureGeneratedFilesEditor() {
     generatedFilesEditor = monaco.editor.create(outputFilesEditorHost, {
       value: "",
       language: "plaintext",
-      theme: "vs-dark",
+      theme: document.documentElement.dataset.theme === "light" ? "vs" : "vs-dark",
       readOnly: true,
       automaticLayout: true,
       minimap: { enabled: false },
@@ -3277,7 +3277,7 @@ const APP_SECTION_META = {
   interrupts: ["Interrupt Configurator", "Review interrupt-sensitive paths, priorities, and latency risks."],
   protocols: ["Protocol Editor", "Compose Bluetooth, USB, and serial interface building blocks."],
   "canopen-editor": ["CANopen Editor", "Edit CANopen Object Dictionaries, PDO maps, EDS/DCF files, and generated CANopenNode/Zephyr starter artifacts."],
-  configurator: ["Pin Configurator", "Assign pin functions, inspect conflicts, and generate Zephyr files."],
+  configurator: ["Pins", "Assign pin functions, inspect conflicts, and generate Zephyr files."],
   "board-editor": ["Board Editor", "Edit, validate, preview, and reuse board definitions."],
   "neopixel-patterns": ["NeoPixel Patterns", "Design segmented addressable-LED strip and matrix patterns, simulate WLED-like 1D/2D effects, and export WLED, Zephyr, and Arduino bundles."],
   "fpga-bringup": ["FPGA Bring-up", "Discover programmers, validate the JTAG chain, configure SRAM/flash, run device diagnostics, and generate I/O smoke tests."],
@@ -3287,17 +3287,50 @@ const APP_SECTION_META = {
   "zephyr-catalog": ["Zephyr Catalog", "Browse local boards, sensors, displays, and binding metadata."],
 };
 
-function updateAppTabOverflowState() {
-  const tabStrip = document.querySelector(".app-tabs");
-  if (!tabStrip) return;
-  const maxScroll = Math.max(0, tabStrip.scrollWidth - tabStrip.clientWidth);
-  const epsilon = 4;
-  tabStrip.classList.toggle("can-scroll-left", tabStrip.scrollLeft > epsilon);
-  tabStrip.classList.toggle("can-scroll-right", maxScroll - tabStrip.scrollLeft > epsilon);
+// The page opens on the pins. A workspace has an address (#clock): reload, bookmarks and the back button keep it.
+const APP_HOME = "configurator";
+
+function appTabFromAddress() {
+  const name = decodeURIComponent(location.hash.slice(1));
+  return Object.hasOwn(APP_SECTION_META, name) ? name : APP_HOME;
+}
+
+function rememberAppTab(target) {
+  if (appTabFromAddress() === target) return;
+  const address = target === APP_HOME ? location.pathname + location.search : `#${target}`;
+  // inside another program the back button is that program's
+  if (window.parent !== window) history.replaceState(null, "", address);
+  else history.pushState(null, "", address);
+}
+
+/** The bar with the workspaces: names, or only symbols. Closed by itself where the window is small. */
+function installAppRail() {
+  const button = document.getElementById("btnRail");
+  if (!button) return;
+  const small = window.matchMedia("(max-width: 1200px)");
+  let choice = localStorage.getItem("zpincfg_rail");
+  const show = () => {
+    const closed = choice ? choice === "closed" : small.matches;
+    document.body.classList.toggle("rail-closed", closed);
+    button.title = closed ? "Show the names" : "Show only the symbols";
+    button.setAttribute("aria-label", button.title);
+    button.setAttribute("aria-expanded", String(!closed));
+  };
+  button.addEventListener("click", () => {
+    choice = document.body.classList.contains("rail-closed") ? "open" : "closed";
+    localStorage.setItem("zpincfg_rail", choice);
+    show();
+  });
+  small.addEventListener("change", show);
+  show();
 }
 
 function activateAppTab(target) {
-  $$(".app-tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.appTab === target));
+  $$(".app-tab[data-app-tab]").forEach((tab) => {
+    tab.classList.toggle("active", tab.dataset.appTab === target);
+    if (tab.dataset.appTab === target) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  });
   $$(".tab-content").forEach((content) => content.classList.toggle("active", content.dataset.appContent === target));
   const selector = document.getElementById("appTabSelect");
   if (selector && selector.value !== target) selector.value = target;
@@ -3307,12 +3340,16 @@ function activateAppTab(target) {
   if (titleEl) titleEl.textContent = sectionTitle;
   if (descriptionEl) descriptionEl.textContent = sectionDescription;
   const activeTabButton = document.querySelector(`.app-tab[data-app-tab="${target}"]`);
-  activeTabButton?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-  window.setTimeout(updateAppTabOverflowState, 220);
+  activeTabButton?.scrollIntoView({ block: "nearest" });
 }
 
 async function openAppTab(target) {
   activateAppTab(target);
+  rememberAppTab(target);
+
+  if (target === "configurator") {
+    refreshSidePanelLayout();
+  }
 
   if (target === "packages") {
     pkgLoadExisting();
@@ -3549,14 +3586,59 @@ function zephyrCatalogInit() {
 // Protocol and interrupt features are loaded from dedicated scripts.
 
 function appendOutputToggle() {
-  const toggle = document.createElement("div");
+  const toggle = document.createElement("button");
+  toggle.type = "button";
   toggle.className = "output-toggle";
   toggle.id = "outputToggle";
-  toggle.innerHTML = "&#9650; Output";
+  toggle.setAttribute("aria-controls", "outputBar");
   toggle.addEventListener("click", () => {
     outputBar.classList.toggle("collapsed");
   });
   outputTabs.appendChild(toggle);
+  showOutputState();
+}
+
+function showOutputState() {
+  const toggle = document.getElementById("outputToggle");
+  if (!toggle) return;
+  const closed = outputBar.classList.contains("collapsed");
+  const text = closed ? "\u25b2 Show output" : "\u25bc Hide output";
+  if (toggle.textContent !== text) toggle.textContent = text;
+  toggle.setAttribute("aria-expanded", String(!closed));
+}
+
+/** Drag the upper edge of the output, or use the arrow keys on it. The height is kept. */
+function installOutputResize() {
+  const edge = document.getElementById("outputResize");
+  if (!edge) return;
+  const KEY = "zpincfg_output_height";
+  const set = (height) => {
+    const px = Math.round(Math.max(90, Math.min(height, window.innerHeight * 0.75)));
+    outputBar.style.setProperty("--output-height", `${px}px`);
+    return px;
+  };
+  const kept = Number(localStorage.getItem(KEY));
+  if (kept) set(kept);
+  edge.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    edge.setPointerCapture(event.pointerId);
+    const from = event.clientY, height = outputBar.offsetHeight;
+    const move = (e) => set(height + from - e.clientY);
+    const end = () => {
+      edge.removeEventListener("pointermove", move);
+      localStorage.setItem(KEY, String(outputBar.offsetHeight));
+    };
+    edge.addEventListener("pointermove", move);
+    edge.addEventListener("lostpointercapture", end, { once: true });
+  });
+  edge.addEventListener("keydown", (event) => {
+    const step = { ArrowUp: 24, ArrowDown: -24 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    localStorage.setItem(KEY, String(set(outputBar.offsetHeight + step)));
+  });
+  new MutationObserver(showOutputState).observe(outputBar, { attributes: true, attributeFilter: ["class"] });
 }
 
 function renderOutputTabs() {
@@ -3578,7 +3660,10 @@ function renderOutputTabs() {
     tab.className = "output-tab" + (view.id === activeTab ? " active" : "");
     tab.dataset.tab = view.id;
     tab.textContent = view.label;
-    tab.addEventListener("click", () => showOutput(view.id));
+    tab.addEventListener("click", () => {
+      showOutput(view.id);
+      outputBar.classList.remove("collapsed");
+    });
     outputTabs.appendChild(tab);
   });
   appendOutputToggle();
@@ -3648,6 +3733,7 @@ async function applyBoardDefinition(nextBoard, options = {}) {
   protocolSyncGeneratedOutputs();
 
   chipLabel.textContent = boardData.soc;
+  chipLabel.title = `Flash ${boardData.flash_size_kb ?? "?"} KB, SRAM ${boardData.sram_size_kb ?? "?"} KB`;
   statsLabel.textContent =
     `Flash: ${boardData.flash_size_kb}KB | SRAM: ${boardData.sram_size_kb}KB | Clock: ${(boardData.clock_hz/1e6).toFixed(0)}MHz`;
 
@@ -6279,19 +6365,16 @@ function setPinSummaryCollapsed(collapsed, remember = false) {
   if (!pinSummaryOverlayState.collapsed) applyPinSummaryOverlayLayout();
 }
 
-function syncPinSummaryCollapsed(rowCount) {
-  const automaticState = rowCount === 0;
-  const nextState = pinSummaryOverlayState.collapsePreference === null
-    ? automaticState
-    : pinSummaryOverlayState.collapsePreference;
-  setPinSummaryCollapsed(nextState, false);
+function syncPinSummaryCollapsed() {
+  // the table lies over the chip: it opens when asked for, the count is always there
+  setPinSummaryCollapsed(pinSummaryOverlayState.collapsePreference ?? true, false);
 }
 
 function renderPinSummaryOverlay() {
   if (!pinSummaryBody || !pinSummaryEmpty || !pinSummaryCount) return;
   const rows = pinSummaryRows();
   pinSummaryCount.textContent = `${rows.length} configured ${rows.length === 1 ? "pin" : "pins"}`;
-  syncPinSummaryCollapsed(rows.length);
+  syncPinSummaryCollapsed();
   pinSummaryBody.oncontextmenu = (event) => {
     const row = event.target.closest("tr[data-pin]");
     if (row) pinMenu(event, Number(row.dataset.pin));
@@ -6454,6 +6537,7 @@ function sidePanelLayoutMetrics() {
 
 function clampSidePanelWidth(width) {
   const metrics = sidePanelLayoutMetrics();
+  if (!metrics.totalWidth) return width;             // the page is not shown: nothing to measure against
   return Math.max(metrics.minPanelWidth, Math.min(width, metrics.maxPanelWidth));
 }
 
@@ -6477,6 +6561,9 @@ function refreshSidePanelLayout() {
 
   periphPanelToggle?.setAttribute("aria-expanded", String(!sidePanelLayoutState.leftCollapsed));
   configPanelToggle?.setAttribute("aria-expanded", String(!sidePanelLayoutState.rightCollapsed));
+  // the arrow points to where the panel goes
+  if (periphPanelToggle) periphPanelToggle.textContent = sidePanelLayoutState.leftCollapsed ? "\u203a" : "\u2039";
+  if (configPanelToggle) configPanelToggle.textContent = sidePanelLayoutState.rightCollapsed ? "\u2039" : "\u203a";
   periphResizeHandle?.setAttribute("aria-label", sidePanelLayoutState.leftCollapsed ? "Show peripherals panel" : "Resize peripherals panel");
   configResizeHandle?.setAttribute("aria-label", sidePanelLayoutState.rightCollapsed ? "Show pin configuration panel" : "Resize pin configuration panel");
 
@@ -6833,7 +6920,7 @@ function applyPinConflictFix(action, pinNum, dataset = {}) {
 function renderHealthIssueActions(issue) {
   if (!issue) return "";
   if (issue.scope === "pin" && Number.isFinite(Number(issue.pinNum))) {
-    return `<button class="btn" data-health-action="open-pin" data-pin-num="${Number(issue.pinNum)}">Open pin</button>`;
+    return `<button class="btn" data-health-action="open-pin" data-pin-num="${Number(issue.pinNum)}">Open ${escapeHtml(boardData?.pins.find((pin) => pin.number === Number(issue.pinNum))?.name || "pin")}</button>`;
   }
   if (issue.type === "invalid-core") {
     const fallbackCore = issue.availableCores?.[0] || "";
@@ -6877,52 +6964,41 @@ function applyHealthAction(action, dataset = {}) {
 function renderConfiguratorHealth(snapshot = collectConfigurationHealth()) {
   const panel = $("#configHealthPanel");
   if (!panel) return;
-
-  if (!boardData) {
+  const pill = $("#configHealthPill");
+  // one conflict is found once for every pin it is on: shown once, with a button for each pin
+  const problems = new Map();
+  for (const issue of boardData ? snapshot.issues : []) {
+    const key = [issue.title, issue.summary, ...(issue.affected || [])].join("\n");
+    if (!problems.has(key)) problems.set(key, { issue, actions: new Set() });
+    problems.get(key).actions.add(renderHealthIssueActions(issue));
+  }
+  const count = problems.size;
+  if (pill) {
+    pill.hidden = !boardData;
+    pill.className = `config-health-pill ${count ? "alert" : "ok"}`;
+    pill.textContent = count ? `${count} ${count === 1 ? "problem" : "problems"}` : "no conflicts";
+    pill.title = count ? "Show or hide the list" : "No problems between pins, peripherals and external devices";
+    pill.onclick = count ? () => { panel.hidden = !panel.hidden; } : null;
+  }
+  if (!count) {
     panel.innerHTML = "";
+    panel.hidden = false;
     return;
   }
 
-  if (!snapshot.issues.length) {
-    panel.innerHTML = `
-      <div class="config-health-card ok">
-        <div class="config-health-head">
-          <div>
-            <div class="config-health-title">Configuration Health</div>
-            <div class="config-health-copy">No blocking issues are currently detected across pins, peripherals, and selected external devices.</div>
-          </div>
-          <span class="config-health-pill ok">Clean</span>
-        </div>
-      </div>`;
-    return;
-  }
-
-  const previewIssues = snapshot.issues.slice(0, 6);
   panel.innerHTML = `
     <div class="config-health-card alert">
       <div class="config-health-head">
-        <div>
-          <div class="config-health-title">Configuration Health</div>
-          <div class="config-health-copy">${snapshot.blockerCount} blocking issue${snapshot.blockerCount === 1 ? "" : "s"} detected. Generate is blocked until you resolve them or explicitly continue.</div>
-        </div>
-        <span class="config-health-pill alert">Blocked</span>
-      </div>
-      <div class="config-health-stats">
-        <div class="config-health-stat"><strong>${snapshot.pinIssueCount}</strong><span>Pin issues</span></div>
-        <div class="config-health-stat"><strong>${snapshot.deviceIssueCount}</strong><span>Device issues</span></div>
-        <div class="config-health-stat"><strong>${snapshot.peripheralIssueCount}</strong><span>Peripheral issues</span></div>
+        <div class="config-health-title">${count} ${count === 1 ? "problem stops" : "problems stop"} the generator</div>
+        <button class="btn" id="btnGenerateAnyway">Generate Anyway</button>
       </div>
       <div class="config-health-list">
-        ${previewIssues.map((issue) => `
+        ${[...problems.values()].map(({ issue, actions }) => `
           <div class="config-health-item">
-            <div class="config-health-item-title">${escapeHtml(issue.title || "Configuration issue")}</div>
-            <div class="config-health-item-copy">${escapeHtml(issue.summary || "")}</div>
-            <div class="config-health-item-meta">${(issue.affected || []).map((item) => `<div>${escapeHtml(item)}</div>`).join("")}</div>
-            <div class="config-health-actions">${renderHealthIssueActions(issue)}</div>
-              </div>`).join("")}
-      </div>
-      <div class="config-health-footer">
-        <button class="btn" id="btnGenerateAnyway">Generate Anyway</button>
+            <span class="config-health-item-title" title="${escapeHtml(issue.summary || "")}">${escapeHtml(issue.title || "Configuration issue")}</span>
+            <span class="config-health-item-meta">${(issue.affected || []).map((item) => escapeHtml(item)).join(", ") || escapeHtml(issue.summary || "")}</span>
+            <span class="config-health-actions">${[...actions].join("")}</span>
+          </div>`).join("")}
       </div>
     </div>`;
 
@@ -6992,7 +7068,7 @@ function renderChipQfp() {
   const PAD_W     = 48;   // pin pad width
   const PAD_H     = 22;   // pin pad height
   const PAD_GAP   = 6;    // gap between pads
-  const LABEL_W   = 90;   // space for labels outside
+  const LABEL_W   = 106;  // space for labels outside
   const BODY_PAD  = 8;    // gap between pads and body
 
   const bodyW     = maxSide * (PAD_H + PAD_GAP) + 20;
@@ -7016,8 +7092,8 @@ function renderChipQfp() {
   svg += `<circle class="chip-dot" cx="${bodyX + 12}" cy="${bodyY + 12}" r="4"/>`;
 
   // Chip label
-  svg += `<text x="${cx}" y="${cy - 8}" text-anchor="middle" fill="var(--fg-dim)" font-size="14" font-weight="700" font-family="Consolas">${boardData.soc}</text>`;
-  svg += `<text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="var(--fg-dim)" font-size="10" font-family="Consolas">${boardData.package}</text>`;
+  svg += `<text x="${cx}" y="${cy - 8}" text-anchor="middle" fill="var(--fg-dim)" font-size="14" font-weight="700" font-family="ui-monospace, Consolas, monospace">${boardData.soc}</text>`;
+  svg += `<text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="var(--fg-dim)" font-size="10" font-family="ui-monospace, Consolas, monospace">${boardData.package}</text>`;
 
   // LEFT: pins go top to bottom, pads extend left from body
   sides.left.forEach((pin, i) => {
@@ -7047,7 +7123,7 @@ function renderChipQfp() {
     renderQfpPin(svg, pin, px, py, PAD_H, PAD_W, "top", i);
   });
 
-  function renderQfpPin(svg_, pin, x, y, w, h, side, sideIndex = 0) {
+  function renderQfpPin(svg_, pin, x, y, w, h, side) {
     const state = pinStates[pin.number];
     const displayName = pinDisplayName(pin, state);
     const chipLabel = pinChipLabel(pin, state, side);
@@ -7083,17 +7159,16 @@ function renderChipQfp() {
       nameX = x + w + 6;   nameY = y + h/2 + 3;  nameAnchor = "start";
       funcX = x + w + 44;  funcY = y + h/2 + 3;
     } else if (side === "bottom") {
-      const laneOffset = (sideIndex % 2) * 8;
+      // turned text: it starts at the pad and runs away from it, so that a long name does not cover the pad
       numX  = x + w/2;     numY  = y - 4;         numAnchor = "middle";
-      nameX = x + w/2;     nameY = y + h + 6 + laneOffset;    nameAnchor = "middle";
-      funcX = x + w/2;     funcY = y + h + 36 + laneOffset;
+      nameX = x + w/2 + 3; nameY = y + h + 6;     nameAnchor = "end";
+      funcX = x + w/2 + 3; funcY = y + h + 46;
       nameTransform = ` transform="rotate(-90 ${nameX} ${nameY})"`;
       funcTransform = ` transform="rotate(-90 ${funcX} ${funcY})"`;
     } else { // top
-      const laneOffset = (sideIndex % 2) * 8;
       numX  = x + w/2;     numY  = y + h + 12;    numAnchor = "middle";
-      nameX = x + w/2;     nameY = y + 2 - laneOffset;         nameAnchor = "middle";
-      funcX = x + w/2;     funcY = y - 28 - laneOffset;
+      nameX = x + w/2 + 3; nameY = y - 6;         nameAnchor = "start";
+      funcX = x + w/2 + 3; funcY = y - 46;
       nameTransform = ` transform="rotate(-90 ${nameX} ${nameY})"`;
       funcTransform = ` transform="rotate(-90 ${funcX} ${funcY})"`;
     }
@@ -7103,7 +7178,7 @@ function renderChipQfp() {
 
     const funcLabel = pinChipFunctionLabel(pin, state);
     if (funcLabel) {
-      const fanchor = (side === "left") ? "end" : (side === "right") ? "start" : "middle";
+      const fanchor = side === "left" || side === "bottom" ? "end" : "start";
       const funcClass = state?.af ? "pin-func-assigned" : "pin-func-default";
       svg += `<text class="pin-func ${funcClass}" x="${funcX}" y="${funcY}" text-anchor="${fanchor}"${funcTransform}>${escapeHtml(funcLabel)}</text>`;
     }
@@ -7225,13 +7300,13 @@ function renderChipBga() {
 
   // Chip label (centered above)
   const titleY = 20;
-  svg += `<text x="${svgW / 2}" y="${titleY}" text-anchor="middle" fill="var(--fg-dim)" font-size="14" font-weight="700" font-family="Consolas">${boardData.soc}</text>`;
-  svg += `<text x="${svgW / 2}" y="${titleY + 16}" text-anchor="middle" fill="var(--fg-dim)" font-size="10" font-family="Consolas">${boardData.package}</text>`;
+  svg += `<text x="${svgW / 2}" y="${titleY}" text-anchor="middle" fill="var(--fg-dim)" font-size="14" font-weight="700" font-family="ui-monospace, Consolas, monospace">${boardData.soc}</text>`;
+  svg += `<text x="${svgW / 2}" y="${titleY + 16}" text-anchor="middle" fill="var(--fg-dim)" font-size="10" font-family="ui-monospace, Consolas, monospace">${boardData.package}</text>`;
 
   // Column headers (numbers)
   gridCols.forEach((c, ci) => {
     const x = gridX + ci * CELL + CELL / 2;
-    svg += `<text x="${x}" y="${gridY - 10}" text-anchor="middle" fill="var(--fg-dim)" font-size="10" font-family="Consolas">${c}</text>`;
+    svg += `<text x="${x}" y="${gridY - 10}" text-anchor="middle" fill="var(--fg-dim)" font-size="10" font-family="ui-monospace, Consolas, monospace">${c}</text>`;
   });
 
   // Row headers (letters) + balls
@@ -7239,7 +7314,7 @@ function renderChipBga() {
     const y = gridY + ri * CELL;
 
     // Row header
-    svg += `<text x="${gridX - 12}" y="${y + CELL / 2 + 3}" text-anchor="middle" fill="var(--fg-dim)" font-size="10" font-family="Consolas">${r}</text>`;
+    svg += `<text x="${gridX - 12}" y="${y + CELL / 2 + 3}" text-anchor="middle" fill="var(--fg-dim)" font-size="10" font-family="ui-monospace, Consolas, monospace">${r}</text>`;
 
     gridCols.forEach((c, ci) => {
       const pin = gridMap[`${r}_${c}`];
@@ -7271,7 +7346,7 @@ function renderChipBga() {
 
       // Pin name inside or below ball
       const shortName = pinChipLabel(pin, state, "grid");
-      svg += `<text class="bga-label" x="${bcx}" y="${bcy + 3}" text-anchor="middle" font-size="7" font-family="Consolas" fill="var(--fg)">${escapeHtml(shortName)}<title>${escapeHtml(displayName)}</title></text>`;
+      svg += `<text class="bga-label" x="${bcx}" y="${bcy + 3}" text-anchor="middle" font-size="7" font-family="ui-monospace, Consolas, monospace" fill="var(--fg)">${escapeHtml(shortName)}<title>${escapeHtml(displayName)}</title></text>`;
 
       // Show assigned function as tooltip title
       const funcLabel = state && state.af ? state.af.name : (pin.kind !== "io" ? pin.default_function : "");
@@ -7453,7 +7528,7 @@ function renderConfigPanel() {
     const isActive = state.af && state.af.function_id === af.function_id && state.af.name === af.name;
     // Check if peripheral is enabled
     const periphEnabled = periphStates[af.peripheral];
-    const conflictClass = !periphEnabled && af.peripheral !== "gpio" ? " conflict" : "";
+    const conflictClass = !periphEnabled && !af.peripheral.startsWith("gpio") ? " conflict" : "";
 
     html += `<li class="${isActive ? 'active' : ''}${conflictClass}" data-af-idx="${idx}">
       <span class="af-id">F${af.function_id}</span>
@@ -7726,6 +7801,10 @@ function wireGeneratedFilesOverviewControls() {
 
 // ── Save to project ──────────────────────────────────────────────────
 
+document.addEventListener("theme-change", (event) => {
+  window.monaco?.editor?.setTheme(event.detail === "light" ? "vs" : "vs-dark");
+});
+
 async function saveToProject(projectPath) {
   if (!generatedOverlay) {
     const generated = await requestGenerateOutput();
@@ -7753,6 +7832,10 @@ async function saveToProject(projectPath) {
 
 function applyZoom() {
   chipContainer.style.transform = `scale(${chipZoom})`;
+  // scaling leaves the box at full size: the margins make it as large as the drawing, so scroll bars come only when needed
+  const drawing = chipContainer.querySelector("svg.chip-svg");
+  const side = (name) => (parseFloat(drawing?.getAttribute(name)) || 0) * (chipZoom - 1) / 2;
+  chipContainer.style.margin = `${side("height")}px ${side("width")}px`;
   const label = $("#zoomLevel");
   if (label) label.textContent = `${Math.round(chipZoom * 100)}%`;
 }
@@ -7777,6 +7860,7 @@ function zoomReset() {
 
 function zoomFit() {
   chipZoomMode = "fit";
+  if (!chipArea?.clientWidth) return;                // not shown yet: the size observer calls again
   const svg = chipContainer.querySelector("svg.chip-svg");
   if (!svg || !chipArea) return;
   const areaW = chipArea.clientWidth - 24;
@@ -7867,10 +7951,12 @@ function renderSystemSettings() {
   };
   const projectEl = $("#sysProject");
   if (projectEl) projectEl.textContent = loadedProjectExtras?.path || "No project loaded";
+  if ($("#sysBtnUndo")) $("#sysBtnUndo").disabled = !settings || !systemSettingsChanged();
   const status = $("#sysStatus");
   const updateStatus = () => {
     if (!status) return;
     const changed = systemSettingsChanged();
+    if ($("#sysBtnUndo")) $("#sysBtnUndo").disabled = !changed;
     status.replaceChildren();
     if (!settings) return;
     status.append(`${settings.family}${settings.device ? ` · ${settings.device}` : ""} · ${settings.items.length} settings · `);
@@ -8350,18 +8436,16 @@ document.addEventListener("DOMContentLoaded", () => {
   installDynamicKeyboardSupport();
   installModalAccessibility();
   installPinMobileNavigation();
-  activateAppTab(document.getElementById("appTabSelect")?.value || "modules");
+  installAppRail();
+  activateAppTab(appTabFromAddress());
   loadBoardList();
   initBaremetalScope();
   initBoardEditor();
   protocolInit();
   zephyrCatalogInit();
   arduinoInit();
-  const appTabStrip = document.querySelector(".app-tabs");
   const appTabSelect = document.getElementById("appTabSelect");
-  appTabStrip?.addEventListener("scroll", updateAppTabOverflowState, { passive: true });
-  window.addEventListener("resize", updateAppTabOverflowState);
-  updateAppTabOverflowState();
+  window.addEventListener("popstate", () => void openAppTab(appTabFromAddress()));
   appTabSelect?.addEventListener("change", async () => {
     await openAppTab(appTabSelect.value);
   });
@@ -8417,7 +8501,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ── System Configurator workspace (tabs.system) ──────────────────
-  $("#btnSystemSettings")?.addEventListener("click", () => openAppTab("system"));
   $("#sysBtnLoad")?.addEventListener("click", () => $("#btnLoadProject").click());
   $("#sysBtnSave")?.addEventListener("click", () => $("#btnSaveProject").click());
   $("#sysBtnPins")?.addEventListener("click", () => openAppTab("configurator"));
@@ -8513,6 +8596,7 @@ document.addEventListener("DOMContentLoaded", () => {
     arduinoWorkspaceState.validationPath = input.value.trim();
   });
   // ── Zoom controls ─────────────────────────────────────────────────
+  installOutputResize();
   $("#zoomIn").addEventListener("click", zoomIn);
   $("#zoomOut").addEventListener("click", zoomOut);
   $("#zoomReset").addEventListener("click", zoomReset);
@@ -8562,7 +8646,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // ── App-level tab switching ────────────────────────────────────────
-  $$(".app-tab").forEach(tab => {
+  $$(".app-tab[data-app-tab]").forEach(tab => {
     tab.addEventListener("click", async () => {
       await openAppTab(tab.dataset.appTab);
     });
@@ -8588,6 +8672,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ── Sensor Parser init ─────────────────────────────────────────────
   snsInit();
+
+  // opened with the address of another workspace: load what it shows
+  if (appTabFromAddress() !== APP_HOME) void openAppTab(appTabFromAddress());
 });
 
 
@@ -10389,9 +10476,8 @@ function clkRenderSidebar() {
     item.className = "clkcfg-node-item" + (clkViewMode === "node" && node.id === clkSelectedNode ? " active" : "");
     const freq = clkFreqs[node.id] || 0;
     item.innerHTML = `
-      <span class="node-icon">${clkNodeBadge(node)}</span>
-      <span class="node-name">${node.name}</span>
-      <span class="node-type t-${node.type}">${node.type}</span>
+      <span class="node-type t-${node.type}">${clkNodeBadge(node)}</span>
+      <span class="node-name" title="${escapeHtml(node.name)}">${node.name}</span>
       <span class="node-freq">${clkFormatFreq(freq)}</span>
     `;
     item.addEventListener("click", () => clkSelectNode(node.id));
@@ -10444,7 +10530,7 @@ function clkBuildPropertyRows(props) {
         <span style="font-size:13px;">${val ? "Enabled" : "Disabled"}</span>
       </label>`;
     } else if (prop.type === "choice") {
-      html += `<select data-clk-key="${prop.key}" style="padding:5px 8px;font-size:13px;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:6px;">`;
+      html += `<select data-clk-key="${prop.key}" style="padding:5px 8px;font-size:13px;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:var(--radius);">`;
       for (const ch of prop.choices) {
         const sel = (String(ch) === String(val)) ? " selected" : "";
         let label = ch;
@@ -10454,7 +10540,7 @@ function clkBuildPropertyRows(props) {
       }
       html += `</select>`;
     } else if (prop.type === "int") {
-      html += `<input type="number" data-clk-key="${prop.key}" value="${val}" style="width:120px;padding:5px 8px;font-size:13px;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:6px;">`;
+      html += `<input type="number" data-clk-key="${prop.key}" value="${val}" style="width:120px;padding:5px 8px;font-size:13px;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:var(--radius);">`;
     }
 
     html += `</div></div>`;
@@ -10658,7 +10744,7 @@ function clkRenderOverviewWires(main) {
   let markup = `
     <defs>
       <marker id="clkArrowHead" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(121, 162, 255, 0.9)"></path>
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"></path>
       </marker>
     </defs>
   `;
@@ -10702,7 +10788,7 @@ function clkRenderAllSettings(main) {
       <div class="clkcfg-title">
         <span>CLK</span>
         <span>${clkCurrentTree.name}</span>
-        <span class="node-type t-mux" style="font-size:11px;padding:2px 8px;border-radius:6px;font-weight:600;text-transform:uppercase;">all settings</span>
+        <span class="node-type t-mux" style="font-size:11px;padding:2px 8px;border-radius:var(--radius);font-weight:600;text-transform:uppercase;">all settings</span>
       </div>
       <div class="clkcfg-desc">${clkCurrentTree.desc || "Configure all clock sources, PLLs, multiplexers, and outputs from one consolidated surface."}</div>
       <div class="clkcfg-freq-badge">${sorted.filter(node => (clkFreqs[node.id] || 0) > 0).length} active clocks</div>
@@ -10783,7 +10869,7 @@ function clkRenderBody() {
       <div class="clkcfg-title">
         <span>${clkNodeBadge(node)}</span>
         <span>${node.name}</span>
-        <span class="node-type t-${node.type}" style="font-size:11px;padding:2px 8px;border-radius:6px;font-weight:600;text-transform:uppercase;">${node.type}</span>
+        <span class="node-type t-${node.type}" style="font-size:11px;padding:2px 8px;border-radius:var(--radius);font-weight:600;text-transform:uppercase;">${node.type}</span>
       </div>
       <div class="clkcfg-desc">${node.desc}</div>
       <div class="clkcfg-freq-badge">${clkFormatFreq(freq)}</div>

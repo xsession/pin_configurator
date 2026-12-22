@@ -173,6 +173,7 @@ function interruptProtocolItems() {
 function interruptPeripheralConfigItems() {
   const items = [];
   (pcfgInstances || []).forEach(inst => {
+    if (!periphStates?.[inst.instance]) return;      // off on this board: its driver settings change nothing
     const values = pcfgValues?.[inst.instance] || {};
     const family = interruptFamilyFromName(inst.instance || inst.template || inst.display || "");
     const priority = interruptPriorityRecord(family);

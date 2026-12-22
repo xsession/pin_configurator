@@ -6,12 +6,12 @@
   display: grid;
   grid-template-columns: minmax(280px, 360px) minmax(480px, 1fr) minmax(280px, 380px);
   gap: 14px;
-  background: linear-gradient(180deg, rgba(255,255,255,.018), rgba(255,255,255,0));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fg) 1.8%, transparent), transparent);
 }
 .neo-panel {
   background: var(--bg2);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -25,12 +25,12 @@
   gap: 8px;
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
-  background: rgba(255,255,255,.025);
+  background: color-mix(in srgb, var(--fg) 2.5%, transparent);
 }
-.neo-panel-header h3 { font-size: 13px; color: var(--fg); margin: 0; }
+.neo-panel-header h3 { font-size: 12px; color: var(--fg); margin: 0; }
 .neo-panel-header .spacer,
 .neo-section-title .spacer { flex: 1; }
-.neo-section { padding: 11px 12px; border-bottom: 1px solid rgba(69,71,90,.55); }
+.neo-section { padding: 11px 12px; border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent); }
 .neo-section:last-child { border-bottom: 0; }
 .neo-section-title {
   display: flex;
@@ -63,21 +63,21 @@
 .neo-field input[type=color] { min-height: 34px; padding: 2px 4px; }
 .neo-field input:focus,
 .neo-field select:focus,
-.neo-field textarea:focus { outline: 2px solid rgba(137,180,250,.38); outline-offset: 1px; }
+.neo-field textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 38%, transparent); outline-offset: 1px; }
 .neo-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .neo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .neo-btn-small { padding: 5px 9px; font-size: 11px; }
 .neo-status-pill {
   border: 1px solid var(--border);
   color: var(--fg-dim);
-  border-radius: 999px;
+  border-radius: var(--radius);
   padding: 3px 8px;
   font-size: 11px;
 }
-.neo-status-pill.ok { border-color: rgba(166,227,161,.5); color: var(--green); background: rgba(166,227,161,.08); }
+.neo-status-pill.ok { border-color: color-mix(in srgb, var(--green) 50%, transparent); color: var(--green); background: color-mix(in srgb, var(--green) 8%, transparent); }
 .neo-warning {
-  border: 1px solid rgba(249,226,175,.35);
-  background: rgba(249,226,175,.07);
+  border: 1px solid color-mix(in srgb, var(--yellow) 35%, transparent);
+  background: color-mix(in srgb, var(--yellow) 7%, transparent);
   color: var(--yellow);
   border-radius: var(--radius);
   padding: 7px 8px;
@@ -87,8 +87,8 @@
 .neo-segment-list { display: flex; flex-direction: column; gap: 8px; }
 .neo-segment {
   border: 1px solid var(--border);
-  border-radius: 9px;
-  background: rgba(30,30,46,.55);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
   overflow: hidden;
 }
 .neo-segment-head {
@@ -96,12 +96,12 @@
   align-items: center;
   gap: 8px;
   padding: 8px;
-  border-bottom: 1px solid rgba(69,71,90,.65);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
 }
 .neo-segment-head strong { font-size: 12px; color: var(--fg); }
 .neo-segment-body { padding: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .neo-segment-body .full { grid-column: 1 / -1; }
-.neo-danger { border-color: rgba(243,139,168,.45); color: var(--red); }
+.neo-danger { border-color: color-mix(in srgb, var(--red) 45%, transparent); color: var(--red); }
 .neo-preview-card {
   padding: 12px;
   display: flex;
@@ -113,10 +113,10 @@
 .neo-led-strip {
   min-height: 116px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background:
-    radial-gradient(circle at 20% 0%, rgba(137,180,250,.10), transparent 28%),
-    linear-gradient(180deg, rgba(17,17,27,.92), rgba(24,24,37,.95));
+    radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 28%),
+    linear-gradient(180deg, var(--field), var(--field));
   padding: 12px;
   display: flex;
   flex-wrap: wrap;
@@ -128,14 +128,14 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 1px solid rgba(255,255,255,.20);
+  border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
   box-shadow: 0 0 8px currentColor;
   flex: 0 0 auto;
 }
 .neo-timeline { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; }
 .neo-frame-chip {
   min-height: 32px;
-  border-radius: 7px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg);
   display: grid;
@@ -143,7 +143,7 @@
   overflow: hidden;
   cursor: pointer;
 }
-.neo-frame-chip.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(137,180,250,.14); }
+.neo-frame-chip.active { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 14%, transparent); }
 .neo-frame-chip span { min-height: 100%; }
 .neo-kv { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px; font-size: 12px; }
 .neo-kv dt { color: var(--fg-dim); }
@@ -152,7 +152,7 @@
   width: 100%;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius);
   color: var(--fg);
   padding: 7px 8px;
   min-height: 160px;
@@ -186,7 +186,7 @@
   border: 1px dashed var(--border);
   border-radius: var(--radius);
   color: var(--fg-dim);
-  background: rgba(17,17,27,.45);
+  background: color-mix(in srgb, var(--field) 45%, transparent);
   padding: 8px;
   font-size: 12px;
   line-height: 1.35;
@@ -194,10 +194,10 @@
 .neo-matrix-preview {
   min-height: 220px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background:
-    linear-gradient(180deg, rgba(17,17,27,.94), rgba(24,24,37,.97)),
-    radial-gradient(circle at 50% 0%, rgba(166,227,161,.10), transparent 30%);
+    linear-gradient(180deg, var(--field), var(--field)),
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--green) 10%, transparent), transparent 30%);
   padding: 10px;
   display: grid;
   gap: 2px;
@@ -208,8 +208,8 @@
   min-width: 8px;
   min-height: 8px;
   aspect-ratio: 1 / 1;
-  border-radius: 3px;
-  border: 1px solid rgba(255,255,255,.14);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
   box-shadow: 0 0 7px currentColor;
   color: inherit;
   display: grid;
@@ -217,7 +217,7 @@
   overflow: hidden;
 }
 .neo-matrix-cell small {
-  color: rgba(255,255,255,.58);
+  color: color-mix(in srgb, var(--fg) 58%, transparent);
   font-size: 8px;
   line-height: 1;
   text-shadow: 0 1px 2px rgba(0,0,0,.75);

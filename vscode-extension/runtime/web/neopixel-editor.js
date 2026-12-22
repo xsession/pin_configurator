@@ -162,22 +162,22 @@
         <button class="btn neo-btn-small neo-danger" type="button" data-remove="${index}" ${state.segments.length <= 1 ? "disabled" : ""}>Remove</button>
       </div>
       <div class="neo-segment-body">
-        <div class="neo-field full"><label>Name</label><input data-field="name" value="${esc(segment.name || "")}"></div>
-        <div class="neo-field"><label>${matrix ? "Start X" : "Start"}</label><input data-field="start" type="number" min="0" value="${esc(segment.start ?? 0)}"></div>
-        <div class="neo-field"><label>${matrix ? "Stop X" : "Stop"}</label><input data-field="stop" type="number" min="1" value="${esc(segment.stop ?? 60)}"></div>
-        <div class="neo-field" ${matrix ? "" : "hidden"}><label>Start Y</label><input data-field="startY" type="number" min="0" value="${esc(segment.startY ?? 0)}"></div>
-        <div class="neo-field" ${matrix ? "" : "hidden"}><label>Stop Y</label><input data-field="stopY" type="number" min="1" value="${esc(segment.stopY ?? 1)}"></div>
-        <div class="neo-field"><label>Effect</label><select data-field="effect">${effectOptions()}</select></div>
-        <div class="neo-field"><label>Palette</label><select data-field="palette">${colorOptions()}</select></div>
-        <div class="neo-field"><label>Speed</label><input data-field="speed" type="range" min="0" max="255" value="${esc(segment.speed ?? 128)}"></div>
-        <div class="neo-field"><label>Intensity</label><input data-field="intensity" type="range" min="0" max="255" value="${esc(segment.intensity ?? 128)}"></div>
-        <div class="neo-field"><label>Segment brightness</label><input data-field="brightness" type="range" min="0" max="255" value="${esc(segment.brightness ?? 255)}"></div>
-        <div class="neo-field"><label>Grouping</label><input data-field="grouping" type="number" min="1" max="255" value="${esc(segment.grouping ?? 1)}"></div>
-        <div class="neo-field"><label>Spacing</label><input data-field="spacing" type="number" min="0" max="255" value="${esc(segment.spacing ?? 0)}"></div>
-        <div class="neo-field"><label>Offset</label><input data-field="offset" type="number" value="${esc(segment.offset ?? 0)}"></div>
-        <div class="neo-field"><label>Primary</label><input data-color="0" type="color" value="${esc(colors[0] || "#ff9d00")}"></div>
-        <div class="neo-field"><label>Secondary</label><input data-color="1" type="color" value="${esc(colors[1] || "#0011ff")}"></div>
-        <div class="neo-field"><label>Tertiary</label><input data-color="2" type="color" value="${esc(colors[2] || "#ffffff")}"></div>
+        <div class="neo-field full"><label>Name</label><input aria-label="Name" data-field="name" value="${esc(segment.name || "")}"></div>
+        <div class="neo-field"><label>${matrix ? "Start X" : "Start"}</label><input aria-label="${matrix ? "Start X" : "Start"}" data-field="start" type="number" min="0" value="${esc(segment.start ?? 0)}"></div>
+        <div class="neo-field"><label>${matrix ? "Stop X" : "Stop"}</label><input aria-label="${matrix ? "Stop X" : "Stop"}" data-field="stop" type="number" min="1" value="${esc(segment.stop ?? 60)}"></div>
+        <div class="neo-field" ${matrix ? "" : "hidden"}><label>Start Y</label><input aria-label="Start Y" data-field="startY" type="number" min="0" value="${esc(segment.startY ?? 0)}"></div>
+        <div class="neo-field" ${matrix ? "" : "hidden"}><label>Stop Y</label><input aria-label="Stop Y" data-field="stopY" type="number" min="1" value="${esc(segment.stopY ?? 1)}"></div>
+        <div class="neo-field"><label>Effect</label><select aria-label="Effect" data-field="effect">${effectOptions()}</select></div>
+        <div class="neo-field"><label>Palette</label><select aria-label="Palette" data-field="palette">${colorOptions()}</select></div>
+        <div class="neo-field"><label>Speed</label><input aria-label="Speed" data-field="speed" type="range" min="0" max="255" value="${esc(segment.speed ?? 128)}"></div>
+        <div class="neo-field"><label>Intensity</label><input aria-label="Intensity" data-field="intensity" type="range" min="0" max="255" value="${esc(segment.intensity ?? 128)}"></div>
+        <div class="neo-field"><label>Segment brightness</label><input aria-label="Segment brightness" data-field="brightness" type="range" min="0" max="255" value="${esc(segment.brightness ?? 255)}"></div>
+        <div class="neo-field"><label>Grouping</label><input aria-label="Grouping" data-field="grouping" type="number" min="1" max="255" value="${esc(segment.grouping ?? 1)}"></div>
+        <div class="neo-field"><label>Spacing</label><input aria-label="Spacing" data-field="spacing" type="number" min="0" max="255" value="${esc(segment.spacing ?? 0)}"></div>
+        <div class="neo-field"><label>Offset</label><input aria-label="Offset" data-field="offset" type="number" value="${esc(segment.offset ?? 0)}"></div>
+        <div class="neo-field"><label>Primary</label><input aria-label="Primary" data-color="0" type="color" value="${esc(colors[0] || "#ff9d00")}"></div>
+        <div class="neo-field"><label>Secondary</label><input aria-label="Secondary" data-color="1" type="color" value="${esc(colors[1] || "#0011ff")}"></div>
+        <div class="neo-field"><label>Tertiary</label><input aria-label="Tertiary" data-color="2" type="color" value="${esc(colors[2] || "#ffffff")}"></div>
         <label class="neo-muted"><input data-field="reverse" type="checkbox" ${segment.reverse ? "checked" : ""}> reverse X / direction</label>
         <label class="neo-muted"><input data-field="mirror" type="checkbox" ${segment.mirror ? "checked" : ""}> mirror X</label>
       </div>

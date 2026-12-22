@@ -253,13 +253,13 @@ function protocolInstantiateEntry(templateId, count = 1) {
 }
 
 function protocolDefaultState() {
+  // Empty: what stands here goes into every generated prj.conf, so only the user adds to it.
   protocolEditorNextId = 1;
-  const entry = protocolInstantiateEntry("bluetooth_le_peripheral", 1);
   return {
     selectedTemplateId: "bluetooth_le_peripheral",
-    selectedEntryId: entry.id,
+    selectedEntryId: "",
     previewTab: "prj_conf",
-    entries: [entry],
+    entries: [],
   };
 }
 

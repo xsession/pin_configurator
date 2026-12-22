@@ -164,10 +164,10 @@
   // The images that share one flash. The linker file or the region says which is which; with no word about it, the
   // image at the lowest address is the bootloader, for it is the one that starts.
   const ROLES = {
-    boot: { label: "Bootloader", fill: "#cba6f7" },
-    app: { label: "Application", fill: "#a6e3a1" },
-    record: { label: "Image record", fill: "#f9e2af" },
-    params: { label: "Parameters", fill: "#94e2d5" },
+    boot: { label: "Bootloader", fill: "var(--mauve)" },
+    app: { label: "Application", fill: "var(--green)" },
+    record: { label: "Image record", fill: "var(--yellow)" },
+    params: { label: "Parameters", fill: "var(--teal)" },
   };
 
   function roleByName(region) {
@@ -219,7 +219,7 @@
     if (/^APP|SLOT|IMAGE|PARAM|META/.test(n)) return "rom";
     return "other";
   }
-  const KIND_FILL = { ram: "#89b4fa", rom: "#fab387", other: "#9399b2" };
+  const KIND_FILL = { ram: "var(--blue)", rom: "var(--peach)", other: "var(--fg-dim)" };
   const KIND_LABEL = { ram: "RAM", rom: "flash / ROM / vectors", other: "other (config words, peripherals)" };
 
   function memory(container, settings, onChange) {
@@ -332,9 +332,9 @@
       svg("rect", {
         x: barX, y: b.y, width: barW, height: b.h, rx: 4,
         fill: r.role ? ROLES[r.role].fill : KIND_FILL[kind], "fill-opacity": selected ? 0.95 : 0.7,
-        stroke: b.overlap ? "#f38ba8" : selected ? "var(--fg)" : "var(--bg)", "stroke-width": b.overlap || selected ? 2 : 1,
+        stroke: b.overlap ? "var(--red)" : selected ? "var(--fg)" : "var(--bg)", "stroke-width": b.overlap || selected ? 2 : 1,
       }, g);
-      if (b.overlap) svg("rect", { x: barX, y: b.y, width: barW, height: b.h, rx: 4, fill: "#f38ba8", "fill-opacity": 0.35 }, g);
+      if (b.overlap) svg("rect", { x: barX, y: b.y, width: barW, height: b.h, rx: 4, fill: "var(--red)", "fill-opacity": 0.35 }, g);
       text(g, barX + 10, b.y + Math.min(b.h / 2 + 4, 17), `${r.role ? `${ROLES[r.role].label} · ` : ""}${r.name}${changed ? " •" : ""}`, { class: "sysv-mem-name" });
       if (b.h >= 38) text(g, barX + 10, b.y + 33, bytes(r.size), { class: "sysv-mem-size" });
       // RAM function sections that load from / run in this region

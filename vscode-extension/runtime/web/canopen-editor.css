@@ -1,17 +1,17 @@
 .canopen-editor {
   display: grid;
-  grid-template-columns: minmax(260px, 310px) minmax(420px, 1fr) minmax(300px, 360px);
+  grid-template-columns: minmax(230px, 270px) minmax(420px, 1fr) minmax(250px, 320px);
   gap: 14px;
   padding: 14px;
   min-height: calc(100vh - 160px);
 }
 .can-panel {
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg2) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--fg-dim) 22%, transparent);
+  border-radius: var(--radius);
   padding: 12px;
   min-width: 0;
-  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.24);
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--field) 24%, transparent);
 }
 .can-panel h2,
 .can-panel h3 {
@@ -25,7 +25,7 @@
   margin-bottom: 10px;
 }
 .can-muted {
-  color: #94a3b8;
+  color: var(--fg-dim);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -42,7 +42,7 @@
 }
 .can-field label,
 .can-label {
-  color: #cbd5e1;
+  color: var(--fg);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .03em;
@@ -55,10 +55,10 @@
 .can-select,
 .can-textarea {
   width: 100%;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  border-radius: 9px;
-  background: rgba(2, 6, 23, 0.48);
-  color: #e5edf6;
+  border: 1px solid color-mix(in srgb, var(--fg-dim) 28%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--field) 48%, transparent);
+  color: var(--fg);
   padding: 8px 9px;
   font: inherit;
   min-width: 0;
@@ -76,7 +76,7 @@
   margin-top: 10px;
 }
 .can-section {
-  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  border-top: 1px solid color-mix(in srgb, var(--fg-dim) 16%, transparent);
   margin-top: 12px;
   padding-top: 12px;
 }
@@ -92,9 +92,9 @@
 .can-od-row,
 .can-validation-item,
 .can-artifact-row {
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  background: rgba(15, 23, 42, 0.62);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--fg-dim) 18%, transparent);
+  background: color-mix(in srgb, var(--bg2) 62%, transparent);
+  border-radius: var(--radius);
   padding: 8px;
 }
 .can-range-chip {
@@ -102,8 +102,8 @@
   text-align: left;
 }
 .can-range-chip.active {
-  border-color: rgba(34, 211, 238, .72);
-  background: rgba(8, 145, 178, .16);
+  border-color: color-mix(in srgb, var(--blue) 72%, transparent);
+  background: color-mix(in srgb, var(--blue) 16%, transparent);
 }
 .can-stats {
   display: grid;
@@ -111,20 +111,20 @@
   gap: 8px;
 }
 .can-stat {
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  background: rgba(2, 6, 23, 0.38);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--fg-dim) 18%, transparent);
+  background: color-mix(in srgb, var(--field) 38%, transparent);
+  border-radius: var(--radius);
   padding: 9px;
 }
 .can-stat span {
   display: block;
-  color: #94a3b8;
+  color: var(--fg-dim);
   font-size: 11px;
 }
 .can-stat strong {
   display: block;
-  color: #f8fafc;
-  font-size: 18px;
+  color: var(--fg);
+  font-size: 14px;
   margin-top: 2px;
 }
 .can-toolbar {
@@ -136,19 +136,19 @@
 }
 .can-table-wrap {
   overflow: auto;
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--fg-dim) 18%, transparent);
+  border-radius: var(--radius);
   max-height: 360px;
 }
 .can-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 680px; /* Index, Name, Object, Data, Access, PDO fit the middle column at 1280 px */
+  min-width: 540px; /* fits the middle column in a window of 1280 px */
 }
 .can-table th,
 .can-table td {
-  padding: 7px 8px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.13);
+  padding: 4px 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg-dim) 13%, transparent);
   text-align: left;
   vertical-align: top;
   font-size: 12px;
@@ -156,26 +156,26 @@
 .can-table th {
   position: sticky;
   top: 0;
-  background: #0f172a;
+  background: var(--field);
   z-index: 1;
-  color: #cbd5e1;
+  color: var(--fg);
 }
 .can-table tr.selected {
-  background: rgba(34, 211, 238, 0.12);
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
 }
 .can-pill {
   display: inline-flex;
   align-items: center;
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--fg-dim) 24%, transparent);
+  border-radius: var(--radius);
   padding: 2px 7px;
   font-size: 11px;
-  color: #cbd5e1;
-  background: rgba(15, 23, 42, .72);
+  color: var(--fg);
+  background: color-mix(in srgb, var(--bg2) 72%, transparent);
 }
-.can-pill.rpdo { border-color: rgba(96, 165, 250, .6); color: #bfdbfe; }
-.can-pill.tpdo { border-color: rgba(52, 211, 153, .6); color: #bbf7d0; }
-.can-pill.both { border-color: rgba(251, 191, 36, .6); color: #fde68a; }
+.can-pill.rpdo { border-color: color-mix(in srgb, var(--blue) 60%, transparent); color: var(--blue); }
+.can-pill.tpdo { border-color: color-mix(in srgb, var(--green) 60%, transparent); color: var(--green); }
+.can-pill.both { border-color: color-mix(in srgb, var(--yellow) 60%, transparent); color: var(--yellow); }
 .can-editor-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -189,9 +189,9 @@
   gap: 10px;
 }
 .can-pdo-card {
-  border: 1px solid rgba(148, 163, 184, 0.20);
-  background: rgba(2, 6, 23, .34);
-  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--fg-dim) 20%, transparent);
+  background: color-mix(in srgb, var(--field) 34%, transparent);
+  border-radius: var(--radius);
   padding: 10px;
   min-width: 0;
 }
@@ -203,13 +203,13 @@
 }
 .can-bytebar span {
   height: 18px;
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  background: rgba(30, 41, 59, .8);
-  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--fg-dim) 24%, transparent);
+  background: var(--bg3);
+  border-radius: var(--radius);
 }
 .can-bytebar span.filled {
-  background: linear-gradient(90deg, rgba(14,165,233,.75), rgba(16,185,129,.75));
-  border-color: rgba(125, 211, 252, .7);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--blue) 75%, transparent), color-mix(in srgb, var(--green) 75%, transparent));
+  border-color: color-mix(in srgb, var(--blue) 70%, transparent);
 }
 .can-map-list {
   display: flex;
@@ -220,12 +220,12 @@
   display: grid;
   grid-template-columns: 74px minmax(0, 1fr) 44px;
   gap: 6px;
-  color: #cbd5e1;
+  color: var(--fg);
   font-size: 12px;
 }
-.can-validation-item.error { border-color: rgba(248, 113, 113, .55); color: #fecaca; }
-.can-validation-item.warning { border-color: rgba(251, 191, 36, .55); color: #fde68a; }
-.can-validation-item.ok { border-color: rgba(52, 211, 153, .55); color: #bbf7d0; }
+.can-validation-item.error { border-color: color-mix(in srgb, var(--red) 55%, transparent); color: var(--red); }
+.can-validation-item.warning { border-color: color-mix(in srgb, var(--yellow) 55%, transparent); color: var(--yellow); }
+.can-validation-item.ok { border-color: color-mix(in srgb, var(--green) 55%, transparent); color: var(--green); }
 .can-json-box {
   min-height: 210px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -239,11 +239,11 @@
   font-size: 12px;
 }
 .can-layout-note {
-  background: rgba(8, 145, 178, .13);
-  border: 1px solid rgba(34, 211, 238, .35);
-  border-radius: 12px;
+  background: color-mix(in srgb, var(--blue) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent);
+  border-radius: var(--radius);
   padding: 10px;
-  color: #dff8ff;
+  color: var(--fg);
   font-size: 12px;
 }
 @media (max-width: 1180px) {
