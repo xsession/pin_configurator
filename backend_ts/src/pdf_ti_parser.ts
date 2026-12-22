@@ -261,7 +261,9 @@ export async function tryParseTiPdfNative(rootDir: string, uploadPath: string, f
   const snapshot = await extractSnapshot(uploadPath, filename);
   if (!snapshot) return null;
   const parsed = parseTiSnapshot(snapshot);
-  if (!parsed || (!parsed.packages.length && Object.keys(parsed.pin_mux).length === 0)) return null;
+  // Without packages no board can be made: let the Python parser read it, it knows more table layouts
+  // (the MSPM0C110x data sheet has one row per signal instead of a PINCM table).
+  if (!parsed || !parsed.packages.length) return null;
 
   const jobId = randomUUID().replace(/-/g, '').slice(0, 12);
   const safeName = sanitizeFilename(filename);

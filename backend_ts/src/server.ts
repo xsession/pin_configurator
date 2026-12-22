@@ -609,6 +609,12 @@ function parseGenerateBody(body: Record<string, unknown>): {
   };
 }
 
+/** The PDF's tables, read once for all the native parsers tried on it (reading takes most of the time). */
+function mcuPdfSnapshotOnce(rootDir: string, uploadPath: string, filename: string): () => ReturnType<typeof extractMcuPdfSnapshot> {
+  let snapshot: ReturnType<typeof extractMcuPdfSnapshot> | undefined;
+  return () => (snapshot ??= extractMcuPdfSnapshot(rootDir, uploadPath, filename));
+}
+
 export function createApp(rootDir = pinConfiguratorRoot()): express.Express {
   const app = express();
   const upload = multer({ dest: uploadsDir(rootDir), limits: { fileSize: MAX_UPLOAD_BYTES } });
@@ -765,7 +771,8 @@ export function createApp(rootDir = pinConfiguratorRoot()): express.Express {
       throw new HttpError(400, "No 'pdf' file in request");
     }
 
-    const nativeResult = await tryParseTiPdfNative(rootDir, pdfFile.path, pdfFile.originalname, async (uploadPath, filename) => await extractMcuPdfSnapshot(rootDir, uploadPath, filename) as TiPdfSnapshot | null);
+    const snapshot = mcuPdfSnapshotOnce(rootDir, pdfFile.path, pdfFile.originalname);
+    const nativeResult = await tryParseTiPdfNative(rootDir, pdfFile.path, pdfFile.originalname, async () => await snapshot() as TiPdfSnapshot | null);
 
     if (nativeResult) {
       for (const file of files) {
@@ -775,7 +782,7 @@ export function createApp(rootDir = pinConfiguratorRoot()): express.Express {
       return;
     }
 
-    const nativeStm32Result = await tryParseStm32PdfNative(rootDir, pdfFile.path, pdfFile.originalname, async (uploadPath, filename) => await extractMcuPdfSnapshot(rootDir, uploadPath, filename) as Stm32PdfSnapshot | null);
+    const nativeStm32Result = await tryParseStm32PdfNative(rootDir, pdfFile.path, pdfFile.originalname, async () => await snapshot() as Stm32PdfSnapshot | null);
 
     if (nativeStm32Result) {
       for (const file of files) {
@@ -785,7 +792,7 @@ export function createApp(rootDir = pinConfiguratorRoot()): express.Express {
       return;
     }
 
-    const nativeGenericResult = await tryParseGenericPdfNative(rootDir, pdfFile.path, pdfFile.originalname, async (uploadPath, filename) => await extractMcuPdfSnapshot(rootDir, uploadPath, filename));
+    const nativeGenericResult = await tryParseGenericPdfNative(rootDir, pdfFile.path, pdfFile.originalname, snapshot);
 
     if (nativeGenericResult) {
       for (const file of files) {
@@ -830,7 +837,8 @@ export function createApp(rootDir = pinConfiguratorRoot()): express.Express {
       throw new HttpError(isUnknownPart || isDownloadFailure ? 404 : 500, message);
     }
 
-    const nativeResult = await tryParseTiPdfNative(rootDir, downloaded.filePath, downloaded.filename, async (uploadPath, filename) => await extractMcuPdfSnapshot(rootDir, uploadPath, filename) as TiPdfSnapshot | null);
+    const snapshot = mcuPdfSnapshotOnce(rootDir, downloaded.filePath, downloaded.filename);
+    const nativeResult = await tryParseTiPdfNative(rootDir, downloaded.filePath, downloaded.filename, async () => await snapshot() as TiPdfSnapshot | null);
     if (nativeResult) {
       res.json({
         ...nativeResult,
@@ -840,7 +848,7 @@ export function createApp(rootDir = pinConfiguratorRoot()): express.Express {
       return;
     }
 
-    const nativeStm32Result = await tryParseStm32PdfNative(rootDir, downloaded.filePath, downloaded.filename, async (uploadPath, filename) => await extractMcuPdfSnapshot(rootDir, uploadPath, filename) as Stm32PdfSnapshot | null);
+    const nativeStm32Result = await tryParseStm32PdfNative(rootDir, downloaded.filePath, downloaded.filename, async () => await snapshot() as Stm32PdfSnapshot | null);
     if (nativeStm32Result) {
       res.json({
         ...nativeStm32Result,
@@ -850,7 +858,7 @@ export function createApp(rootDir = pinConfiguratorRoot()): express.Express {
       return;
     }
 
-    const nativeGenericResult = await tryParseGenericPdfNative(rootDir, downloaded.filePath, downloaded.filename, async (uploadPath, filename) => await extractMcuPdfSnapshot(rootDir, uploadPath, filename));
+    const nativeGenericResult = await tryParseGenericPdfNative(rootDir, downloaded.filePath, downloaded.filename, snapshot);
     if (nativeGenericResult) {
       res.json({
         ...nativeGenericResult,

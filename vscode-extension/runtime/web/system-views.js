@@ -161,10 +161,62 @@
     return out;
   }
 
+  // The images that share one flash. The linker file or the region says which is which; with no word about it, the
+  // image at the lowest address is the bootloader, for it is the one that starts.
+  const ROLES = {
+    boot: { label: "Bootloader", fill: "#cba6f7" },
+    app: { label: "Application", fill: "#a6e3a1" },
+    record: { label: "Image record", fill: "#f9e2af" },
+    params: { label: "Parameters", fill: "#94e2d5" },
+  };
+
+  function roleByName(region) {
+    const said = (text) => {
+      if (/param|nvm|nvs|eeprom|storage|calib|settings/i.test(text)) return "params";
+      if (/meta|commit|record|trailer|header|manifest|signature/i.test(text)) return "record";
+      if (/boot|loader|(^|[_-])bl([_\-.\d]|$)/i.test(text)) return "boot";
+      if (/app|slot|firmware|image/i.test(text)) return "app";
+      return null;
+    };
+    return said(region.name) || said(region.file.split("/").pop());
+  }
+
+  /** The flash of all linker files in one map, or null when the project has a single image. */
+  function flashLayout(spaces) {
+    const seen = new Map();
+    for (const space of spaces) {
+      if (space.page && space.page !== "program space" && space.page !== "PAGE0") continue;
+      for (const r of space.list) {
+        if (regionKind(r.name) === "ram" || r.start >= 0x20000000 && r.start < 0x40000000) continue;
+        const key = `${r.name}|${r.start}|${r.size}`;
+        if (!seen.has(key)) seen.set(key, { ...r, role: roleByName(r) });
+      }
+    }
+    const list = [...seen.values()].sort((a, b) => a.start - b.start || b.size - a.size);
+    const several = new Set(list.map((r) => r.file)).size > 1;
+    if (!list.some((r) => r.role === "boot") && several) {
+      const first = list.find((r) => !r.role || r.role === "app");
+      const other = first && list.find((r) => r.file !== first.file && r.start > first.start);
+      if (other) for (const r of list) if (r.file === first.file && (!r.role || r.role === "app")) r.role = "boot";
+    }
+    if (!list.some((r) => r.role === "boot")) return null;
+    for (const r of list) r.role = r.role || "app";
+    if (!list.some((r) => r.role === "app")) return null;
+    const problems = [];
+    list.forEach((a, i) => list.slice(i + 1).forEach((b) => {
+      const shared = Math.min(a.start + a.size, b.start + b.size) - Math.max(a.start, b.start);
+      if (shared > 0 && a.file !== b.file) {
+        problems.push(`${ROLES[a.role].label} ${a.name} and ${ROLES[b.role].label.toLowerCase()} ${b.name} share ${bytes(shared)} from ${hex(Math.max(a.start, b.start))}: programming one destroys the other.`);
+      }
+    }));
+    return { file: "Flash of the chip", page: "", list, problems };
+  }
+
   function regionKind(name) {
     const n = name.toUpperCase();
-    if (/RAM|DATA|^M[01]$|^L\d|DRAM|SRAM|CCM|DTCM|ITCM|STACK|HEAP|EBSS|ESYSMEM|USB_RAM|^RAM/.test(n)) return "ram";
+    if (/RAM|DATA|^M[01]$|^L\d|DRAM|SRAM|CCM|DTCM|ITCM|STACK|HEAP|EBSS|ESYSMEM|USB_RAM|^RAM/.test(n.replace(/PARAM|PROGRAM/g, ""))) return "ram";
     if (/FLASH|PROGRAM|ROM|BEGIN|BOOT|OTP|CSM|FPUTABLES|IQTABLES|RESET|VECT|IVT|AIVT/.test(n)) return "rom";
+    if (/^APP|SLOT|IMAGE|PARAM|META/.test(n)) return "rom";
     return "other";
   }
   const KIND_FILL = { ram: "#89b4fa", rom: "#fab387", other: "#9399b2" };
@@ -206,6 +258,23 @@
     const redraw = () => memory(container, settings, onChange);
 
     const tags = sectionTags(settings);
+    const layout = flashLayout(spaces);
+    if (layout) {
+      const title = el("div", "sysv-mem-title", "Flash of the chip: bootloader and application");
+      maps.append(title);
+      const names = el("div", "sysv-legend");
+      for (const role of Object.keys(ROLES)) {
+        const parts = layout.list.filter((r) => r.role === role);
+        if (!parts.length) continue;
+        const chip = el("span", "sysv-legend-item");
+        const sw = el("span", "sysv-swatch");
+        sw.style.background = ROLES[role].fill;
+        chip.append(sw, `${ROLES[role].label} ${hex(parts[0].start)}, ${bytes(parts.reduce((sum, r) => sum + r.size, 0))}`);
+        names.append(chip);
+      }
+      maps.append(names);
+      maps.append(drawSpace(layout, redraw, api, onChange));
+    }
     for (const space of spaces) {
       space.tags = tags;
       const title = el("div", "sysv-mem-title", `${space.file.split("/").pop()}${space.page ? ` · ${space.page}` : ""}`);
@@ -217,7 +286,7 @@
     // Details of the selected region
     const region = all.find((r) => r.key === memSelected);
     side.append(regionEditor(region, all, redraw, onChange));
-    side.append(memProblems(spaces));
+    side.append(memProblems(spaces, layout));
     const ramCard = ramFunctionsCard(settings, all, redraw, onChange);
     if (ramCard) side.append(ramCard);
   }
@@ -259,14 +328,14 @@
       const kind = regionKind(r.name);
       const selected = r.key === memSelected;
       const changed = r.origin.value !== r.origin.original || r.length.value !== r.length.original;
-      const g = svg("g", { class: `sysv-mem-block${selected ? " selected" : ""}`, tabindex: 0, role: "button", "aria-label": `${r.name} ${hex(r.start)} ${bytes(r.size)}` }, root);
+      const g = svg("g", { class: `sysv-mem-block${selected ? " selected" : ""}`, tabindex: 0, role: "button", "aria-label": `${r.role ? `${ROLES[r.role].label} ` : ""}${r.name} ${hex(r.start)} ${bytes(r.size)}` }, root);
       svg("rect", {
         x: barX, y: b.y, width: barW, height: b.h, rx: 4,
-        fill: KIND_FILL[kind], "fill-opacity": selected ? 0.95 : 0.7,
+        fill: r.role ? ROLES[r.role].fill : KIND_FILL[kind], "fill-opacity": selected ? 0.95 : 0.7,
         stroke: b.overlap ? "#f38ba8" : selected ? "var(--fg)" : "var(--bg)", "stroke-width": b.overlap || selected ? 2 : 1,
       }, g);
       if (b.overlap) svg("rect", { x: barX, y: b.y, width: barW, height: b.h, rx: 4, fill: "#f38ba8", "fill-opacity": 0.35 }, g);
-      text(g, barX + 10, b.y + Math.min(b.h / 2 + 4, 17), `${r.name}${changed ? " •" : ""}`, { class: "sysv-mem-name" });
+      text(g, barX + 10, b.y + Math.min(b.h / 2 + 4, 17), `${r.role ? `${ROLES[r.role].label} · ` : ""}${r.name}${changed ? " •" : ""}`, { class: "sysv-mem-name" });
       if (b.h >= 38) text(g, barX + 10, b.y + 33, bytes(r.size), { class: "sysv-mem-size" });
       // RAM function sections that load from / run in this region
       const here = (space.tags || []).filter((t) => t.region === r.name && (!t.file || t.file === r.file));
@@ -449,7 +518,7 @@
     const actions = el("div", "sysv-actions");
     const next = all.filter((r) => r.file === region.file && r.page === region.page && r.start > region.start).sort((a, b) => a.start - b.start)[0];
     const end = region.start + region.size;
-    if (next && next.start > end && !region.length.readOnly) {
+    if (next && next.start > end && regionKind(next.name) === kind && !region.length.readOnly) {
       const grow = el("button", "btn", `Grow into the ${bytes(next.start - end)} gap`);
       grow.type = "button";
       grow.addEventListener("click", () => { region.length.value = formatLike(region.length.original || region.length.value, next.start - region.start); onChange(); redraw(); });
@@ -472,7 +541,7 @@
     return box;
   }
 
-  function memProblems(spaces) {
+  function memProblems(spaces, layout) {
     const box = el("div", "sysv-card");
     box.append(el("h4", "", "Checks"));
     const list = el("ul", "sysv-checks");
@@ -493,7 +562,9 @@
     for (const r of spaces.flatMap((s) => s.list)) {
       if (r.size <= 0) { list.append(el("li", "bad", `${r.name}: length is 0`)); count++; }
     }
-    if (!count) list.append(el("li", "good", "No overlapping regions."));
+    // two regions of one file that overlap are listed above already
+    for (const problem of layout?.problems || []) { list.append(el("li", "bad", problem)); count++; }
+    if (!count) list.append(el("li", "good", layout ? "No overlapping regions; bootloader and application are apart." : "No overlapping regions."));
     box.append(list);
     box.append(el("p", "sysv-dim", "Drag a block's bottom handle to resize it, or type the values. Regions the chip has in silicon (flash, RAM sizes) are not checked: keep them inside the part's memory."));
     return box;
@@ -851,5 +922,5 @@
     container.append(list);
   }
 
-  window.SystemViews = { memory, clock, parseNum, formatLike };
+  window.SystemViews = { memory, clock, parseNum, formatLike, memoryRegions, flashLayout };
 })();

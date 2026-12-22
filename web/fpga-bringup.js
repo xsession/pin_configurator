@@ -175,7 +175,7 @@
       return;
     }
     if (operation === "program_flash") {
-      const confirmed = window.confirm("Program nonvolatile FPGA configuration memory now? Confirm the detected FPGA, flash device, image, and configuration mode before continuing.");
+      const confirmed = await window.askSure("Program nonvolatile FPGA configuration memory now?\nConfirm the detected FPGA, flash device, image, and configuration mode before continuing.", "Program", true);
       if (!confirmed) return;
     }
     const config = collectConfig({ operation, confirm_destructive: operation === "program_flash" });

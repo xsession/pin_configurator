@@ -279,3 +279,50 @@ class TestGenericFamilyTables:
         assert [pkg.name for pkg in packages] == ["PACKAGE4", "SAMC21J"]
         assert packages[0].pin_count == 4
         assert packages[1].pin_count == 6
+
+
+def test_ti_iomux_table_layout_mspm0c110x():
+    """Newer MSPM0 data sheets: one row per signal, package codes as columns, PINCM in the pin cell."""
+    from pdf_parser import _ti_iomux_tables
+
+    head = ['DGS20\nPIN', 'RUK\nPIN', 'YCJ\nPIN', 'PIN NAME/\nIOMUX REG/\nIOMUX ADDR', 'SIGNAL\nNAME', 'IOMUX\nPF', 'SIGNAL\nTYPE', 'BUFFER\nTYPE']
+    rows = [head,
+            ['5', '3', 'B2', 'NRST', 'NRST', '(Non-IOMUX 1) 0', 'RESET', 'RESET'],
+            ['15', '13', 'D1', 'PA19\nPINCM20\n0x4042804C', 'PA19', '1', 'IO', 'SDIO'],
+            [None, None, None, None, 'SWDIO', '2', 'IO', None],
+            [None, None, None, None, 'TIMA0_C2N', '5', 'IO', None],
+            ['1', '19', '', 'PA26\nPINCM27\n0x40428068', 'PA26', '1', 'IO', 'SDIO'],
+            [None, None, None, None, 'UART0_RX', '3', 'IO', None],
+            [None, None, None, None, 'ADC0_1', '(Non-IOMUX 1) 0', 'A', None]]
+
+    class Page:
+        def extract_tables(self):
+            return [rows]
+
+    class Pdf:
+        pages = [Page()]
+
+    texts = ['Table 6-2. Pin Attributes\nDGS20 (VSSOP, 20)\nRUK (WQFN, 20)\nYCJ (DSBGA, 8)']
+    packages, mux = _ti_iomux_tables(Pdf(), texts)
+    by = {p.name: p for p in packages}
+    assert set(by) == {'VSSOP-20', 'WQFN-20', 'DSBGA-8'}
+    assert [(p.number, p.name) for p in by['WQFN-20'].pins] == [(3, 'NRST'), (13, 'PA19'), (19, 'PA26')]
+    assert (401, 'PA19') in [(p.number, p.name) for p in by['DSBGA-8'].pins]
+    names = {(e.function_name, e.function_id, e.pincm) for e in mux['PA19']}
+    assert ('DEBUGSS_SWDIO', 2, 20) in names and ('TIMA0_CCP2_CMPL', 5, 20) in names and ('GPIOA19', 1, 20) in names
+    uart = next(e for e in mux['PA26'] if e.function_name == 'UART0_RX')
+    assert (uart.peripheral, uart.signal, uart.direction) == ('uart0', 'rx', 'in')
+    assert next(e for e in mux['PA26'] if e.function_name == 'ADC0_1').direction == 'analog'
+
+
+def test_ti_mspm0_part_number_and_sizes_follow_the_file_name():
+    """One data sheet covers several parts; the summary used to say 'MSPM0C1' with the larger part's flash."""
+    from pdf_parser import DeviceSummary, _ti_mspm0_part
+
+    texts = ['MSPM0C1104, MSPM0C1103 Mixed-Signal Microcontrollers',
+             'MSPM0C1104SRUKR 16/ 1 20 WQFN\nMSPM0C1103SRUKR 8 / 1 [3mm × 3mm]\nMSPM0C1104SDYYR 16 /1 16 SOT']
+    for path, soc, flash in (('/up/ab12_mspm0c1103.pdf', 'MSPM0C1103', 8), ('C:\\x\\slasf90.pdf', 'MSPM0C1104', 16),
+                             ('/up/mspm0g3507.pdf', 'MSPM0C1104', 16)):
+        device = DeviceSummary(soc='MSPM0C1', vendor='ti', flash_size_kb=16, sram_size_kb=1)
+        _ti_mspm0_part(device, texts, path)
+        assert (device.soc, device.flash_size_kb, device.sram_size_kb) == (soc, flash, 1)

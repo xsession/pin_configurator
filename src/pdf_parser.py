@@ -761,6 +761,79 @@ def _ti_find_pincm(pdf: pdfplumber.PDF, texts: list[str]) -> list[list[list[str]
     return tables
 
 
+def _ti_iomux_tables(pdf: pdfplumber.PDF, texts: list[str]) -> tuple[list[PackageInfo], dict[str, list[PinMuxEntry]]]:
+    """Newer MSPM0 data sheets (MSPM0C110x, 2023 on): "Pin Attributes" with one row per signal.
+
+    Columns: one per package, headed by TI's package code ("RUK PIN", "DGS20 PIN"), then "PIN NAME/IOMUX REG/
+    IOMUX ADDR" (``PA0\nPINCM1\n0x40428000``), "SIGNAL NAME", "IOMUX PF" and the types. A pin's first row has its
+    package pin numbers and name; the rows below it (empty pin cells) are its other functions. The packages are
+    named as SysConfig names them (WQFN-20) from the data sheet's "RUK (WQFN, 20)" list.
+    """
+    joined = "\n".join(texts)
+    kinds = {m.group(1).upper(): (m.group(2).upper(), int(m.group(3)))
+             for m in re.finditer(r'\b([A-Z]{2,4}\d{0,2})\s*\(\s*([A-Z]+)\s*,\s*(\d+)\s*\)', joined)}
+    pages = _pages_matching(texts, re.compile(r'Pin\s*Attributes|IOMUX', re.I))
+    by_code: dict[str, dict[int, PackagePin]] = {}
+    mux: dict[str, list[PinMuxEntry]] = {}
+    clean = lambda c: re.sub(r'\s+', ' ', str(c or '')).strip()
+    for idx in pages:
+        for tbl in pdf.pages[idx].extract_tables():
+            if not tbl or len(tbl) < 2:
+                continue
+            head = [clean(c).upper() for c in tbl[0]]
+            name_col = next((i for i, h in enumerate(head) if 'PIN NAME' in h and 'IOMUX' in h), -1)
+            signal_col = next((i for i, h in enumerate(head) if h.startswith('SIGNAL NAME')), -1)
+            pf_col = next((i for i, h in enumerate(head) if 'PF' in h.split()), -1)
+            if min(name_col, signal_col, pf_col) < 0:
+                continue
+            pkg_cols = {m.group(1): i for i, h in enumerate(head) if (m := re.match(r'^([A-Z]{2,4}\d{0,2}) PIN$', h))}
+            pin = ''
+            pincm = -1
+            for row in tbl[1:]:
+                cells = list(row) + [None] * (len(head) - len(row))
+                first = str(cells[name_col] or '').strip()
+                if first:
+                    pin = re.sub(r'\s+', '', first.split('\n')[0]).upper()
+                    cm = re.search(r'PINCM\s*(\d+)', first, re.I)
+                    pincm = int(cm.group(1)) if cm else -1
+                    port, gnum = _port_gpio(pin)
+                    for code, col in pkg_cols.items():
+                        number = clean(cells[col])
+                        ball = re.match(r'^([A-Z])(\d+)$', number)
+                        if ball:
+                            n = (ord(ball.group(1)) - 64) * 100 + int(ball.group(2))
+                        elif number.isdigit():
+                            n = int(number)
+                        else:
+                            continue
+                        by_code.setdefault(code, {}).setdefault(n, PackagePin(n, pin, port, gnum, _classify(pin)))
+                if not pin or not _RE_TI_PIN.match(pin):
+                    continue
+                signal = clean(cells[signal_col]).upper()
+                pf = re.findall(r'\d+', clean(cells[pf_col]))
+                if not signal or not pf:
+                    continue
+                fid = int(pf[-1])
+                port, gnum = _port_gpio(pin)
+                if signal == pin:
+                    entry = PinMuxEntry(pin, pincm, fid, f"GPIO{port}{gnum}", f"gpio{port.lower()}", str(gnum), "io")
+                else:
+                    # SysConfig's names (what projects and mspm0_pinmux.json use): SWDIO -> DEBUGSS_SWDIO,
+                    # TIMA0_C2 -> TIMA0_CCP2, TIMA0_C2N -> TIMA0_CCP2_CMPL
+                    signal = re.sub(r'^(SWCLK|SWDIO)$', r'DEBUGSS_\1', signal)
+                    signal = re.sub(r'^(TIM[AG]\d+)_C(\d+)(N?)$', lambda m: f"{m.group(1)}_CCP{m.group(2)}{'_CMPL' if m.group(3) else ''}", signal)
+                    p, s2 = _norm_periph(signal)
+                    analog = 'NON-IOMUX' in clean(cells[pf_col]).upper()
+                    entry = PinMuxEntry(pin, pincm, fid, signal.replace('.', '_'), p, s2, 'analog' if analog else _guess_dir(signal, s2))
+                if not any(e.function_name == entry.function_name and e.function_id == entry.function_id for e in mux.get(pin, [])):
+                    mux.setdefault(pin, []).append(entry)
+    packages = []
+    for code, pins in by_code.items():
+        kind, count = kinds.get(code, (code, len(pins)))
+        packages.append(PackageInfo(f"{kind}-{count}", count, sorted(pins.values(), key=lambda x: x.number)))
+    return packages, mux
+
+
 def _ti_parse_pincm(tables: list[list[list[str]]]) -> dict[str, list[PinMuxEntry]]:
     result: dict[str, list[PinMuxEntry]] = {}
     for tbl in tables:
@@ -1504,13 +1577,36 @@ def _c2000_parse_tables(tables: list[list[list[object]]]) -> tuple[list[PackageI
     return packages, mux
 
 
-def _parse_ti(pdf: pdfplumber.PDF, texts: list[str]) -> DatasheetInfo:
+def _ti_mspm0_part(device: DeviceSummary, texts: list[str], pdf_path: str = "") -> None:
+    """The full part number and its own memory sizes. One data sheet covers several parts (MSPM0C1104 and
+    MSPM0C1103): the one the file is named after counts, else the first one in the text. The sizes come from the
+    device comparison table (``MSPM0C1103SRUKR 8 / 1``)."""
+    front = "\n".join(texts[:12])
+    parts = list(dict.fromkeys(m.upper() for m in _RE_TI_SOC.findall(front)))
+    if not parts:
+        return
+    # the upload's name: only its last path component, and only a part this data sheet is about
+    named = [m.upper() for m in _RE_TI_SOC.findall(re.split(r"[\\/]", pdf_path)[-1])]
+    device.soc = next((n for n in named if n in parts), parts[0])
+    sizes = re.findall(rf"{device.soc}\w*\s+(\d+)\s*/\s*(\d+)\b", front, re.I)
+    if sizes:
+        flash, sram = max(set(sizes), key=sizes.count)
+        device.flash_size_kb, device.sram_size_kb = int(flash), int(sram)
+
+
+def _parse_ti(pdf: pdfplumber.PDF, texts: list[str], pdf_path: str = "") -> DatasheetInfo:
     info = DatasheetInfo(device=_extract_summary(texts, "ti"))
+    _ti_mspm0_part(info.device, texts, pdf_path)
     if re.search(r'TMS320F28|\bC28x\b', "\n".join(texts[:6])):
         info.packages, info.pin_mux = _ti_c2000_signal_tables(pdf, texts)
         if info.packages:
             log.info("TI C2000: %s  pins=%d  pkgs=%d", info.device.soc, len(info.pin_mux), len(info.packages))
             return info
+    packages, pin_mux = _ti_iomux_tables(pdf, texts)   # the newer one-row-per-signal layout (MSPM0C110x)
+    if pin_mux:
+        info.packages, info.pin_mux = packages, pin_mux
+        log.info("TI (IOMUX table): %s  pins=%d  pkgs=%d", info.device.soc, len(info.pin_mux), len(info.packages))
+        return info
     pincm = _ti_find_pincm(pdf, texts)
     info.pin_mux = _ti_parse_pincm(pincm) if pincm else _ti_text_fallback_mux(texts)
     raw = _ti_find_packages(pdf, texts)
@@ -1615,7 +1711,7 @@ def parse_datasheet(pdf_path: str, verbose: bool = False) -> DatasheetInfo:
         log.info("Extracted text from %d pages", len(texts))
 
         if vendor == "ti":
-            return _parse_ti(pdf, texts)
+            return _parse_ti(pdf, texts, pdf_path)
         if vendor in _STM32_LIKE:
             return _parse_stm32_like(pdf, texts, vendor)
 

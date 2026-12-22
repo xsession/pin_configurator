@@ -139,6 +139,11 @@ def _handle_parse_pdf(payload: dict) -> tuple[int, dict]:
       final_path.unlink(missing_ok=True)
       return 500, {'error': f'PDF parsing failed: {exc}'}
 
+    validation_error = server_module._validate_package_manager_parse(info)
+    if validation_error:
+        final_path.unlink(missing_ok=True)
+        return 422, {'error': validation_error}
+
     server_module._PARSED_JOBS[job_id] = {
         'filename': safe_name,
         'upload_path': str(final_path),
@@ -198,12 +203,16 @@ def _handle_extract_mcu_pdf_snapshot(payload: dict) -> tuple[int, dict]:
             vendor = _detect_vendor(texts)
             pincm_tables = _ti_find_pincm(pdf, texts)
             package_rows = _ti_find_packages(pdf, texts)
-            stm32_af_tables = _stm32_find_af_tables(pdf, texts)
-            stm32_pindef_tables = _stm32_find_pindef(pdf, texts)
+            # only the TI parser reads a TI data sheet: no need to look for the other vendors' tables
+            stm32_af_tables = [] if vendor == 'ti' else _stm32_find_af_tables(pdf, texts)
+            stm32_pindef_tables = [] if vendor == 'ti' else _stm32_find_pindef(pdf, texts)
             generic_pinmux_tables: list[list[list[str]]] = []
             generic_package_pages: list[dict[str, object]] = []
 
             for idx, text in enumerate(texts):
+                if vendor == 'ti' or not (_GENERIC_PINMUX_PATTERN.search(text) or
+                                          _GENERIC_PACKAGE_PATTERN.search(text)):
+                    continue
                 try:
                     page_tables = pdf.pages[idx].extract_tables()
                 except Exception:

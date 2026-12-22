@@ -5885,6 +5885,8 @@ function renderPeripherals() {
         renderChip();
       });
 
+      row.addEventListener("contextmenu", (event) => peripheralMenu(event, p, row));
+
       const toggle = row.querySelector(".periph-toggle");
       toggle.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -6290,8 +6292,12 @@ function renderPinSummaryOverlay() {
   const rows = pinSummaryRows();
   pinSummaryCount.textContent = `${rows.length} configured ${rows.length === 1 ? "pin" : "pins"}`;
   syncPinSummaryCollapsed(rows.length);
+  pinSummaryBody.oncontextmenu = (event) => {
+    const row = event.target.closest("tr[data-pin]");
+    if (row) pinMenu(event, Number(row.dataset.pin));
+  };
   pinSummaryBody.innerHTML = rows.map((row) => `
-    <tr>
+    <tr data-pin="${row.pinNumber}">
       <td>${escapeHtml(row.pinLabel)}</td>
       <td>${escapeHtml(row.signal)}</td>
       <td>${escapeHtml(row.customName || "-")}</td>
@@ -6952,6 +6958,7 @@ function renderChip() {
       const pinNum = parseInt(el.dataset.pin);
       selectPin(pinNum);
     });
+    el.addEventListener("contextmenu", (event) => pinMenu(event, parseInt(el.dataset.pin)));
   });
 
   if (chipZoomMode === "fit") {
@@ -7283,6 +7290,70 @@ function updatePinVisuals() {
 }
 
 // ── Pin selection & config panel ─────────────────────────────────────
+
+/** Changes one pin and shows it: `change` gets the pin's state and may replace it (null: back to its default). */
+function changePin(pinNum, change) {
+  const before = pinStates[pinNum] || { af: null, props: {} };
+  const next = change({ ...before, props: { ...(before.props || {}) } });
+  if (!next || (!next.af && !pinCustomName(next) && !Object.values(next.props).some(Boolean))) delete pinStates[pinNum];
+  else pinStates[pinNum] = next;
+  if (next?.af && !periphStates[next.af.peripheral]) periphStates[next.af.peripheral] = true;
+  selectedPin = pinNum;
+  renderPeripherals();
+  renderChip();
+  renderConfigPanel();
+  interruptRefreshIfVisible();
+}
+
+/** What the right mouse button offers on a pin, in the drawing and in the summary. */
+function pinMenu(event, pinNum) {
+  const pin = boardData?.pins?.find((entry) => entry.number === pinNum);
+  if (!pin) return;
+  selectPin(pinNum);
+  const state = pinStates[pin.number] || {};
+  const props = state.props || {};
+  const rename = { label: "Name this pin…", run: () => { const input = document.getElementById("pinCustomName"); input?.focus(); input?.select(); } };
+  const copy = contextMenu.copyItem("Copy pin name", pin.name);
+  const heading = `${pinDisplayName(pin)} · pin ${pin.number}`;
+  if (pin.kind !== "io") return contextMenu.open(event, [heading, rename, copy]);
+  const property = (key, label, other) => ({
+    label: `${props[key] ? "✓ " : ""}${label}`,
+    run: () => changePin(pin.number, (next) => { next.props[key] = !props[key]; if (other && next.props[key]) next.props[other] = false; return next; }),
+  });
+  contextMenu.open(event, [
+    heading,
+    ...pin.alt_functions.map((af) => {
+      const active = state.af && state.af.function_id === af.function_id && state.af.name === af.name;
+      return { label: `${active ? "✓ " : ""}${af.name}`, keys: af.direction, run: () => changePin(pin.number, (next) => ({ ...next, af: active ? null : af })) };
+    }),
+    null,
+    property("bias_pull_up", "Pull-up", "bias_pull_down"),
+    property("bias_pull_down", "Pull-down", "bias_pull_up"),
+    property("drive_open_drain", "Open-drain"),
+    property("input_enable", "Input enable"),
+    null,
+    rename,
+    copy,
+    { label: "Reset to default", off: !pinStates[pin.number], run: () => changePin(pin.number, () => null) },
+  ]);
+}
+
+/** What it offers on a peripheral of the list. */
+function peripheralMenu(event, p, row) {
+  const pins = Object.entries(pinStates).filter(([, state]) => state?.af?.peripheral === p.name).map(([number]) => Number(number));
+  const names = pins.map((number) => boardData.pins.find((pin) => pin.number === number)?.name || number);
+  contextMenu.open(event, [
+    p.display,
+    { label: periphStates[p.name] ? "Switch off" : "Switch on", run: () => row.querySelector(".periph-toggle").click() },
+    { label: highlightedPeripheral === p.name && !highlightedPeripheralSignal ? "Stop showing its pins" : "Show its pins on the chip", run: () => row.click() },
+    { label: `Free its pins (${pins.length})`, off: !pins.length, title: names.join(", "), run: () => {
+      pins.forEach((number) => delete pinStates[number]);
+      renderPeripherals(); renderChip(); renderConfigPanel(); interruptRefreshIfVisible();
+      toast(`Freed ${names.join(", ")}`);
+    } },
+    contextMenu.copyItem("Copy name", p.name),
+  ]);
+}
 
 function selectPin(pinNum) {
   selectedPin = pinNum;
