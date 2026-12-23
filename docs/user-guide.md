@@ -241,5 +241,6 @@ The format is described in the [reference](reference.md#the-project-file-zpinpro
 
 Pin Configurator is an independent project and needs nothing from embeddyn. The embeddyn Lab shows it in its
 **Pins** workspace: the Lab starts the server on a free port and frames the page, which then takes the Lab's
-theme. In the board builder, **In the Lab** (shown only there) makes the drawing a board of the Lab and keeps
+theme. In the board builder, **Generate embeddyn board** makes the drawing a board of the Lab (in a window of its own
+too, where a Lab that runs finds it by itself; **…and place it**, in the Lab, also puts it on the schematic) and keeps
 the two in step.

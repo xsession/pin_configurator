@@ -3,7 +3,9 @@
 //   {type: 'embeddyn:open-plan', project | board, pin, tab}         pin: the package pin number to select; tab: a workspace
 //   {type: 'pinconfig:saved' | 'pinconfig:opened', project, board}  sent to the page around
 //   {type: 'pinconfig:ready'}                                       the page listens now
-//   {type: 'pinconfig:to-lab', project, document, part}             make or update the Lab's board; part: design its screens
+//   {type: 'pinconfig:to-lab', project, document, part, place}      make or update the Lab's board; part: design its screens;
+//                                                                   place: put it on the open schematic
+// In a window of its own there is no page around: the server makes the board (/api/embeddyn/board), a Lab that runs sees it.
 // Keep in step: what is changed here is written into the open project file, and a file that another program changed is
 // read again. Work that is not saved is never dropped without asking.
 (() => {
@@ -55,11 +57,19 @@
   }
 
   /** The board as a board of the Lab. ``part``: a display on it, whose screens are to be designed. */
-  window.toLab = async ({ part = "" } = {}) => {
+  window.toLab = async ({ part = "", place = false } = {}) => {
     if (loadedProjectExtras?.path && window.pinsUnsaved() && await window.saveOpenProject() === "changed") return;
     const document_ = { version: 3, board_id: boardSelect.value || boardData.board, soc: boardData.soc, package: boardData.package, pin_states: serializePinStates(), periph_states: { ...periphStates }, external_device_states: { ...externalDeviceStates }, builder: window.BoardBuilder.document() };
     sent = now();                                      // the Lab answers with a file that holds just this
-    tell("pinconfig:to-lab", { project: loadedProjectExtras?.path || "", document: document_, part });
+    if (framed) return tell("pinconfig:to-lab", { project: loadedProjectExtras?.path || "", document: document_, part, place });
+    const button = document.getElementById("bbLab"), text = button.textContent;
+    button.disabled = true; button.textContent = "Generating…";
+    try {
+      const done = await fetch("/api/embeddyn/board", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: loadedProjectExtras?.path || "", document: document_ }) }).then((r) => r.json());
+      if (!done.ok) return toast(`embeddyn board: ${done.error || "it could not be made"}`);
+      if (!loadedProjectExtras?.path && done.plan) await locked(() => loadProjectFile(done.plan, { quiet: true }));      // it has a file now
+      toast(`${done.name} is ${done.made ? "a board of embeddyn now: in the Lab, Add component, Dev boards" : "up to date in embeddyn"}${done.notes?.length ? `. ${done.notes.join(" ")}` : ""}`);
+    } catch (error) { toast(`embeddyn board: ${error.message}`); } finally { button.disabled = false; button.textContent = text; }
   };
 
   // -- keep in step ---------------------------------------------------------

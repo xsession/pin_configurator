@@ -792,6 +792,43 @@ def _project_stamp(path: pathlib.Path) -> str:
     return f"{state.st_mtime_ns}-{state.st_size}"
 
 
+def _embeddyn_home() -> pathlib.Path | None:
+    """The embeddyn checkout this configurator belongs to: EMBEDDYN_HOME, or a folder above (it is a submodule there)."""
+    named = os.environ.get("EMBEDDYN_HOME")
+    for folder in ([pathlib.Path(named).expanduser()] if named else []) + list(pathlib.Path(__file__).resolve().parents):
+        if (folder / "embeddyn" / "mechatronics" / "gui" / "boardlink.py").is_file():
+            return folder
+    return None
+
+
+@app.route("/api/embeddyn/board", methods=["POST"])
+def embeddyn_board():
+    """The board builder's drawing as a board of embeddyn, for the page outside the Lab ({document, path})."""
+    import subprocess
+
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload.get("document"), dict):
+        return jsonify({"ok": False, "error": "no board was sent"}), 400
+    home = _embeddyn_home()
+    venv = home / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python") if home else None
+    pythons = [os.environ.get("EMBEDDYN_PYTHON"), sys.executable, str(venv) if venv and venv.is_file() else None]
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, [str(home) if home else "", os.environ.get("PYTHONPATH")]))}
+    body = json.dumps({"document": payload["document"], "path": str(payload.get("path") or "")})
+    said = ""
+    for python in dict.fromkeys(filter(None, pythons)):
+        try:
+            run = subprocess.run([python, "-m", "embeddyn.mechatronics.gui.boardlink"], input=body, capture_output=True, text=True,
+                                 encoding="utf-8", env=env, timeout=180)
+            return jsonify(json.loads(run.stdout))
+        except (OSError, subprocess.TimeoutExpired) as error:
+            said = str(error)
+        except ValueError:                                  # this Python cannot run embeddyn: the next one may
+            said = (run.stderr.strip().splitlines() or ["no answer"])[-1]
+    log.warning("embeddyn board: %s", said)
+    return jsonify({"ok": False, "error": f"embeddyn did not answer ({said}). Set EMBEDDYN_HOME to its folder." if home is None
+                    else f"embeddyn did not answer ({said})"}), 502
+
+
 @app.route("/api/project-file/stamp", methods=["POST"])
 def project_file_stamp():
     """Whether a project file changed: {"file_path": ...} -> {"stamp": ...}."""
