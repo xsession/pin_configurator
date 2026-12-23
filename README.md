@@ -40,6 +40,15 @@ State machines (CHSM) and display screens (LVGL) are designed in the embeddyn La
 this tool no longer has its own editors for them. Project files that hold an old `chsm_workspace` or `lvgl_layout`
 keep it when saved.
 
+## Documentation
+
+| Page | What it holds |
+|---|---|
+| [Getting started](docs/getting-started.md) | install, start, and a first pin plan step by step |
+| [User guide](docs/user-guide.md) | the screen and every workspace |
+| [Reference](docs/reference.md) | command line, environment variables, file formats, HTTP API |
+| [Troubleshooting](docs/troubleshooting.md) | the messages you can meet and what to do |
+
 ## Requirements
 
 - Python 3.10 or newer
@@ -110,12 +119,12 @@ pip install -e '.[dev]'
 python run.py
 ```
 
-Open the URL printed by the launcher. The default Flask development URL is normally `http://127.0.0.1:5100/app`.
+Open the URL printed by the launcher. With `python run.py` it is `http://127.0.0.1:5100/`.
 
 On Linux and macOS, `./start.sh` does the same as `start.bat` below: it creates `.venv`, installs the requirements, asks once for the Zephyr paths (kept in `.pin_configurator_zephyr_env.sh`; `./start.sh --reset-zephyr` asks again) and opens the browser.
 
 ```bash
-./start.sh
+./start.sh                        # http://127.0.0.1:4124, opens the browser
 ./start.sh --port 5100 --no-open
 ```
 

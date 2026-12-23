@@ -7,6 +7,13 @@ This tree merges the live upstream repository layout with the repaired multi-tar
 - `reports/` - review, verification, UI/UX, and completion reports
 - Frontend architecture and phase documents remain at this level.
 
+## User documentation
+
+- [Getting started](getting-started.md) - install, start, and a first pin plan step by step
+- [User guide](user-guide.md) - the screen and every workspace
+- [Reference](reference.md) - command line, environment variables, file formats, HTTP API
+- [Troubleshooting](troubleshooting.md) - the messages you can meet and what to do
+
 ## Latest review reports
 
 - [FPGA bring-up/configure integration](reports/FPGA_BRINGUP_CONFIGURE.md)
