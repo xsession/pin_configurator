@@ -57,8 +57,7 @@ def test_pin_summary_is_collapsible_and_file_actions_are_unambiguous():
 
 
 def test_dense_editor_breakpoints_preserve_working_columns():
-    assert '@media (min-width: 901px) and (max-width: 1280px)' in INDEX
-    assert 'grid-template-columns: 300px minmax(0, 1fr);' in INDEX
+    assert '.board-editor { grid-template-columns: 1fr; grid-template-rows: 180px minmax(0, 1fr); }' in LOOK
     assert '@media (min-width: 1041px) and (max-width: 1400px)' in INDEX
     assert 'grid-template-columns: 220px minmax(0, 1fr) 260px;' in INDEX
     assert '.proto-editor-form { grid-template-columns: 1fr; }' in INDEX
@@ -112,7 +111,7 @@ def test_the_page_opens_on_the_pins_and_every_workspace_has_an_address():
     assert '<div class="tab-content active" data-app-content="configurator">' in INDEX
     assert INDEX.count('class="tab-content active"') == 1
     pages = re.findall(r'data-app-content="([\w-]+)"', INDEX[INDEX.index("<main"):])
-    assert len(pages) == 15
+    assert len(pages) == 16
     for page in pages:                               # in the bar, in the list of narrow windows, and with a title
         assert INDEX.count(f'data-app-tab="{page}"') == 1, page
         assert INDEX.count(f'<option value="{page}">') == 1, page

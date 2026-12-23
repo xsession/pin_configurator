@@ -22,6 +22,7 @@ import pathlib
 import datetime as dt
 import sys
 import threading
+import time
 import base64
 import io
 import re
@@ -46,7 +47,7 @@ from src.board_registry_runtime import load_boards, reload_boards
 BOARDS = load_boards()
 from src.config_merge import merge_prj_conf
 from src.demo_app_generator import materialize_demo_app
-from src.dts_generator import ExternalDeviceConfig, PinAssignment, PeripheralConfig, generate
+from src.dts_generator import ExternalDeviceConfig, PinAssignment, PeripheralConfig, generate, pixels, text_map
 from src.ti_sysconfig import with_board_options
 from src.file_utils import atomic_write_text
 from src.runtime_paths import app_version, boards_dir as _boards_dir, data_dir as _data_dir
@@ -597,6 +598,10 @@ def generate_overlay():
             required_signals=[str(signal) for signal in device.get("required_signals", [])],
             frameworks=[str(framework) for framework in device.get("frameworks", [])],
             notes=str(device.get("notes", "")),
+            wires=text_map(device.get("wires")),
+            gpio_properties=text_map(device.get("gpio_properties")),
+            width=pixels(device.get("width")),
+            height=pixels(device.get("height")),
         )
         for device in body.get("external_devices", [])
         if isinstance(device, dict) and str(device.get("id", "")).strip()
@@ -769,11 +774,132 @@ def project_file_save():
     # Ensure parent directory exists
     fp.parent.mkdir(parents=True, exist_ok=True)
 
+    # "expect": the stamp this page read or wrote last. Another program (the embeddyn Lab, git) wrote since: nothing is lost
+    if "expect" in body and str(body["expect"]) != _project_stamp(fp):
+        return jsonify({"error": "The file was changed by another program.", "changed": True}), 409
     project = build_project_document(body)
+    atomic_write_text(fp, json.dumps(project, indent=2) + "\n")
 
-    fp.write_text(json.dumps(project, indent=2), encoding="utf-8")
+    return jsonify({"saved": True, "file_path": str(fp), "stamp": _project_stamp(fp)})
 
-    return jsonify({"saved": True, "file_path": str(fp)})
+
+def _project_stamp(path: pathlib.Path) -> str:
+    """Tells one state of a project file from the next; "" when there is none."""
+    try:
+        state = path.stat()
+    except OSError:
+        return ""
+    return f"{state.st_mtime_ns}-{state.st_size}"
+
+
+@app.route("/api/project-file/stamp", methods=["POST"])
+def project_file_stamp():
+    """Whether a project file changed: {"file_path": ...} -> {"stamp": ...}."""
+    body = request.get_json(force=True)
+    return jsonify({"stamp": _project_stamp(pathlib.Path(str(body.get("file_path") or "").strip()))})
+
+
+# KiCad schematics for the board builder: web/kicad.js reads and edits them, here they only come and go as text.
+def _kicad_file(path: str) -> pathlib.Path:
+    file = pathlib.Path(str(path)).expanduser()
+    if file.suffix.lower() != ".kicad_sch" or not file.is_absolute():
+        raise ValueError(f"{path}: only KiCad schematics (.kicad_sch) with their whole path")
+    return file
+
+
+def _kicad_open(file: pathlib.Path) -> bool:
+    """KiCad 7 and later put a lock beside a file they have open."""
+    return (file.parent / f"~{file.name}.lck").exists()
+
+
+FPGA_DESIGN_FILES = (".ohdl.json", ".qsf", ".sdc", ".xdc", ".pcf", ".lpf", ".ucf", ".cst", ".pdc", ".v", ".sv", ".vhd", ".vhdl")
+
+
+@app.route("/api/fpga/design/read", methods=["POST"])
+def fpga_design_read():
+    """The text of a project of openhdl_designer, a constraint file or a source file, for the FPGA pins workspace."""
+    file = pathlib.Path(str(request.get_json(force=True).get("path") or "")).expanduser()
+    if not file.name.lower().endswith(FPGA_DESIGN_FILES) or not file.is_absolute():
+        return jsonify({"error": "Choose a project.ohdl.json, a constraint file or an HDL file"}), 400
+    if not file.is_file():
+        return jsonify({"error": f"File not found: {file}"}), 404
+    return jsonify({"path": str(file), "text": file.read_text(encoding="utf-8", errors="replace"), "stamp": _project_stamp(file)})
+
+
+@app.route("/api/fpga/design/write", methods=["POST"])
+def fpga_design_write():
+    """Puts the constraints into a project of openhdl_designer; the rest of the project stays as it is."""
+    body = request.get_json(force=True)
+    file, constraints = pathlib.Path(str(body.get("path") or "")).expanduser(), body.get("constraints")
+    if not file.name.lower().endswith(".ohdl.json") or not file.is_absolute() or not isinstance(constraints, dict):
+        return jsonify({"error": "Only a project.ohdl.json is written"}), 400
+    if not file.is_file() or _project_stamp(file) != body.get("stamp"):
+        return jsonify({"error": f"{file.name} was changed since it was opened here.", "changed": True}), 409
+    try:
+        project = json.loads(file.read_text(encoding="utf-8"))
+        project.update(constraints=constraints, revision=int(project.get("revision") or 0) + 1)
+        fresh = file.with_name(file.name + ".new")
+        fresh.write_text(json.dumps(project, indent=2, ensure_ascii=False), encoding="utf-8")
+        os.replace(fresh, file)
+    except (OSError, ValueError) as error:
+        return jsonify({"error": f"Not written: {error}"}), 500
+    return jsonify({"stamp": _project_stamp(file)})
+
+
+@app.route("/api/kicad/read", methods=["POST"])
+def kicad_read():
+    files, missing = {}, []
+    try:
+        for path in (request.get_json(force=True).get("paths") or [])[:200]:
+            file = _kicad_file(path)
+            if file.is_file():
+                files[path] = {"text": file.read_bytes().decode("utf-8"), "stamp": _project_stamp(file), "open": _kicad_open(file)}
+            else:
+                missing.append(path)
+    except (ValueError, OSError) as error:
+        return jsonify({"error": str(error)}), 400
+    return jsonify({"files": files, "missing": missing})
+
+
+@app.route("/api/kicad/stamps", methods=["POST"])
+def kicad_stamps():
+    try:
+        return jsonify({"stamps": {path: _project_stamp(_kicad_file(path)) for path in request.get_json(force=True).get("paths") or []}})
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+
+@app.route("/api/kicad/write", methods=["POST"])
+def kicad_write():
+    """{files: {path: {text, stamp}}, force}: all or none; the files as they were are kept in embeddyn-backups beside them."""
+    body = request.get_json(force=True)
+    try:
+        files = {path: (_kicad_file(path), entry) for path, entry in (body.get("files") or {}).items()}
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    for file, entry in files.values():
+        if not file.is_file() or _project_stamp(file) != entry.get("stamp"):
+            return jsonify({"error": f"{file.name} was changed since it was read here.", "changed": True}), 409
+        if not str(entry.get("text") or "").startswith("(kicad_sch"):
+            return jsonify({"error": f"{file.name}: this is no schematic"}), 400
+    held = [file.name for file, _ in files.values() if _kicad_open(file)]
+    if held and not body.get("force"):
+        return jsonify({"error": f"{', '.join(held)} is open in KiCad.", "open": True}), 409
+    when, stamps, backup = time.strftime("%Y-%m-%d_%H-%M-%S"), {}, ""
+    try:
+        for file, _ in files.values():
+            keep = file.parent / "embeddyn-backups" / when
+            keep.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(file, keep / file.name)
+            backup = str(keep)
+        for path, (file, entry) in files.items():
+            fresh = file.with_name(file.name + ".new")
+            fresh.write_bytes(entry["text"].encode("utf-8"))
+            os.replace(fresh, file)
+            stamps[path] = _project_stamp(file)
+    except OSError as error:
+        return jsonify({"error": f"Not written: {error}"}), 500
+    return jsonify({"stamps": stamps, "backup": backup})
 
 
 @app.route("/api/project-file/load", methods=["POST"])
@@ -796,12 +922,13 @@ def project_file_load():
     if not fp.is_file():
         return jsonify({"error": f"File not found: {fp}"}), 404
 
+    stamp = _project_stamp(fp)
     try:
         project = normalize_project_document(json.loads(fp.read_text(encoding="utf-8")))
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         return jsonify({"error": f"Invalid project file: {exc}"}), 400
 
-    return jsonify(project)
+    return jsonify({**project, "stamp": stamp})
 
 
 @app.route("/api/demo-app/export", methods=["POST"])

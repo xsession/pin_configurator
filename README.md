@@ -20,6 +20,9 @@ The project is maintained independently in the `xsession/pin_configurator` repos
 - Existing overlay and Zephyr-project import
 - Zephyr driver scaffolding
 - CANopen Object Dictionary, PDO, EDS/DCF, and CANopenNode/Zephyr starter bundle editor
+- Board builder: displays, sensors and other parts wired to the chip, in step with the pin assignment
+- KiCad schematics read into the board builder and changes written back into them, in place and with a backup
+- FPGA pins: package view, assignment, clocks and checks; QSF, SDC, XDC, PCF, LPF, UCF, CST and PDC
 - FPGA bring-up, JTAG/programmer command planning, configuration-image inspection, and smoke-test bundle generation
 - Renode and Robot Framework testbench integration
 - Web, Electron, and VS Code user interfaces
@@ -201,6 +204,24 @@ Installed builds run the PyInstaller-frozen backend from `resources/backend`, on
 The **CANopen Editor** tab provides a dense three-pane workflow for embedded CANopen node bring-up. It edits node identity, heartbeat/SYNC settings, object dictionary entries, access/data types, RPDO/TPDO mapping, and classic CANopen 64-bit PDO payload budgets. It can import EDS/DCF text, import/export clean-room XDD/XDC XML, insert reusable communication/CiA 401/CiA 402 starter profile templates, generate single-node or network PDO reports, create a python-canopen SDO startup script, emit a readable CANopenNode OD snapshot, and package Zephyr CANopenNode starter notes.
 
 The tab is intentionally offline-first and clean-room. It models public CANopen concepts such as EDS, DCF, XDD, XDC, Object Dictionary, SDO, PDO, NMT, heartbeat, SYNC, and communication/profile index ranges, but the UI, validator, importer, XML round-tripper, profile inserter, and generated files are local Pin Configurator implementations. See `docs/CANOPEN_EDITOR_LAYOUT_RESEARCH.md` and `docs/CANOPENEDITOR_CLEANROOM_IMPLEMENTATION.md` for the researched layout model and implementation boundaries.
+
+## KiCad schematics in the board builder
+
+**KiCad** in the board builder opens a `.kicad_pro` or `.kicad_sch` (KiCad 6 and later). `web/kicad.js` reads and edits the
+files, `web/kicad-link.js` is the page's side, and the server only carries the text (`/api/kicad/read`, `/stamps`, `/write`).
+Before anything is written the edited files are read again: every connection that was not to change must be as it was.
+The files as they were go to `embeddyn-backups/<time>/` beside them; a file that was changed since it was read is not
+written. The PCB follows with KiCad's own *Update PCB from Schematic*.
+
+## FPGA pins
+
+`web/fpga-pins.js` is the workspace; `web/fpga-pins.html` is the same page for other programs, without a server of its own.
+openhdl_designer shows it as its Pins view and talks to it with `postMessage` (described in that file).
+
+- `web/fpga-parts/*.json`: packages and pins of the devices. `tools/fpga_parts.py` makes them from the icestorm, Project
+  Trellis, Project Combine and Project X-Ray databases (ISC, MIT, 0BSD and CC0).
+- `web/fpga-constraints.js`: the readers and writers of the constraint files, compiled from openhdl_designer's
+  `constraints.ts` by `tools/fpga_constraints.sh`. A test tells when the two differ.
 
 ## FPGA Bring-up / Configure workflow
 

@@ -160,7 +160,7 @@ async function ensureDirectory(dirPath: string): Promise<void> {
   await fs.mkdir(dirPath, { recursive: true });
 }
 
-async function saveProjectFile(body: Record<string, unknown>): Promise<{ saved: true; file_path: string }> {
+async function saveProjectFile(body: Record<string, unknown>): Promise<{ saved: true; file_path: string; stamp: string }> {
   const rawFilePath = String(body.file_path ?? '').trim();
   if (!rawFilePath) {
     throw new HttpError(400, 'Missing file_path');
@@ -169,22 +169,33 @@ async function saveProjectFile(body: Record<string, unknown>): Promise<{ saved: 
   const filePath = ensureProjectExtension(rawFilePath);
   await ensureDirectory(path.dirname(filePath));
 
-  const payload = {
-    version: PROJECT_FILE_VERSION,
-    board_id: body.board_id ?? '',
-    pin_states: body.pin_states ?? {},
-    periph_states: body.periph_states ?? {},
-    periph_core_states: body.periph_core_states ?? {},
-    generated_overlay: body.generated_overlay ?? '',
-    generated_conf: body.generated_conf ?? '',
-    sensor_jobs: body.sensor_jobs ?? [],
-    sensor_selected: body.sensor_selected ?? '',
-    mcu_jobs: body.mcu_jobs ?? [],
-    mcu_selected: body.mcu_selected ?? '',
-  };
+  const { file_path: _path, expect, ...document } = body;
+  const now = await projectStamp(filePath);
+  if (expect !== undefined && now !== String(expect)) throw new HttpError(409, 'The file was changed by another program.');
+  const temporary = `${filePath}.new`;
+  await fs.writeFile(temporary, JSON.stringify({ ...document, version: PROJECT_FILE_VERSION }, null, 2), 'utf8');
+  await fs.rename(temporary, filePath);
+  return { saved: true, file_path: filePath, stamp: await projectStamp(filePath) };
+}
 
-  await fs.writeFile(filePath, JSON.stringify(payload, null, 2), 'utf8');
-  return { saved: true, file_path: filePath };
+function kicadFile(name: string): string {
+  if (!/\.kicad_sch$/i.test(String(name)) || !path.isAbsolute(String(name))) throw new HttpError(400, `${name}: only KiCad schematics (.kicad_sch) with their whole path`);
+  return String(name);
+}
+
+/** KiCad 7 and later put a lock beside a file they have open. */
+async function kicadOpen(file: string): Promise<boolean> {
+  return (await projectStamp(path.join(path.dirname(file), `~${path.basename(file)}.lck`))) !== '';
+}
+
+/** Tells one state of a project file from the next; '' when there is none. */
+async function projectStamp(filePath: string): Promise<string> {
+  try {
+    const { mtimeNs, size } = await fs.stat(filePath, { bigint: true });
+    return `${mtimeNs}-${size}`;
+  } catch {
+    return '';
+  }
 }
 
 async function loadProjectFile(body: Record<string, unknown>): Promise<unknown> {
@@ -194,8 +205,9 @@ async function loadProjectFile(body: Record<string, unknown>): Promise<unknown> 
   }
 
   try {
+    const stamp = await projectStamp(filePath);
     const text = await fs.readFile(filePath, 'utf8');
-    return JSON.parse(text);
+    return { ...(JSON.parse(text) as Record<string, unknown>), stamp };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       throw new HttpError(404, `File not found: ${filePath}`);
@@ -445,6 +457,16 @@ function enrichImportedPins(imported: ReturnType<typeof parseImport>, board: unk
   return imported;
 }
 
+/** A width or height out of a request: 0 when there is none. */
+function pixels(value: unknown): number {
+  const number = Math.trunc(Number(value ?? 0));
+  return number >= 8 && number <= 4096 ? number : 0;
+}
+
+function textMap(value: unknown): Record<string, string> {
+  return value && typeof value === 'object' && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, String(v)])) : {};
+}
+
 function parseExternalDevices(value: unknown): ExternalDeviceSpec[] {
   if (!Array.isArray(value)) {
     return [];
@@ -595,6 +617,10 @@ function parseGenerateBody(body: Record<string, unknown>): {
           required_signals: Array.isArray(device.required_signals) ? device.required_signals.map((signal) => String(signal)) : [],
           frameworks: Array.isArray(device.frameworks) ? device.frameworks.map((framework) => String(framework)) : [],
           notes: String(device.notes ?? ''),
+          wires: textMap(device.wires),
+          gpio_properties: textMap(device.gpio_properties),
+          width: pixels(device.width),
+          height: pixels(device.height),
         } satisfies ExternalDeviceConfig];
       })
     : [];
@@ -1026,6 +1052,76 @@ export function createApp(rootDir = pinConfiguratorRoot()): express.Express {
 
   app.post('/api/project-file/save', asyncHandler(async (req, res) => {
     res.json(await saveProjectFile(req.body as Record<string, unknown>));
+  }));
+
+  app.post('/api/project-file/stamp', asyncHandler(async (req, res) => {
+    res.json({ stamp: await projectStamp(String((req.body as Record<string, unknown>).file_path ?? '')) });
+  }));
+
+  // KiCad schematics for the board builder: web/kicad.js reads and edits them, here they only come and go as text.
+  app.post('/api/fpga/design/read', asyncHandler(async (req, res) => {
+    const file = String((req.body as { path?: string }).path ?? '');
+    if (!/\.(ohdl\.json|qsf|sdc|xdc|pcf|lpf|ucf|cst|pdc|s?v|vhdl?)$/i.test(file) || !path.isAbsolute(file)) throw new HttpError(400, 'Choose a project.ohdl.json, a constraint file or an HDL file');
+    const stamp = await projectStamp(file);
+    if (!stamp) throw new HttpError(404, `File not found: ${file}`);
+    res.json({ path: file, text: await fs.readFile(file, 'utf8'), stamp });
+  }));
+
+  app.post('/api/fpga/design/write', asyncHandler(async (req, res) => {
+    const { path: name = '', constraints, stamp } = req.body as { path?: string; constraints?: unknown; stamp?: string };
+    if (!/\.ohdl\.json$/i.test(name) || !path.isAbsolute(name) || !constraints || typeof constraints !== 'object') throw new HttpError(400, 'Only a project.ohdl.json is written');
+    const now = await projectStamp(name);
+    if (!now || now !== stamp) return void res.status(409).json({ error: `${path.basename(name)} was changed since it was opened here.`, changed: true });
+    const project = JSON.parse(await fs.readFile(name, 'utf8')) as Record<string, unknown>;
+    await fs.writeFile(`${name}.new`, JSON.stringify({ ...project, constraints, revision: Number(project.revision ?? 0) + 1 }, null, 2), 'utf8');
+    await fs.rename(`${name}.new`, name);
+    res.json({ stamp: await projectStamp(name) });
+  }));
+
+  app.post('/api/kicad/read', asyncHandler(async (req, res) => {
+    const files: Record<string, unknown> = {}, missing: string[] = [];
+    for (const name of ((req.body as { paths?: string[] }).paths ?? []).slice(0, 200)) {
+      const file = kicadFile(name);
+      try {
+        files[name] = { text: await fs.readFile(file, 'utf8'), stamp: await projectStamp(file), open: await kicadOpen(file) };
+      } catch {
+        missing.push(name);
+      }
+    }
+    res.json({ files, missing });
+  }));
+
+  app.post('/api/kicad/stamps', asyncHandler(async (req, res) => {
+    const stamps: Record<string, string> = {};
+    for (const name of (req.body as { paths?: string[] }).paths ?? []) stamps[name] = await projectStamp(kicadFile(name));
+    res.json({ stamps });
+  }));
+
+  app.post('/api/kicad/write', asyncHandler(async (req, res) => {
+    const { files = {}, force } = req.body as { files?: Record<string, { text: string; stamp: string }>; force?: boolean };
+    const entries = Object.entries(files).map(([name, entry]) => ({ name, file: kicadFile(name), ...entry }));
+    const held: string[] = [];
+    for (const entry of entries) {
+      const base = path.basename(entry.file), now = await projectStamp(entry.file);
+      if (!now || now !== entry.stamp) return void res.status(409).json({ error: `${base} was changed since it was read here.`, changed: true });
+      if (!String(entry.text ?? '').startsWith('(kicad_sch')) throw new HttpError(400, `${base}: this is no schematic`);
+      if (await kicadOpen(entry.file)) held.push(base);
+    }
+    if (held.length && !force) return void res.status(409).json({ error: `${held.join(', ')} is open in KiCad.`, open: true });
+    const when = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace('T', '_').replaceAll(':', '-');
+    const stamps: Record<string, string> = {};
+    let backup = '';
+    for (const { file } of entries) {
+      backup = path.join(path.dirname(file), 'embeddyn-backups', when);
+      await ensureDirectory(backup);
+      await fs.copyFile(file, path.join(backup, path.basename(file)));
+    }
+    for (const { name, file, text } of entries) {
+      await fs.writeFile(`${file}.new`, text, 'utf8');
+      await fs.rename(`${file}.new`, file);
+      stamps[name] = await projectStamp(file);
+    }
+    res.json({ stamps, backup });
   }));
 
   app.post('/api/project-file/load', asyncHandler(async (req, res) => {

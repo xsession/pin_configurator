@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPGA pins</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="lab-look.css">
+<link rel="stylesheet" href="fpga-pins.css">
+</head>
+<body class="fp-alone">
+<div id="fpgaPins"></div>
+<script src="fpga-constraints.js"></script>
+<script src="fpga-pins.js"></script>
+<script>
+// The page inside another program (openhdl_designer). Messages, both ways only with the page around it:
+//   in   {type: 'fpga-pins:set', document}                 the design to show; undo starts anew, unless {keepUndo: true}
+//   in   {type: 'fpga-pins:look', colors: {bg: '#…', …}}  its colours, by the names of styles.css
+//   out  {type: 'fpga-pins:ready'}                         send the design now
+//   out  {type: 'fpga-pins:changed', document}             after each change
+//   out  {type: 'fpga-pins:status', text}                  for its status line
+(() => {
+  const tell = (message) => { if (parent !== window) parent.postMessage(message, "*"); };
+  const page = FpgaPins.mount(document.getElementById("fpgaPins"), { embedded: true, onChange: (doc) => tell({ type: "fpga-pins:changed", document: doc }), status: (text) => tell({ type: "fpga-pins:status", text }) });
+  window.addEventListener("message", (event) => {
+    if (event.source !== parent) return;
+    if (event.data?.type === "fpga-pins:set") page.set(event.data.document, { keepUndo: event.data.keepUndo });
+    if (event.data?.type === "fpga-pins:look") for (const [name, color] of Object.entries(event.data.colors || {})) if (/^[a-z0-9-]+$/.test(name) && CSS.supports("color", color)) document.documentElement.style.setProperty(`--${name}`, color);
+  });
+  window.page = page;
+  tell({ type: "fpga-pins:ready" });
+})();
+</script>
+</body>
+</html>

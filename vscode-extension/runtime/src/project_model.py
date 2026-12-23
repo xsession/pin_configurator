@@ -61,6 +61,7 @@ def build_project_document(body: dict | None) -> dict:
         "chsm_workspace": deepcopy(payload.get("chsm_workspace") or {}),
         "renode": renode,
         "tabs": deepcopy(payload.get("tabs") or {}),
+        "builder": deepcopy(payload.get("builder") or {}),
     }
 
 

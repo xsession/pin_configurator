@@ -1,6 +1,7 @@
 """System Configurator workspace: settings, clock tree and memory map views (web/system-views.js)."""
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -18,13 +19,35 @@ def test_system_configurator_is_wired(web):
     assert '<option value="system">System Configurator</option>' in html
     assert 'data-app-content="system"' in html
     assert 'src="system-views.js' in html
-    for view in ("settings", "clock", "memory"):
+    for view in ("settings", "memory"):
         assert f'data-sysview="{view}"' in html
     assert "window.SystemViews[systemView](body, settings, updateStatus)" in main
     assert '["ramfunc", "RAM functions"]' in main
-    assert "window.SystemViews = { memory, clock, parseNum, formatLike, memoryRegions, flashLayout }" in views
+    assert "window.SystemViews = { memory, clock, hasClockTree, drawClockTree, parseNum, formatLike, memoryRegions, flashLayout }" in views
     # both copies of the page ship the same views
     assert views == (ROOT / "web" / "system-views.js").read_text(encoding="utf-8")
+
+
+def test_one_clock_workspace_for_both_owners_of_the_settings():
+    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    main = (ROOT / "web" / "main.js").read_text(encoding="utf-8")
+    assert html.count('data-app-content="clock"') == 1 and 'data-sysview="clock"' not in html
+    for owner in ("project", "zephyr"):
+        assert f'data-clk-source="{owner}"' in html and f'data-clk-pane="{owner}"' in html
+    # both are drawn by the same code
+    assert "window.SystemViews.clock(body, settings, update)" in main and "window.SystemViews.drawClockTree(host, clkTreeForDrawing())" in main
+
+
+def test_what_is_for_zephyr_only_is_marked():
+    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    main = (ROOT / "web" / "main.js").read_text(encoding="utf-8")
+    targets = dict(re.findall(r'"?([\w-]+)"?: "(zephyr|mixed|any)"', main[main.index("const APP_SECTION_TARGET"):main.index("const TARGET_CHIPS")]))
+    tabs = re.findall(r'data-app-tab="([\w-]+)"( data-zephyr)?', html)
+    assert set(targets) == {name for name, _ in tabs}
+    assert {name for name, mark in tabs if mark} == {name for name, target in targets.items() if target == "zephyr"}
+    for control in ("btnImport", "btnSave", "boardEditorBtnImportFolder"):
+        assert re.search(rf'class="[^"]*for-zephyr"[^>]*id="{control}"', html), control
+    assert "for Zephyr only" in html                                      # the legend
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")

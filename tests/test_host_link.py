@@ -17,7 +17,7 @@ def test_the_link_is_loaded_after_the_page_and_in_both_copies():
 def test_unsaved_work_is_asked_for_and_messages_come_from_the_host_only():
     link = (WEB / "host-link.js").read_text(encoding="utf-8")
     assert "event.source === window.parent" in link
-    assert link.index("askSure(") < link.index("await loadProjectFile(project)")
+    assert link.index("askSure(") < link.index("loadProjectFile(project,")
 
 
 def test_a_project_loads_the_package_it_names():

@@ -594,7 +594,7 @@
   function stm32Tree(S, device) {
     const fam = String(device || "").toUpperCase().replace(/^STM32/, "").slice(0, 2);
     const L = STM32[fam];
-    if (!L) return { unsupported: `STM32${fam}: this family's clock tree is not modelled yet (G0, G4, L4, WB, F4, F7 are). Its .ioc clock keys are in the Settings view.` };
+    if (!L) return { unsupported: `STM32${fam}: this family's clock tree is not modelled yet (G0, G4, L4, WB, F4, F7 are). Its .ioc clock keys are in the System workspace, Settings.` };
     const ioc = { kind: "ioc", group: "clock" };
     const hsi = parseNum(S.get("RCC.HSI_VALUE", "16000000")) || 16e6;
     const hse = parseNum(S.get("RCC.HSE_VALUE", "8000000")) || 8e6;
@@ -803,6 +803,13 @@
     };
   }
 
+  /** Is there anything to draw: clock settings of a chip whose tree is modelled? */
+  function hasClockTree(settings) {
+    if (!(settings.items || []).some((i) => (i.group || "other") === "clock")) return false;
+    if (settings.family === "stm32") return Boolean(STM32[String(settings.device || "").toUpperCase().replace(/^STM32/, "").slice(0, 2)]);
+    return ["dspic33", "pic24", "c2000"].includes(settings.family);
+  }
+
   function clock(container, settings, onChange) {
     container.replaceChildren();
     let tree;
@@ -811,13 +818,18 @@
     if (settings.family === "stm32") tree = stm32Tree(S, settings.device);
     else if (settings.family === "dspic33" || settings.family === "pic24") tree = dspicTree(S, settings);
     else if (settings.family === "c2000") tree = c2000Tree(S, settings);
-    else tree = { unsupported: `No clock tree model for ${settings.family}${settings.device ? ` (${settings.device})` : ""}: its clock settings are in the Settings view.` };
+    else tree = { unsupported: `No clock tree model for ${settings.family}${settings.device ? ` (${settings.device})` : ""}: its clock settings are in the System workspace, Settings.` };
     if (tree.unsupported) {
       container.append(el("p", "sysv-empty", tree.unsupported));
       return;
     }
+    drawClockTree(container, tree, redraw);
+    const added = settings.items.filter((i) => i.added);
+    if (added.length) container.querySelector(".sysv-notes").append(el("li", "", `Added here, written on Write back: ${added.map((i) => `${i.name} = ${i.value}`).join(", ")}`));
+  }
 
-    // Summary chips
+  /** Draws `{nodes, edges, summary, notes}`, whoever worked it out: a project's own settings or a Zephyr clock tree. */
+  function drawClockTree(container, tree, redraw = () => {}) {
     const chips = el("div", "sysv-chips");
     for (const [label, f, bad] of tree.summary) {
       const chip = el("span", `sysv-chip${bad ? " bad" : ""}`);
@@ -853,7 +865,7 @@
 
     for (const n of tree.nodes) {
       const p = pos.get(n.id);
-      const g = svg("g", { class: `sysv-node ${n.kind}${n.bad ? " bad" : ""}` }, root);
+      const g = svg("g", { class: `sysv-node ${n.kind}${n.bad ? " bad" : ""}${n.off ? " off" : ""}` }, root);
       svg("rect", { x: p.x, y: p.y, width: NW, height: NH, rx: n.kind === "mux" ? 14 : 6 }, g);
       const freqText = n.freq === undefined ? "" : hz(n.freq);
       const room = Math.floor((NW - 20 - freqText.length * 6.8) / 6.4);
@@ -898,6 +910,8 @@
           if (c.title) input.title = c.title;
         }
         input.className = `${input.className || ""} sysv-ctl`.trim();
+        input.setAttribute("aria-label", c.label || n.title);
+        if (c.label) input.title = c.label;
         if (c.disabled) { input.disabled = true; input.title = "not in the project and cannot be added here"; }
         fo.append(input);
       }
@@ -917,10 +931,8 @@
 
     const list = el("ul", "sysv-notes");
     for (const note of tree.notes || []) list.append(el("li", "", note));
-    const added = settings.items.filter((i) => i.added);
-    if (added.length) list.append(el("li", "", `Added here, written on Write back: ${added.map((i) => `${i.name} = ${i.value}`).join(", ")}`));
     container.append(list);
   }
 
-  window.SystemViews = { memory, clock, parseNum, formatLike, memoryRegions, flashLayout };
+  window.SystemViews = { memory, clock, hasClockTree, drawClockTree, parseNum, formatLike, memoryRegions, flashLayout };
 })();

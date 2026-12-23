@@ -31,6 +31,7 @@ def test_vscode_runtime_contains_required_backend_and_web_artifacts():
 def test_vscode_runtime_is_synchronized_with_root_sources():
     for relative in [
         "src/dts_generator.py",
+        "src/data/device_drivers.json",
         "src/module_registry.py",
         "backend_ts/dist/module_registry.js",
         "backend_ts/dist/dts_generator.js",

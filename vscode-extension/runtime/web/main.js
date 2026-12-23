@@ -730,6 +730,7 @@ let selectedPin  = null;   // Currently selected pin number
 let highlightedPeripheral = ""; // Peripheral currently highlighted on the chip
 let highlightedPeripheralSignal = ""; // Specific signal currently highlighted on the chip
 let boardEditorDrafts = [];
+let boardParts = [];        // board-parts.json: what the board builder offers, with the matching part of the embeddyn Lab
 
 let generatedOverlay = "";
 let generatedConf    = "";
@@ -744,16 +745,8 @@ let generatedFragments = {
 };
 let activeTab        = "overlay";
 let boardEditorPendingDelete = "";
-let boardEditorPreviewBoard = null;
-let boardEditorCanvasStart = null;
-let boardEditorCanvasDrag = null;
 let boardEditorWireHandleDrag = null;
-let boardEditorPreviewTimer = null;
 let boardEditorDeviceLibrary = [];
-let boardEditorCanvasZoom = 1.0;
-let boardEditorCanvasFitMode = true;
-let boardEditorCanvasResizeObserver = null;
-let clkOverviewResizeObserver = null;
 let chipAreaResizeObserver = null;
 let zephyrCatalogExternalDevices = [];
 let zephyrCatalogBoardEditorEntries = [];
@@ -799,8 +792,6 @@ let sidePanelResizeState = null;
 const ZOOM_MIN = 0.2;
 const ZOOM_MAX = 4.0;
 const ZOOM_STEP = 0.15;
-const BOARD_EDITOR_CANVAS_WIDTH = 1400;
-const BOARD_EDITOR_CANVAS_HEIGHT = 900;
 
 const DEFAULT_EXTERNAL_DEVICE_CATALOG = [
   {
@@ -830,7 +821,7 @@ const DEFAULT_EXTERNAL_DEVICE_CATALOG = [
     display: "SSD1306 OLED",
     category: "display",
     bus_family: "i2c",
-    compatible: "solomon,ssd1306fb",
+    compatible: "solomon,ssd1306",
     address: "0x3c",
     required_signals: ["sda", "scl"],
     frameworks: ["zephyr", "arduino"],
@@ -1734,6 +1725,8 @@ function normalizeExternalDevice(device) {
       ? device.frameworks.map(framework => String(framework))
       : ["zephyr", "arduino"],
     notes: String(device.notes || "").trim(),
+    // from the board builder: the GPIO and the pin of each wire, the devicetree properties of its signals
+    ...Object.fromEntries(["wires", "at", "gpio_properties", "lab", "width", "height"].filter((key) => device[key]).map((key) => [key, device[key]])),
   };
 }
 
@@ -1758,10 +1751,6 @@ function getPeripheralOptionsForBusFamily(busFamily) {
       enabled: !!periphStates[peripheral.name],
     }))
     .sort((left, right) => Number(right.enabled) - Number(left.enabled) || left.name.localeCompare(right.name));
-}
-
-function peripheralRecord(peripheralName) {
-  return boardData?.peripherals?.find(peripheral => peripheral.name === peripheralName) || null;
 }
 
 function normalizeSignalToken(value) {
@@ -1849,24 +1838,7 @@ function selectedExternalDevices() {
       ...device,
       bus: externalDeviceStates[device.id]?.bus || device.bus,
     }))
-    .filter(device => device.bus);
-}
-
-function assignedPinsByPeripheral() {
-  const assigned = {};
-  Object.entries(pinStates || {}).forEach(([pinNum, state]) => {
-    const af = state?.af;
-    if (!af?.peripheral) return;
-    if (!assigned[af.peripheral]) assigned[af.peripheral] = {};
-    const tokens = signalAliasTokens(af.signal || af.name || af.function_id);
-    tokens.forEach((token) => {
-      if (!token) return;
-      if (!(token in assigned[af.peripheral])) {
-        assigned[af.peripheral][token] = Number(pinNum);
-      }
-    });
-  });
-  return assigned;
+    .filter(device => device.bus || Object.keys(device.wires || {}).length);
 }
 
 function buildExternalDeviceSection() {
@@ -2877,6 +2849,7 @@ function renderGeneratedFilesOverview() {
       const heading = document.createElement("div");
       heading.className = "generated-file-group";
       heading.textContent = group;
+      heading.classList.toggle("for-zephyr", group === "Zephyr" || group === "Protocol Editor");
       outputFilesList.appendChild(heading);
     }
 
@@ -3014,6 +2987,12 @@ function zephyrCatalogBindingSummary(item) {
   return `${item.description || `Imported from Zephyr binding ${item.compatible || item.name}.`}${propSuffix}${pathSuffix}`.trim();
 }
 
+/** {INT: "int-gpios"}: the pins a Zephyr binding has besides its bus. */
+function zephyrCatalogGpios(item) {
+  const properties = item.parameters?.properties || {}, names = Array.isArray(properties) ? properties.map((p) => p.name || p) : Object.keys(properties);
+  return Object.fromEntries(names.filter((name) => /-gpios$/.test(name) && !/^(supply|cs)-/.test(name)).map((name) => [name.slice(0, -6).toUpperCase().replace(/-/g, "_"), name]));
+}
+
 function zephyrCatalogSensorDevice(item) {
   const compatible = String(item.compatible || item.name || "sensor");
   const busFamily = item.buses?.[0] || "i2c";
@@ -3026,6 +3005,7 @@ function zephyrCatalogSensorDevice(item) {
     compatible,
     address: "",
     required_signals: boardEditorSignalsForBus(busFamily),
+    gpio_properties: zephyrCatalogGpios(item),
     frameworks: ["zephyr"],
     notes: zephyrCatalogBindingSummary(item),
   });
@@ -3045,7 +3025,10 @@ function zephyrCatalogDisplayDevice(item) {
     bus: `${busFamily}0`,
     compatible,
     required_signals: boardEditorSignalsForBus(busFamily),
+    gpio_properties: zephyrCatalogGpios(item),
     frameworks: ["zephyr"],
+    width: item.display?.width || undefined,
+    height: item.display?.height || undefined,
     notes: [zephyrCatalogBindingSummary(item), resolution ? `Resolution: ${resolution}.` : ""].filter(Boolean).join(" "),
   });
 }
@@ -3179,7 +3162,7 @@ function zephyrCatalogDetailActions(item) {
     <div class="zcatalog-actions">
       <button class="btn btn-accent" data-zcatalog-action="use-sensor-configurator">Add To Pin Configurator</button>
       <button class="btn" data-zcatalog-action="use-sensor-parser">Use In Sensor Parser</button>
-      <button class="btn" data-zcatalog-action="use-sensor-board-editor">Add To Board Editor</button>
+      <button class="btn" data-zcatalog-action="use-sensor-board-editor">Add to the board builder</button>
     </div>
   `;
 }
@@ -3272,19 +3255,33 @@ function zephyrCatalogRender() {
 const APP_SECTION_META = {
   modules: ["Module Configurator", "Configure Zephyr modules and generate project-ready settings."],
   peripherals: ["Peripheral Configurator", "Tune board peripheral instances and their runtime parameters."],
-  clock: ["Clock Configurator", "Inspect clock paths, sources, dividers, and derived frequencies."],
-  system: ["System Configurator", "Clock, watchdog, configuration bits and memory layout of the imported firmware project; OpenOCD Studio writes them back."],
+  clock: ["Clock Configurator", "Sources, PLLs, dividers and the frequencies they give: of the imported firmware project, or for a Zephyr overlay."],
+  system: ["System Configurator", "Watchdog, configuration bits, clock settings and memory layout of the imported firmware project; OpenOCD Studio writes them back."],
   interrupts: ["Interrupt Configurator", "Review interrupt-sensitive paths, priorities, and latency risks."],
   protocols: ["Protocol Editor", "Compose Bluetooth, USB, and serial interface building blocks."],
   "canopen-editor": ["CANopen Editor", "Edit CANopen Object Dictionaries, PDO maps, EDS/DCF files, and generated CANopenNode/Zephyr starter artifacts."],
-  configurator: ["Pins", "Assign pin functions, inspect conflicts, and generate Zephyr files."],
-  "board-editor": ["Board Editor", "Edit, validate, preview, and reuse board definitions."],
+  configurator: ["Pins", "Assign pin functions, inspect conflicts, and generate the files of your framework."],
+  "board-editor": ["Board Builder", "Add displays, sensors and other parts to the chip and wire them. Pins has the same board."],
   "neopixel-patterns": ["NeoPixel Patterns", "Design segmented addressable-LED strip and matrix patterns, simulate WLED-like 1D/2D effects, and export WLED, Zephyr, and Arduino bundles."],
+  "fpga-pins": ["FPGA Pins", "Which signal of the design is on which pin of the package, I/O standards and clocks. openhdl_designer has the same page."],
   "fpga-bringup": ["FPGA Bring-up", "Discover programmers, validate the JTAG chain, configure SRAM/flash, run device diagnostics, and generate I/O smoke tests."],
   "arduino-workspace": ["Arduino Importer", "Analyze Arduino projects and prepare a Zephyr migration workspace."],
   packages: ["Package Manager", "Extract MCU package data and generate board and CAD artifacts."],
   sensors: ["Sensor Parser", "Extract register maps and code scaffolding from sensor datasheets."],
   "zephyr-catalog": ["Zephyr Catalog", "Browse local boards, sensors, displays, and binding metadata."],
+};
+
+// What a workspace's work is good for. "zephyr": its output is an .overlay, a prj.conf or Zephyr source and nothing else
+// reads it. "mixed": other targets use it too, and what is only for Zephyr carries a dot (.for-zephyr) on the page.
+const APP_SECTION_TARGET = {
+  modules: "zephyr", peripherals: "zephyr", interrupts: "zephyr", protocols: "zephyr", "zephyr-catalog": "zephyr",
+  configurator: "mixed", clock: "mixed", "board-editor": "mixed", "canopen-editor": "mixed", "neopixel-patterns": "mixed", "arduino-workspace": "mixed", sensors: "mixed",
+  system: "any", packages: "any", "fpga-pins": "any", "fpga-bringup": "any",
+};
+const TARGET_CHIPS = {
+  zephyr: ["Zephyr only", "What you set here goes into an .overlay, a prj.conf or Zephyr source. Bare metal, Arduino and vendor projects do not use it."],
+  mixed: ["Zephyr and others", "Works for several frameworks. What is only for Zephyr is marked with a dot."],
+  any: ["Any firmware", "Does not depend on Zephyr."],
 };
 
 // The page opens on the pins. A workspace has an address (#clock): reload, bookmarks and the back button keep it.
@@ -3339,6 +3336,12 @@ function activateAppTab(target) {
   const descriptionEl = document.getElementById("appSectionDescription");
   if (titleEl) titleEl.textContent = sectionTitle;
   if (descriptionEl) descriptionEl.textContent = sectionDescription;
+  const chip = document.getElementById("appSectionTarget"), section = APP_SECTION_TARGET[target];
+  if (chip) {
+    chip.hidden = !section;
+    chip.dataset.target = section || "";
+    [chip.textContent, chip.title] = TARGET_CHIPS[section] || ["", ""];
+  }
   const activeTabButton = document.querySelector(`.app-tab[data-app-tab="${target}"]`);
   activeTabButton?.scrollIntoView({ block: "nearest" });
 }
@@ -3348,6 +3351,7 @@ async function openAppTab(target) {
   rememberAppTab(target);
 
   if (target === "configurator") {
+    window.BoardBuilder?.pinsShown();
     refreshSidePanelLayout();
   }
 
@@ -3358,9 +3362,10 @@ async function openAppTab(target) {
     arduinoRender();
   }
   if (target === "board-editor") {
-    updateBoardEditorMeta();
     loadBoardEditorDrafts();
     loadBoardEditorDeviceLibrary();
+    await boardLoadPromise.catch(() => {});
+    await window.BoardBuilder?.show();
   }
   if (target === "peripherals") {
     pcfgLoadBoards();
@@ -3386,6 +3391,7 @@ async function openAppTab(target) {
     } catch {
       // Keep the tab responsive even if the board load failed.
     }
+    clkShowSource();
     await clkLoadTrees();
   }
   if (target === "system") {
@@ -3442,12 +3448,8 @@ async function zephyrCatalogUseSensorInBoardEditor(item) {
   const entry = zephyrCatalogBoardLibraryEntry(item);
   zephyrCatalogUpsertBoardLibraryEntry(entry);
   activateAppTab("board-editor");
-  loadBoardEditorDeviceLibrary();
-  const select = $("#boardEditorDeviceLibrary");
-  if (select) {
-    select.value = entry.key;
-  }
-  addBoardEditorLibraryDevice();
+  await openAppTab("board-editor");
+  window.BoardBuilder.add(entry);
 }
 
 async function zephyrCatalogHandleAction(action, item) {
@@ -3696,7 +3698,7 @@ async function performBoardLoad(name) {
   if (match) {
     boardSelect.value = match.value;
   }
-  await applyBoardDefinition(await res.json(), { syncEditor: true });
+  await applyBoardDefinition(await res.json());
 }
 
 function loadBoard(name) {
@@ -3707,9 +3709,7 @@ function loadBoard(name) {
   return boardLoadPromise;
 }
 
-async function applyBoardDefinition(nextBoard, options = {}) {
-  const { syncEditor = false } = options;
-
+async function applyBoardDefinition(nextBoard) {
   boardData = nextBoard;
   pinStates = {};
   periphStates = {};
@@ -3743,12 +3743,7 @@ async function applyBoardDefinition(nextBoard, options = {}) {
   });
 
   initExternalDeviceStates();
-  updateBoardEditorMeta();
   arduinoHandleBoardChanged();
-  if (syncEditor) {
-    setBoardEditorText(boardData);
-    setBoardEditorStatus("Loaded current board into the editor.", "ok");
-  }
 
   renderPeripherals();
   renderChip();
@@ -3759,116 +3754,11 @@ async function applyBoardDefinition(nextBoard, options = {}) {
   });
 }
 
-function currentBoardForEditor() {
-  if (!boardData) return null;
-  const board = cloneJson(boardData);
-  const assignedPeripheralEndpoints = {};
-  Object.entries(pinStates || {}).forEach(([pinNumber, state]) => {
-    const af = state?.af;
-    const peripheralName = String(af?.peripheral || "").trim();
-    if (!peripheralName) return;
-    const signalName = String(af?.signal || af?.name || `PIN_${pinNumber}`).trim();
-    if (!signalName) return;
-    if (!assignedPeripheralEndpoints[peripheralName]) {
-      assignedPeripheralEndpoints[peripheralName] = [];
-    }
-    if (!assignedPeripheralEndpoints[peripheralName].some((entry) => entry.signal === signalName)) {
-      assignedPeripheralEndpoints[peripheralName].push({ signal: signalName, pin: Number(pinNumber) });
-    }
-  });
-
-  const selectedDevices = selectedExternalDevices().map((device, index) => normalizeBoardEditorDevice({
-    ...device,
-    id: device.id,
-    pins: Array.isArray(device.required_signals) && device.required_signals.length
-      ? device.required_signals
-      : boardEditorSignalsForBus(device.bus_family || inferDeviceBusFamily(device)),
-  }, index));
-  const inferredDevices = selectedDevices.length
-    ? []
-    : Object.entries(assignedPeripheralEndpoints)
-      .filter(([peripheralName, endpoints]) => periphStates[peripheralName] && endpoints.length)
-      .map(([peripheralName, endpoints], index) => {
-        const peripheral = peripheralRecord(peripheralName);
-        return normalizeBoardEditorDevice({
-          id: `active_${slugifyBoardEditorToken(peripheralName)}`,
-          display: peripheral?.display || peripheralName.toUpperCase(),
-          category: "peripheral",
-          bus: peripheralName,
-          compatible: peripheral?.compatible || peripheralName,
-          required_signals: endpoints.map((entry) => entry.signal),
-          pins: endpoints.map((entry) => entry.signal),
-          board_editor_endpoints: endpoints,
-          notes: `Synthesized from active ${peripheralName} assignments on the current board.`,
-        }, selectedDevices.length + index);
-      });
-  const canvasDevices = [...selectedDevices, ...inferredDevices];
-  const assignedPins = assignedPinsByPeripheral();
-  const manualConnections = [];
-
-  canvasDevices.forEach((device) => {
-    if (Array.isArray(device.board_editor_endpoints) && device.board_editor_endpoints.length) {
-      device.board_editor_endpoints.forEach((entry) => {
-        if (!Number.isFinite(entry?.pin)) return;
-        manualConnections.push({
-          board_pin: Number(entry.pin),
-          device_id: device.id,
-          device_pin: String(entry.signal),
-        });
-      });
-      return;
-    }
-
-    const busName = String(device.bus || "").trim();
-    const peripheralPins = assignedPins[busName] || {};
-    const requiredSignals = Array.isArray(device.required_signals) && device.required_signals.length
-      ? device.required_signals
-      : device.pins;
-
-    requiredSignals.forEach((signalName) => {
-      const aliases = signalAliasTokens(signalName);
-      const boardPin = aliases.map((token) => peripheralPins[token]).find((pinNumber) => Number.isFinite(pinNumber));
-      if (!Number.isFinite(boardPin)) return;
-      manualConnections.push({
-        board_pin: Number(boardPin),
-        device_id: device.id,
-        device_pin: String(signalName),
-      });
-    });
-  });
-
-  board.external_devices = canvasDevices;
-  board.manual_connections = manualConnections;
-  board.pin_states = cloneJson(pinStates);
-  board.periph_states = cloneJson(periphStates);
-  board.external_device_states = cloneJson(externalDeviceStates);
-  return board;
-}
-
-function setBoardEditorText(board, options = {}) {
-  const editor = $("#boardEditorJson");
-  if (!editor) return;
-  const { syncPreview = true } = options;
-  editor.value = `${JSON.stringify(board, null, 2)}\n`;
-  if (syncPreview) {
-    boardEditorPreviewBoard = normalizeBoardEditorBoard(board);
-    updateBoardEditorMeta(boardEditorPreviewBoard);
-    renderBoardEditorCanvas(boardEditorPreviewBoard);
-  }
-}
-
 function setBoardEditorStatus(message, tone = "") {
   const status = $("#boardEditorStatus");
   if (!status) return;
   status.textContent = message;
-  status.className = `board-editor-status${tone ? ` ${tone}` : ""}`;
-}
-
-function setBoardEditorCanvasStatus(message, tone = "") {
-  const status = $("#boardEditorCanvasStatus");
-  if (!status) return;
-  status.textContent = message;
-  status.className = `board-editor-canvas-status${tone ? ` ${tone}` : ""}`;
+  status.className = `bb-status ${tone}`;
 }
 
 function formatBoardDraftDate(timestamp) {
@@ -3887,7 +3777,7 @@ function renderBoardEditorDrafts() {
   if (!list) return;
   const filter = resolveThresholdSearch("boardEditorDraftSearch", boardEditorDrafts.length);
   if (!boardEditorDrafts.length) {
-    list.innerHTML = '<div class="empty-state" style="padding: 18px 12px;">No saved board drafts yet.</div>';
+    list.innerHTML = '<div class="empty-state" style="padding: 18px 12px;">No boards saved yet.</div>';
     return;
   }
 
@@ -3898,7 +3788,7 @@ function renderBoardEditorDrafts() {
   });
 
   if (!drafts.length) {
-    list.innerHTML = '<div class="empty-state" style="padding: 18px 12px;">No saved board drafts match the current search.</div>';
+    list.innerHTML = '<div class="empty-state" style="padding: 18px 12px;">No saved board of that name.</div>';
     return;
   }
 
@@ -3907,7 +3797,7 @@ function renderBoardEditorDrafts() {
       <div class="board-editor-draft-name">${escapeHtml(draft.filename)}</div>
       <div class="board-editor-draft-meta">${draft.size} bytes • ${escapeHtml(formatBoardDraftDate(draft.updated_at))}</div>
       <div class="board-editor-draft-actions">
-        <button class="board-editor-draft-btn" data-board-draft-load="${escapeHtml(draft.filename)}">Load</button>
+        <button class="board-editor-draft-btn" data-board-draft-load="${escapeHtml(draft.filename)}">Open</button>
         <button class="board-editor-draft-btn" data-board-draft-duplicate="${escapeHtml(draft.filename)}">Duplicate</button>
         <button class="board-editor-draft-btn danger" data-board-draft-delete="${escapeHtml(draft.filename)}">${boardEditorPendingDelete === draft.filename ? "Confirm Delete" : "Delete"}</button>
       </div>
@@ -3982,23 +3872,6 @@ async function loadBoardEditorDrafts() {
   }
 }
 
-async function saveBoardEditorDraft() {
-  const board = validateBoardEditorJson();
-  const res = await fetch("/api/board-editor/save", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ board }),
-  });
-  const result = await res.json();
-  if (!res.ok) {
-    throw new Error(result.error || "Failed to save board draft.");
-  }
-  await loadBoardEditorDrafts();
-  setBoardEditorStatus(`Saved draft ${result.filename}.`, "ok");
-  toast(`Saved board draft ${result.filename}`);
-  return result;
-}
-
 function nextDuplicateDraftName(filename) {
   const base = filename.replace(/\.json$/i, "");
   const known = new Set(boardEditorDrafts.map(draft => draft.filename.toLowerCase()));
@@ -4017,11 +3890,10 @@ async function loadBoardEditorDraft(filename) {
   if (!res.ok) {
     throw new Error(result.error || `Failed to load ${filename}.`);
   }
-  const board = normalizeBoardEditorBoard(result.board);
-  setBoardEditorText(board);
+  if (!(await window.BoardBuilder.sure())) return;
   boardEditorPendingDelete = "";
-  setBoardEditorCanvasStatus("Loaded draft into the wiring canvas. Drag devices or click pins to wire them.", "ok");
-  setBoardEditorStatus(`Loaded draft ${result.filename}.`, "ok");
+  await window.BoardBuilder.open(result.board, { file: result.filename, name: result.board.builder?.name || filename.replace(/\.json$/i, "") });
+  setBoardEditorStatus(`Opened ${result.filename}.`, "ok");
 }
 
 async function duplicateBoardEditorDraft(filename) {
@@ -4033,6 +3905,7 @@ async function duplicateBoardEditorDraft(filename) {
   const board = normalizeBoardEditorBoard(result.board);
   const nextFilename = nextDuplicateDraftName(filename);
   board.board = nextFilename.replace(/\.json$/i, "");
+  if (board.builder) board.builder = { ...board.builder, name: board.board, board: "", synced: undefined };   // a copy is not the Lab's board
   const res = await fetch("/api/board-editor/save", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -4070,48 +3943,6 @@ async function deleteBoardEditorDraft(filename) {
   await loadBoardEditorDrafts();
   setBoardEditorStatus(`Deleted draft ${result.filename}.`, "ok");
   toast(`Deleted board draft ${result.filename}`);
-}
-
-function updateBoardEditorMeta() {
-  const activeBoard = arguments.length ? arguments[0] : boardEditorPreviewBoard || boardData;
-  if (!activeBoard) return;
-  const boardLabel = $("#boardEditorBoard");
-  const packageLabel = $("#boardEditorPackage");
-  const countsLabel = $("#boardEditorCounts");
-  if (boardLabel) boardLabel.textContent = activeBoard.board || activeBoard.soc || "Unnamed board";
-  if (packageLabel) packageLabel.textContent = activeBoard.package || "-";
-  if (countsLabel) {
-    const socCount = Array.isArray(activeBoard.socs) && activeBoard.socs.length
-      ? activeBoard.socs.length
-      : (activeBoard.soc ? 1 : 0);
-    countsLabel.textContent = `${activeBoard.pins?.length || 0} pins / ${activeBoard.peripherals?.length || 0} peripherals / ${socCount} SoC${socCount === 1 ? "" : "s"}`;
-  }
-}
-
-function boardEditorCanvasDevices(board) {
-  return [...(Array.isArray(board?.mcu_modules) ? board.mcu_modules : []), ...(Array.isArray(board?.external_devices) ? board.external_devices : [])];
-}
-
-function boardEditorFindCanvasDevice(board, deviceId) {
-  return boardEditorCanvasDevices(board).find((entry) => entry.id === deviceId) || null;
-}
-
-function boardEditorPushCanvasDevice(board, device, bucket = "external_devices") {
-  if (bucket === "mcu_modules") {
-    board.mcu_modules = Array.isArray(board.mcu_modules) ? board.mcu_modules : [];
-    board.mcu_modules.push(device);
-    return;
-  }
-  board.external_devices = Array.isArray(board.external_devices) ? board.external_devices : [];
-  board.external_devices.push(device);
-}
-
-function boardEditorRemoveCanvasDevice(board, deviceId) {
-  const removeFrom = (items) => Array.isArray(items) ? items.filter((device) => device.id !== deviceId) : [];
-  const before = boardEditorCanvasDevices(board).length;
-  board.mcu_modules = removeFrom(board.mcu_modules);
-  board.external_devices = removeFrom(board.external_devices);
-  return boardEditorCanvasDevices(board).length !== before;
 }
 
 function slugifyBoardEditorToken(value) {
@@ -4195,56 +4026,6 @@ function boardEditorLibraryDedupeKey(entry) {
     normalizeSearchToken(device.compatible || ""),
     normalizeSearchToken(packageName),
   ].join(":");
-}
-
-function updateBoardEditorCanvasZoomLabel() {
-  const label = $("#boardEditorZoomLevel");
-  if (label) label.textContent = `${Math.round(boardEditorCanvasZoom * 100)}%`;
-}
-
-function applyBoardEditorCanvasZoom() {
-  const svg = $("#boardEditorCanvasShell svg");
-  if (svg) {
-    svg.style.width = `${Math.round(BOARD_EDITOR_CANVAS_WIDTH * boardEditorCanvasZoom)}px`;
-    svg.style.height = `${Math.round(BOARD_EDITOR_CANVAS_HEIGHT * boardEditorCanvasZoom)}px`;
-  }
-  updateBoardEditorCanvasZoomLabel();
-}
-
-function boardEditorCanvasZoomIn() {
-  boardEditorCanvasFitMode = false;
-  boardEditorCanvasZoom = Math.min(ZOOM_MAX, boardEditorCanvasZoom + ZOOM_STEP);
-  applyBoardEditorCanvasZoom();
-}
-
-function boardEditorCanvasZoomOut() {
-  boardEditorCanvasFitMode = false;
-  boardEditorCanvasZoom = Math.max(ZOOM_MIN, boardEditorCanvasZoom - ZOOM_STEP);
-  applyBoardEditorCanvasZoom();
-}
-
-function boardEditorCanvasFit() {
-  const shell = $("#boardEditorCanvasShell");
-  if (!shell) return;
-  boardEditorCanvasFitMode = true;
-  const areaW = Math.max(200, shell.clientWidth - 32);
-  const areaH = Math.max(180, shell.clientHeight - 32);
-  boardEditorCanvasZoom = Math.min(areaW / BOARD_EDITOR_CANVAS_WIDTH, areaH / BOARD_EDITOR_CANVAS_HEIGHT);
-  boardEditorCanvasZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, boardEditorCanvasZoom));
-  applyBoardEditorCanvasZoom();
-}
-
-function bindBoardEditorCanvasAutoFit() {
-  const shell = $("#boardEditorCanvasShell");
-  if (!shell || typeof ResizeObserver !== "function") return;
-  if (!boardEditorCanvasResizeObserver) {
-    boardEditorCanvasResizeObserver = new ResizeObserver(() => {
-      if (!boardEditorCanvasFitMode) return;
-      boardEditorCanvasFit();
-    });
-  }
-  boardEditorCanvasResizeObserver.disconnect();
-  boardEditorCanvasResizeObserver.observe(shell);
 }
 
 function matchSupportedDeviceForPart(partNumber) {
@@ -4372,63 +4153,19 @@ function buildBoardEditorParsedMcuLibraryEntry(job) {
   };
 }
 
-function renderBoardEditorDeviceLibrary() {
-  const select = $("#boardEditorDeviceLibrary");
-  if (!select) return;
-  const searchInput = $("#boardEditorDeviceLibrarySearch");
-  if (searchInput) searchInput.hidden = false;
-  const filter = String(searchInput?.value || "").trim().toLowerCase();
-  const kindFilter = String($("#boardEditorDeviceLibraryFilter")?.value || "all");
-
-  const placeholder = '<option value="">Zephyr catalog and parsed PDFs</option>';
-  if (!boardEditorDeviceLibrary.length) {
-    select.innerHTML = `${placeholder}<option value="" disabled>No library devices available</option>`;
-    return;
-  }
-
-  const filteredEntries = boardEditorDeviceLibrary.filter((entry) => {
-    if (kindFilter === "zephyr" && entry.source !== "zephyr-catalog") return false;
-    if (kindFilter === "parsed" && entry.source !== "sensor" && entry.source !== "parsed-pdf") return false;
-    if (kindFilter !== "all" && kindFilter !== "zephyr" && kindFilter !== "parsed") {
-      const category = String(entry.kind || entry.device?.category || "").toLowerCase();
-      if (category !== kindFilter) return false;
-    }
-    if (!filter) return true;
-    const haystack = [
-      entry.label,
-      entry.device?.display,
-      entry.device?.compatible,
-      entry.device?.package,
-      entry.device?.notes,
-      entry.source,
-      entry.kind,
-    ].filter(Boolean).join(" ").toLowerCase();
-    return haystack.includes(filter);
-  });
-
-  select.innerHTML = [
-    placeholder,
-    ...filteredEntries.map((entry) => (
-      `<option value="${escapeHtml(entry.key)}">${escapeHtml(entry.label)}</option>`
-    )),
-  ].join("");
-
-  if (!filteredEntries.length) {
-    select.innerHTML = `${placeholder}<option value="" disabled>No library devices match the current search</option>`;
-  }
-}
-
 async function loadBoardEditorDeviceLibrary() {
-  const entries = DEFAULT_EXTERNAL_DEVICE_CATALOG.map((device) => ({
+  boardParts = boardParts.length ? boardParts : await fetch("board-parts.json").then((r) => r.json()).catch(() => DEFAULT_EXTERNAL_DEVICE_CATALOG);
+  const entries = boardParts.map((device) => ({
     key: `catalog:${device.id}`,
     source: "catalog",
-    label: `${device.display} [zephyr/arduino]`,
-    device: {
-      ...cloneJson(device),
-      bus: device.bus || (device.bus_family ? `${device.bus_family}0` : ""),
-      pins: device.required_signals,
-    },
+    kind: device.category,
+    label: device.display,
+    device: { ...cloneJson(device), bus: "", pins: device.required_signals },
   }));
+  if (!boardEditorDeviceLibrary.length) {                // the known parts at once; the long lists follow
+    boardEditorDeviceLibrary = entries.slice();
+    window.BoardBuilder?.library();
+  }
 
   zephyrCatalogBoardEditorEntries.forEach((entry) => {
     entries.push(cloneJson(entry));
@@ -4503,7 +4240,7 @@ async function loadBoardEditorDeviceLibrary() {
     }
   });
   boardEditorDeviceLibrary = [...deduped.values()];
-  renderBoardEditorDeviceLibrary();
+  window.BoardBuilder?.library();
 }
 
 function normalizeBoardEditorConnection(connection) {
@@ -4532,353 +4269,6 @@ function normalizeBoardEditorRoutePoint(point) {
     return null;
   }
   return normalized;
-}
-
-function boardEditorAlternateLaneOffset(index) {
-  if (!Number.isInteger(index) || index <= 0) return 0;
-  const step = Math.ceil(index / 2);
-  return index % 2 === 1 ? step : -step;
-}
-
-function boardEditorClampCanvasPoint(point) {
-  return {
-    x: Math.max(32, Math.min(BOARD_EDITOR_CANVAS_WIDTH - 32, Number(point.x) || 0)),
-    y: Math.max(32, Math.min(BOARD_EDITOR_CANVAS_HEIGHT - 32, Number(point.y) || 0)),
-  };
-}
-
-function boardEditorNormalizeRect(rect) {
-  return {
-    id: String(rect.id || "rect"),
-    x: Number(rect.x),
-    y: Number(rect.y),
-    width: Number(rect.width),
-    height: Number(rect.height),
-  };
-}
-
-function boardEditorExpandedRect(rect, margin = 14) {
-  const normalized = boardEditorNormalizeRect(rect);
-  return {
-    ...normalized,
-    x: normalized.x - margin,
-    y: normalized.y - margin,
-    width: normalized.width + margin * 2,
-    height: normalized.height + margin * 2,
-  };
-}
-
-function boardEditorEndpointSide(point, rect, preferredSide = "") {
-  const side = String(preferredSide || "").toLowerCase();
-  if (side === "left" || side === "right" || side === "top" || side === "bottom") {
-    return side;
-  }
-  const distances = [
-    { side: "left", value: Math.abs(Number(point.x) - Number(rect.x)) },
-    { side: "right", value: Math.abs(Number(point.x) - (Number(rect.x) + Number(rect.width))) },
-    { side: "top", value: Math.abs(Number(point.y) - Number(rect.y)) },
-    { side: "bottom", value: Math.abs(Number(point.y) - (Number(rect.y) + Number(rect.height))) },
-  ].sort((left, right) => left.value - right.value);
-  return distances[0]?.side || "left";
-}
-
-function boardEditorEscapePoint(anchor, rect, side, margin = 36) {
-  switch (side) {
-    case "right":
-      return boardEditorClampCanvasPoint({ x: Number(rect.x) + Number(rect.width) + margin, y: Number(anchor.y) });
-    case "top":
-      return boardEditorClampCanvasPoint({ x: Number(anchor.x), y: Number(rect.y) - margin });
-    case "bottom":
-      return boardEditorClampCanvasPoint({ x: Number(anchor.x), y: Number(rect.y) + Number(rect.height) + margin });
-    case "left":
-    default:
-      return boardEditorClampCanvasPoint({ x: Number(rect.x) - margin, y: Number(anchor.y) });
-  }
-}
-
-function boardEditorRectIntersectsHorizontal(rect, y, x1, x2) {
-  const minX = Math.min(x1, x2);
-  const maxX = Math.max(x1, x2);
-  return Number(y) > Number(rect.y)
-    && Number(y) < Number(rect.y) + Number(rect.height)
-    && maxX > Number(rect.x)
-    && minX < Number(rect.x) + Number(rect.width);
-}
-
-function boardEditorRectIntersectsVertical(rect, x, y1, y2) {
-  const minY = Math.min(y1, y2);
-  const maxY = Math.max(y1, y2);
-  return Number(x) > Number(rect.x)
-    && Number(x) < Number(rect.x) + Number(rect.width)
-    && maxY > Number(rect.y)
-    && minY < Number(rect.y) + Number(rect.height);
-}
-
-function boardEditorPathPoints(points) {
-  const simplified = [];
-  points.forEach((point) => {
-    const clamped = boardEditorClampCanvasPoint(point);
-    const previous = simplified[simplified.length - 1];
-    if (previous && previous.x === clamped.x && previous.y === clamped.y) {
-      return;
-    }
-    simplified.push(clamped);
-  });
-  return simplified.filter((point, index, list) => {
-    if (index === 0 || index === list.length - 1) return true;
-    const prev = list[index - 1];
-    const next = list[index + 1];
-    const sameX = prev.x === point.x && point.x === next.x;
-    const sameY = prev.y === point.y && point.y === next.y;
-    return !(sameX || sameY);
-  });
-}
-
-function boardEditorPathPenalty(points, obstacles, sourceObstacleId, targetObstacleId) {
-  let penalty = 0;
-  for (let index = 0; index < points.length - 1; index += 1) {
-    const start = points[index];
-    const end = points[index + 1];
-    const horizontal = start.y === end.y;
-    const vertical = start.x === end.x;
-    if (!horizontal && !vertical) {
-      penalty += 1000;
-      continue;
-    }
-    obstacles.forEach((obstacle) => {
-      if (index === 0 && obstacle.id === sourceObstacleId) return;
-      if (index === points.length - 2 && obstacle.id === targetObstacleId) return;
-      const intersects = horizontal
-        ? boardEditorRectIntersectsHorizontal(obstacle, start.y, start.x, end.x)
-        : boardEditorRectIntersectsVertical(obstacle, start.x, start.y, end.y);
-      if (intersects) {
-        penalty += 100;
-      }
-    });
-    penalty += Math.abs(Number(end.x) - Number(start.x)) + Math.abs(Number(end.y) - Number(start.y));
-  }
-  penalty += Math.max(0, points.length - 2) * 6;
-  return penalty;
-}
-
-function boardEditorLaneCandidates(obstacles, axis, start, end, laneIndex) {
-  const offset = boardEditorAlternateLaneOffset(laneIndex) * 26;
-  const low = axis === "x" ? 80 : 60;
-  const high = axis === "x" ? BOARD_EDITOR_CANVAS_WIDTH - 80 : BOARD_EDITOR_CANVAS_HEIGHT - 60;
-  const values = [
-    Number(start),
-    Number(end),
-    (Number(start) + Number(end)) / 2,
-  ];
-  obstacles.forEach((obstacle) => {
-    if (axis === "x") {
-      values.push(Number(obstacle.x) - 28, Number(obstacle.x) + Number(obstacle.width) + 28);
-    } else {
-      values.push(Number(obstacle.y) - 28, Number(obstacle.y) + Number(obstacle.height) + 28);
-    }
-  });
-  values.push(low + 10, high - 10);
-  return [...new Set(values.map((value) => Math.max(low, Math.min(high, Math.round(value + offset)))) )];
-}
-
-function boardEditorObstacleRects(packageLayout, deviceLayouts, sourceDeviceId, targetDeviceId) {
-  const obstacles = [boardEditorExpandedRect({
-    id: "mcu",
-    x: packageLayout.bodyX,
-    y: packageLayout.bodyY,
-    width: packageLayout.bodyW,
-    height: packageLayout.bodyH,
-  })];
-
-  deviceLayouts.forEach((layout) => {
-    const rect = layout.type === "package-device"
-      ? { id: `device:${layout.device.id}`, x: layout.bodyX, y: layout.bodyY, width: layout.bodyW, height: layout.bodyH }
-      : { id: `device:${layout.device.id}`, x: layout.x, y: layout.y, width: layout.width, height: layout.height };
-    if (layout.device.id === sourceDeviceId || layout.device.id === targetDeviceId) {
-      obstacles.push(boardEditorExpandedRect(rect, 8));
-      return;
-    }
-    obstacles.push(boardEditorExpandedRect(rect, 14));
-  });
-
-  return obstacles;
-}
-
-function boardEditorEndpointInfo(endpoint, rect, preferredSide, obstacleId) {
-  const anchor = { x: Number(endpoint.anchorX), y: Number(endpoint.anchorY) };
-  const side = boardEditorEndpointSide(anchor, rect, preferredSide);
-  return {
-    obstacleId,
-    rect,
-    side,
-    anchor,
-    escape: boardEditorEscapePoint(anchor, rect, side),
-  };
-}
-
-function boardEditorAutoRoutePoints(boardPin, devicePin, laneIndex, packageLayout, deviceLayouts, connection) {
-  const targetLayout = deviceLayouts.find((layout) => layout.device.id === connection.device_id);
-  const sourceRect = {
-    x: packageLayout.bodyX,
-    y: packageLayout.bodyY,
-    width: packageLayout.bodyW,
-    height: packageLayout.bodyH,
-  };
-  const targetRect = targetLayout
-    ? (targetLayout.type === "package-device"
-      ? { x: targetLayout.bodyX, y: targetLayout.bodyY, width: targetLayout.bodyW, height: targetLayout.bodyH }
-      : { x: targetLayout.x, y: targetLayout.y, width: targetLayout.width, height: targetLayout.height })
-    : { x: Number(devicePin.anchorX), y: Number(devicePin.anchorY), width: 1, height: 1 };
-
-  const sourceInfo = boardEditorEndpointInfo(boardPin, sourceRect, boardPin.side, "mcu");
-  const targetInfo = boardEditorEndpointInfo(devicePin, targetRect, devicePin.side || devicePin.anchorSide, `device:${connection.device_id}`);
-  const obstacles = boardEditorObstacleRects(packageLayout, deviceLayouts, "", connection.device_id);
-
-  const candidates = [];
-  boardEditorLaneCandidates(obstacles, "x", sourceInfo.escape.x, targetInfo.escape.x, laneIndex).forEach((laneX) => {
-    candidates.push(boardEditorPathPoints([
-      sourceInfo.anchor,
-      sourceInfo.escape,
-      { x: laneX, y: sourceInfo.escape.y },
-      { x: laneX, y: targetInfo.escape.y },
-      targetInfo.escape,
-      targetInfo.anchor,
-    ]));
-  });
-  boardEditorLaneCandidates(obstacles, "y", sourceInfo.escape.y, targetInfo.escape.y, laneIndex).forEach((laneY) => {
-    candidates.push(boardEditorPathPoints([
-      sourceInfo.anchor,
-      sourceInfo.escape,
-      { x: sourceInfo.escape.x, y: laneY },
-      { x: targetInfo.escape.x, y: laneY },
-      targetInfo.escape,
-      targetInfo.anchor,
-    ]));
-  });
-
-  const scored = candidates
-    .map((points) => ({
-      points,
-      penalty: boardEditorPathPenalty(points, obstacles, sourceInfo.obstacleId, targetInfo.obstacleId),
-    }))
-    .sort((left, right) => left.penalty - right.penalty);
-
-  const best = scored[0]?.points || [sourceInfo.anchor, sourceInfo.escape, targetInfo.escape, targetInfo.anchor];
-  return best.slice(1, -1);
-}
-
-function boardEditorBuildWirePath(points) {
-  if (!Array.isArray(points) || points.length < 2) return "";
-  return points
-    .map((point, index) => `${index === 0 ? "M" : "L"} ${Number(point.x)} ${Number(point.y)}`)
-    .join(" ");
-}
-
-function boardEditorResetBadgePosition(routePoints) {
-  if (!Array.isArray(routePoints) || !routePoints.length) return null;
-  const total = routePoints.reduce((acc, point) => ({
-    x: acc.x + Number(point.x),
-    y: acc.y + Number(point.y),
-  }), { x: 0, y: 0 });
-  return boardEditorClampCanvasPoint({
-    x: total.x / routePoints.length,
-    y: total.y / routePoints.length - 22,
-  });
-}
-
-function boardEditorResolvedRoutePoints(connection, boardPin, devicePin, laneIndex) {
-  const packageLayout = connection.__routePackageLayout;
-  const deviceLayouts = connection.__routeDeviceLayouts;
-  const explicit = Array.isArray(connection.route_points)
-    ? connection.route_points.map(normalizeBoardEditorRoutePoint).filter(Boolean)
-    : [];
-  if (explicit.length) {
-    return explicit.map(boardEditorClampCanvasPoint);
-  }
-  return boardEditorAutoRoutePoints(boardPin, devicePin, laneIndex, packageLayout, deviceLayouts, connection);
-}
-
-function boardEditorConnectionLayouts(board, boardPins, devicePins, packageLayout, deviceLayouts) {
-  const entries = board.manual_connections
-    .map((connection, index) => {
-      const boardPin = boardPins.get(Number(connection.board_pin));
-      const devicePin = devicePins.get(`${connection.device_id}:${connection.device_pin}`);
-      if (!boardPin || !devicePin) return null;
-      return {
-        index,
-        connection: {
-          ...connection,
-          __routePackageLayout: packageLayout,
-          __routeDeviceLayouts: deviceLayouts,
-        },
-        boardPin,
-        devicePin,
-      };
-    })
-    .filter(Boolean)
-    .sort((left, right) => {
-      const leftScore = (Number(left.boardPin.anchorY) + Number(left.devicePin.anchorY)) / 2;
-      const rightScore = (Number(right.boardPin.anchorY) + Number(right.devicePin.anchorY)) / 2;
-      return leftScore - rightScore || left.index - right.index;
-    });
-
-  return entries.map((entry, laneIndex) => {
-    const explicitRoutePoints = Array.isArray(entry.connection.route_points)
-      ? entry.connection.route_points.map(normalizeBoardEditorRoutePoint).filter(Boolean)
-      : [];
-    entry.connection.__packageLayout = board.__packageLayout;
-    entry.connection.__deviceLayouts = board.__deviceLayouts;
-    const routePoints = boardEditorResolvedRoutePoints(entry.connection, entry.boardPin, entry.devicePin, laneIndex);
-    return {
-      ...entry,
-      hasCustomRoute: explicitRoutePoints.length > 0,
-      routePoints,
-      resetBadge: explicitRoutePoints.length > 0 ? boardEditorResetBadgePosition(routePoints) : null,
-      path: boardEditorBuildWirePath([
-        { x: entry.boardPin.anchorX, y: entry.boardPin.anchorY },
-        ...routePoints,
-        { x: entry.devicePin.anchorX, y: entry.devicePin.anchorY },
-      ]),
-    };
-  });
-}
-
-function queueBoardEditorPreviewSync() {
-  if (boardEditorPreviewTimer) {
-    clearTimeout(boardEditorPreviewTimer);
-  }
-  boardEditorPreviewTimer = setTimeout(() => {
-    boardEditorPreviewTimer = null;
-    syncBoardEditorPreview({ softFail: true });
-  }, 180);
-}
-
-function syncBoardEditorPreview(options = {}) {
-  const { softFail = false } = options;
-  try {
-    const board = parseBoardEditorJson();
-    boardEditorPreviewBoard = board;
-    updateBoardEditorMeta(board);
-    renderBoardEditorCanvas(board);
-    return board;
-  } catch (err) {
-    setBoardEditorCanvasStatus(`Preview paused until JSON is valid. ${err.message}`, "error");
-    if (softFail) {
-      return null;
-    }
-    throw err;
-  }
-}
-
-function writeBoardEditorFromCanvas(board, message = "", tone = "ok") {
-  const normalized = normalizeBoardEditorBoard(board);
-  boardEditorPreviewBoard = normalized;
-  setBoardEditorText(normalized, { syncPreview: false });
-  updateBoardEditorMeta(normalized);
-  renderBoardEditorCanvas(normalized);
-  if (message) {
-    setBoardEditorCanvasStatus(message, tone);
-  }
 }
 
 function normalizeBoardEditorBoard(parsed) {
@@ -4924,952 +4314,6 @@ function normalizeBoardEditorBoard(parsed) {
   }
 
   return normalized;
-}
-
-function parseBoardEditorJson() {
-  const editor = $("#boardEditorJson");
-  if (!editor) {
-    throw new Error("Board editor is not available.");
-  }
-  let parsed;
-  try {
-    parsed = JSON.parse(editor.value);
-  } catch (err) {
-    throw new Error(`Invalid JSON: ${err.message}`);
-  }
-  return normalizeBoardEditorBoard(parsed);
-}
-
-function validateBoardEditorJson() {
-  const board = parseBoardEditorJson();
-  boardEditorPreviewBoard = board;
-  updateBoardEditorMeta(board);
-  renderBoardEditorCanvas(board);
-  setBoardEditorCanvasStatus("Package canvas is in sync. Drag devices and click endpoints to add or remove wires.", "ok");
-  setBoardEditorStatus(
-    `Valid board JSON: ${board.board} with ${board.pins.length} pins and ${board.peripherals.length} peripherals.`,
-    "ok",
-  );
-  return board;
-}
-
-function applyBoardEditorJson() {
-  const board = validateBoardEditorJson();
-  applyBoardDefinition(board, { syncEditor: true });
-  toast(`Applied board editor JSON for ${board.board}`);
-}
-
-function exportBoardEditorJson() {
-  const board = validateBoardEditorJson();
-  const blob = new Blob([`${JSON.stringify(board, null, 2)}\n`], { type: "application/json" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `${board.board || "board"}.json`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(link.href);
-  setBoardEditorStatus(`Exported ${link.download}.`, "ok");
-}
-
-function boardEditorSvgPoint(svg, clientX, clientY) {
-  const point = svg.createSVGPoint();
-  point.x = clientX;
-  point.y = clientY;
-  return point.matrixTransform(svg.getScreenCTM().inverse());
-}
-
-function buildBoardEditorPackageLayout(board) {
-  return isBgaPackage(board.package)
-    ? buildBoardEditorBgaLayout(board)
-    : buildBoardEditorQfpLayout(board);
-}
-
-function buildBoardEditorQfpLayout(board) {
-  const sides = { left: [], bottom: [], right: [], top: [] };
-  board.pins.forEach(pin => {
-    const side = sides[pin.side] ? pin.side : "left";
-    sides[side].push(pin);
-  });
-
-  const maxSide = Math.max(sides.left.length, sides.bottom.length, sides.right.length, sides.top.length, 1);
-  const centerX = 360;
-  const centerY = 420;
-  const padLong = 34;
-  const padShort = 18;
-  const padGap = 6;
-  const bodySize = Math.max(220, maxSide * (padShort + padGap) + 30);
-  const bodyX = centerX - bodySize / 2;
-  const bodyY = centerY - bodySize / 2;
-  const bodyW = bodySize;
-  const bodyH = bodySize;
-  const inset = 12;
-  const pins = [];
-
-  sides.left.forEach((pin, index) => {
-    const x = bodyX - padLong - 16;
-    const y = bodyY + inset + index * (padShort + padGap);
-    pins.push({ pin, x, y, w: padLong, h: padShort, side: "left", anchorX: x, anchorY: y + padShort / 2 });
-  });
-  sides.bottom.forEach((pin, index) => {
-    const x = bodyX + inset + index * (padShort + padGap);
-    const y = bodyY + bodyH + 16;
-    pins.push({ pin, x, y, w: padShort, h: padLong, side: "bottom", anchorX: x + padShort / 2, anchorY: y + padLong });
-  });
-  sides.right.forEach((pin, index) => {
-    const x = bodyX + bodyW + 16;
-    const y = bodyY + bodyH - inset - padShort - index * (padShort + padGap);
-    pins.push({ pin, x, y, w: padLong, h: padShort, side: "right", anchorX: x + padLong, anchorY: y + padShort / 2 });
-  });
-  sides.top.forEach((pin, index) => {
-    const x = bodyX + bodyW - inset - padShort - index * (padShort + padGap);
-    const y = bodyY - padLong - 16;
-    pins.push({ pin, x, y, w: padShort, h: padLong, side: "top", anchorX: x + padShort / 2, anchorY: y });
-  });
-
-  return {
-    type: "qfp",
-    centerX,
-    centerY,
-    bodyX,
-    bodyY,
-    bodyW,
-    bodyH,
-    pins,
-  };
-}
-
-function buildBoardEditorBgaLayout(board) {
-  const pins = [...board.pins].sort((left, right) => left.number - right.number);
-  const side = Math.ceil(Math.sqrt(Math.max(pins.length, 1)));
-  const cell = 34;
-  const radius = 11;
-  const gridSize = side * cell;
-  const originX = 220;
-  const originY = 250;
-  const pinLayouts = [];
-
-  pins.forEach((pin, index) => {
-    const row = Math.floor(index / side);
-    const col = index % side;
-    const cx = originX + col * cell + cell / 2;
-    const cy = originY + row * cell + cell / 2;
-    pinLayouts.push({ pin, cx, cy, r: radius, anchorX: cx, anchorY: cy, shortLabel: pin.name.slice(0, 4) });
-  });
-
-  return {
-    type: "bga",
-    centerX: originX + gridSize / 2,
-    centerY: originY + gridSize / 2,
-    bodyX: originX - 18,
-    bodyY: originY - 18,
-    bodyW: gridSize + 36,
-    bodyH: gridSize + 36,
-    pins: pinLayouts,
-    gridSide: side,
-  };
-}
-
-function buildBoardEditorDeviceLayout(device) {
-  const packageInfo = device?.package_info && typeof device.package_info === "object"
-    ? device.package_info
-    : null;
-  if (packageInfo) {
-    const packageName = String(packageInfo.name || device.package || "PKG");
-    const explicitPackagePins = Array.isArray(packageInfo.pins) ? packageInfo.pins : [];
-    const fallbackPins = Array.isArray(device.pins) && device.pins.length ? device.pins : ["VCC", "GND"];
-    const packagePins = (explicitPackagePins.length ? explicitPackagePins : fallbackPins.map((name, index) => ({ number: index + 1, name, kind: "io" })))
-      .map((pin, index) => ({
-        number: Number(pin.number || index + 1),
-        name: String(pin.name || `PIN${index + 1}`),
-        kind: String(pin.kind || "io") || "io",
-      }))
-      .sort((left, right) => left.number - right.number);
-    const isBga = isBgaPackage(packageName);
-    const bodyW = isBga ? 120 : 134;
-    const bodyH = isBga ? 120 : 134;
-    const pinLength = isBga ? 0 : 12;
-    const pinThickness = 10;
-    const originX = Number(device.x);
-    const originY = Number(device.y);
-    const bodyX = originX + (isBga ? 38 : 32);
-    const bodyY = originY + 54;
-    const pinLayouts = [];
-
-    if (isBga) {
-      const side = Math.max(2, Math.ceil(Math.sqrt(packagePins.length || 1)));
-      const cell = 22;
-      const grid = side * cell;
-      const gridOriginX = originX + 30;
-      const gridOriginY = originY + 62;
-      packagePins.forEach((pin, index) => {
-        const row = Math.floor(index / side);
-        const col = index % side;
-        const cx = gridOriginX + col * cell + cell / 2;
-        const cy = gridOriginY + row * cell + cell / 2;
-        pinLayouts.push({ pin, shape: "circle", cx, cy, r: 7, anchorX: cx, anchorY: cy });
-      });
-      return {
-        type: "package-device",
-        packageStyle: "bga",
-        device,
-        x: originX,
-        y: originY,
-        width: grid + 60,
-        height: grid + 110,
-        bodyX: gridOriginX - 8,
-        bodyY: gridOriginY - 8,
-        bodyW: grid + 16,
-        bodyH: grid + 16,
-        titleY: originY + 22,
-        subtitleY: originY + 40,
-        pinLayouts,
-      };
-    }
-
-    const sideCount = Math.max(1, Math.ceil(packagePins.length / 4));
-    packagePins.forEach((pin, index) => {
-      let side = "left";
-      let x = bodyX - pinLength;
-      let y = bodyY + 10;
-      if (index < sideCount) {
-        side = "left";
-        y = bodyY + 10 + index * ((bodyH - 20) / Math.max(1, sideCount));
-      } else if (index < sideCount * 2) {
-        side = "bottom";
-        x = bodyX + 10 + (index - sideCount) * ((bodyW - 20) / Math.max(1, sideCount));
-        y = bodyY + bodyH;
-      } else if (index < sideCount * 3) {
-        side = "right";
-        x = bodyX + bodyW;
-        y = bodyY + 10 + (index - sideCount * 2) * ((bodyH - 20) / Math.max(1, sideCount));
-      } else {
-        side = "top";
-        x = bodyX + 10 + (index - sideCount * 3) * ((bodyW - 20) / Math.max(1, sideCount));
-        y = bodyY - pinLength;
-      }
-      pinLayouts.push({
-        pin,
-        shape: "rect",
-        side,
-        x,
-        y,
-        w: side === "left" || side === "right" ? pinLength : pinThickness,
-        h: side === "left" || side === "right" ? pinThickness : pinLength,
-        anchorX: side === "left" ? x : side === "right" ? x + pinLength : x + pinThickness / 2,
-        anchorY: side === "top" ? y : side === "bottom" ? y + pinLength : y + pinThickness / 2,
-      });
-    });
-
-    return {
-      type: "package-device",
-      packageStyle: "perimeter",
-      device,
-      x: originX,
-      y: originY,
-      width: 204,
-      height: 232,
-      bodyX,
-      bodyY,
-      bodyW,
-      bodyH,
-      titleY: originY + 22,
-      subtitleY: originY + 40,
-      pinLayouts,
-    };
-  }
-
-  const pinNames = Array.isArray(device.pins) && device.pins.length ? device.pins : ["VCC", "GND"];
-  const width = 220;
-  const rowHeight = 26;
-  const headerHeight = 50;
-  const height = headerHeight + pinNames.length * rowHeight + 14;
-  const anchorSide = Number(device.x) >= 520 ? "left" : "right";
-  const pinLayouts = pinNames.map((pinName, index) => {
-    const y = Number(device.y) + headerHeight + index * rowHeight + rowHeight / 2;
-    const anchorX = anchorSide === "left" ? Number(device.x) : Number(device.x) + width;
-    return { name: pinName, x: Number(device.x), y, anchorX, anchorY: y, anchorSide };
-  });
-  return {
-    device,
-    x: Number(device.x),
-    y: Number(device.y),
-    width,
-    height,
-    headerHeight,
-    pinLayouts,
-    anchorSide,
-  };
-}
-
-function boardEditorConnectionMaps(packageLayout, deviceLayouts) {
-  const boardPins = new Map();
-  packageLayout.pins.forEach((entry) => {
-    boardPins.set(Number(entry.pin.number), entry);
-  });
-
-  const devicePins = new Map();
-  deviceLayouts.forEach((layout) => {
-    layout.pinLayouts.forEach((pin) => {
-      devicePins.set(`${layout.device.id}:${pin.name}`, pin);
-    });
-  });
-
-  return { boardPins, devicePins };
-}
-
-function renderBoardEditorCanvas(board) {
-  const shell = $("#boardEditorCanvasShell");
-  if (!shell) return;
-  if (!board) {
-    shell.innerHTML = '<div class="board-editor-canvas-empty">The selected MCU package and external devices will appear here once the Board Editor JSON is valid.</div>';
-    updateBoardEditorCanvasZoomLabel();
-    return;
-  }
-
-  const packageLayout = buildBoardEditorPackageLayout(board);
-  const deviceLayouts = boardEditorCanvasDevices(board).map(buildBoardEditorDeviceLayout);
-  const { boardPins, devicePins } = boardEditorConnectionMaps(packageLayout, deviceLayouts);
-  const connectionLayouts = boardEditorConnectionLayouts(board, boardPins, devicePins, packageLayout, deviceLayouts);
-  const parts = [];
-  parts.push(`<svg class="board-editor-canvas-svg" viewBox="0 0 ${BOARD_EDITOR_CANVAS_WIDTH} ${BOARD_EDITOR_CANVAS_HEIGHT}" xmlns="http://www.w3.org/2000/svg">`);
-  parts.push(`<text x="46" y="44" class="board-editor-mcu-label" font-size="18">${escapeHtml(board.socs?.join(" + ") || board.soc || board.board)}</text>`);
-  parts.push(`<text x="46" y="66" class="board-editor-mcu-subtitle" font-size="12">${escapeHtml(board.package)} wiring canvas</text>`);
-
-  connectionLayouts.forEach((layout) => {
-    parts.push(`<path class="board-editor-wire" data-wire-index="${layout.index}" d="${layout.path}" />`);
-    layout.routePoints.forEach((point, pointIndex) => {
-      parts.push(`<circle class="board-editor-wire-handle" data-wire-index="${layout.index}" data-wire-point-index="${pointIndex}" cx="${point.x}" cy="${point.y}" r="6" />`);
-    });
-    if (layout.hasCustomRoute && layout.resetBadge) {
-      parts.push(`<g class="board-editor-wire-reset" data-wire-reset-index="${layout.index}" transform="translate(${layout.resetBadge.x} ${layout.resetBadge.y})">`);
-      parts.push(`<rect class="board-editor-wire-reset-chip" x="-18" y="-10" width="36" height="20" rx="10" />`);
-      parts.push('<text class="board-editor-wire-reset-label" x="0" y="4" text-anchor="middle">reset</text>');
-      parts.push("</g>");
-    }
-  });
-
-  parts.push(`<rect class="board-editor-mcu-body" x="${packageLayout.bodyX}" y="${packageLayout.bodyY}" width="${packageLayout.bodyW}" height="${packageLayout.bodyH}" rx="14" />`);
-  parts.push(`<circle cx="${packageLayout.bodyX + 18}" cy="${packageLayout.bodyY + 18}" r="6" fill="rgba(248,250,252,.88)" />`);
-  parts.push(`<text x="${packageLayout.centerX}" y="${packageLayout.centerY - 10}" class="board-editor-mcu-label" font-size="18" text-anchor="middle">${escapeHtml(board.soc)}</text>`);
-  parts.push(`<text x="${packageLayout.centerX}" y="${packageLayout.centerY + 14}" class="board-editor-mcu-subtitle" font-size="12" text-anchor="middle">${escapeHtml(board.package)}</text>`);
-
-  if (packageLayout.type === "bga") {
-    packageLayout.pins.forEach((entry) => {
-      const selected = boardEditorCanvasStart?.type === "board" && Number(boardEditorCanvasStart.pin) === Number(entry.pin.number) ? " selected" : "";
-      parts.push(`<circle class="board-editor-canvas-pin ${escapeHtml(entry.pin.kind || "io")}${selected}" data-board-pin="${entry.pin.number}" cx="${entry.cx}" cy="${entry.cy}" r="${entry.r}" />`);
-      parts.push(`<text class="board-editor-canvas-pin-label" x="${entry.cx}" y="${entry.cy + 4}" text-anchor="middle">${escapeHtml(entry.shortLabel)}</text>`);
-      parts.push(`<text class="board-editor-canvas-pin-num" x="${entry.cx}" y="${entry.cy + 22}" text-anchor="middle">${entry.pin.number}</text>`);
-    });
-  } else {
-    packageLayout.pins.forEach((entry) => {
-      const selected = boardEditorCanvasStart?.type === "board" && Number(boardEditorCanvasStart.pin) === Number(entry.pin.number) ? " selected" : "";
-      parts.push(`<rect class="board-editor-canvas-pin ${escapeHtml(entry.pin.kind || "io")}${selected}" data-board-pin="${entry.pin.number}" x="${entry.x}" y="${entry.y}" width="${entry.w}" height="${entry.h}" rx="4" />`);
-      if (entry.side === "left") {
-        parts.push(`<text class="board-editor-canvas-pin-num" x="${entry.x + entry.w + 6}" y="${entry.y + entry.h / 2 + 4}" text-anchor="start">${entry.pin.number}</text>`);
-        parts.push(`<text class="board-editor-canvas-pin-label" x="${entry.x - 6}" y="${entry.y + entry.h / 2 + 4}" text-anchor="end">${escapeHtml(entry.pin.name)}</text>`);
-      } else if (entry.side === "right") {
-        parts.push(`<text class="board-editor-canvas-pin-num" x="${entry.x - 6}" y="${entry.y + entry.h / 2 + 4}" text-anchor="end">${entry.pin.number}</text>`);
-        parts.push(`<text class="board-editor-canvas-pin-label" x="${entry.x + entry.w + 6}" y="${entry.y + entry.h / 2 + 4}" text-anchor="start">${escapeHtml(entry.pin.name)}</text>`);
-      } else if (entry.side === "top") {
-        parts.push(`<text class="board-editor-canvas-pin-label" x="${entry.x + entry.w / 2}" y="${entry.y - 6}" text-anchor="middle">${escapeHtml(entry.pin.name)}</text>`);
-        parts.push(`<text class="board-editor-canvas-pin-num" x="${entry.x + entry.w / 2}" y="${entry.y + entry.h + 14}" text-anchor="middle">${entry.pin.number}</text>`);
-      } else {
-        parts.push(`<text class="board-editor-canvas-pin-num" x="${entry.x + entry.w / 2}" y="${entry.y - 6}" text-anchor="middle">${entry.pin.number}</text>`);
-        parts.push(`<text class="board-editor-canvas-pin-label" x="${entry.x + entry.w / 2}" y="${entry.y + entry.h + 16}" text-anchor="middle">${escapeHtml(entry.pin.name)}</text>`);
-      }
-    });
-  }
-
-  deviceLayouts.forEach((layout) => {
-    if (layout.type === "package-device") {
-      const packageInfo = layout.device.package_info || {};
-      const dims = Number(packageInfo.width_mm) > 0 && Number(packageInfo.height_mm) > 0
-        ? `${packageInfo.width_mm} x ${packageInfo.height_mm} mm`
-        : "";
-      const pitch = Number(packageInfo.pitch_mm) > 0 ? `${packageInfo.pitch_mm} mm pitch` : "";
-      const subtitle = [layout.device.package || packageInfo.name || "package", dims, pitch].filter(Boolean).join(" • ");
-      parts.push(`<g class="board-editor-device-card${boardEditorCanvasDrag?.deviceId === layout.device.id ? " dragging" : ""}" transform="translate(${layout.x} ${layout.y})">`);
-      parts.push(`<text class="board-editor-device-title" x="10" y="22">${escapeHtml(layout.device.display)}</text>`);
-      parts.push(`<text class="board-editor-device-subtitle" x="10" y="38">${escapeHtml(subtitle)}</text>`);
-      parts.push(`<circle class="board-editor-device-delete" data-device-remove="${escapeHtml(layout.device.id)}" cx="${layout.width - 12}" cy="16" r="10" />`);
-      parts.push(`<text class="board-editor-device-delete-label" x="${layout.width - 12}" y="20" text-anchor="middle">×</text>`);
-      parts.push(`<rect class="board-editor-device-body" data-device-drag="${escapeHtml(layout.device.id)}" x="${layout.bodyX - layout.x}" y="${layout.bodyY - layout.y}" width="${layout.bodyW}" height="${layout.bodyH}" rx="12" />`);
-      parts.push(`<text class="board-editor-mcu-subtitle" x="${layout.bodyX - layout.x + layout.bodyW / 2}" y="${layout.bodyY - layout.y + layout.bodyH / 2}" text-anchor="middle">${escapeHtml(layout.device.package || packageInfo.name || "pkg")}</text>`);
-      layout.pinLayouts.forEach((pinLayout) => {
-        const selected = boardEditorCanvasStart?.type === "device" && boardEditorCanvasStart.deviceId === layout.device.id && boardEditorCanvasStart.pin === pinLayout.pin.name ? " selected" : "";
-        if (pinLayout.shape === "circle") {
-          parts.push(`<circle class="board-editor-canvas-pin ${escapeHtml(pinLayout.pin.kind || "io")}${selected}" data-device-pin="${escapeHtml(layout.device.id)}" data-device-pin-name="${escapeHtml(pinLayout.pin.name)}" cx="${pinLayout.cx - layout.x}" cy="${pinLayout.cy - layout.y}" r="${pinLayout.r}" />`);
-          parts.push(`<text class="board-editor-canvas-pin-label" x="${pinLayout.cx - layout.x}" y="${pinLayout.cy - layout.y + 4}" text-anchor="middle">${escapeHtml(pinLayout.pin.name)}</text>`);
-        } else {
-          parts.push(`<rect class="board-editor-canvas-pin ${escapeHtml(pinLayout.pin.kind || "io")}${selected}" data-device-pin="${escapeHtml(layout.device.id)}" data-device-pin-name="${escapeHtml(pinLayout.pin.name)}" x="${pinLayout.x - layout.x}" y="${pinLayout.y - layout.y}" width="${pinLayout.w}" height="${pinLayout.h}" rx="4" />`);
-          if (pinLayout.side === "left") {
-            parts.push(`<text class="board-editor-canvas-pin-label" x="${pinLayout.x - layout.x - 4}" y="${pinLayout.y - layout.y + 9}" text-anchor="end">${escapeHtml(pinLayout.pin.name)}</text>`);
-          } else if (pinLayout.side === "right") {
-            parts.push(`<text class="board-editor-canvas-pin-label" x="${pinLayout.x - layout.x + pinLayout.w + 4}" y="${pinLayout.y - layout.y + 9}" text-anchor="start">${escapeHtml(pinLayout.pin.name)}</text>`);
-          } else if (pinLayout.side === "top") {
-            parts.push(`<text class="board-editor-canvas-pin-label" x="${pinLayout.x - layout.x + pinLayout.w / 2}" y="${pinLayout.y - layout.y - 4}" text-anchor="middle">${escapeHtml(pinLayout.pin.name)}</text>`);
-          } else {
-            parts.push(`<text class="board-editor-canvas-pin-label" x="${pinLayout.x - layout.x + pinLayout.w / 2}" y="${pinLayout.y - layout.y + pinLayout.h + 12}" text-anchor="middle">${escapeHtml(pinLayout.pin.name)}</text>`);
-          }
-        }
-      });
-      parts.push("</g>");
-      return;
-    }
-
-    parts.push(`<g class="board-editor-device-card${boardEditorCanvasDrag?.deviceId === layout.device.id ? " dragging" : ""}" transform="translate(${layout.x} ${layout.y})">`);
-    parts.push(`<rect class="board-editor-device-body" data-device-drag="${escapeHtml(layout.device.id)}" width="${layout.width}" height="${layout.height}" rx="12" />`);
-    parts.push(`<text class="board-editor-device-title" x="14" y="22">${escapeHtml(layout.device.display)}</text>`);
-    parts.push(`<text class="board-editor-device-subtitle" x="14" y="38">${escapeHtml(layout.device.category || "device")}${layout.device.bus ? ` • ${escapeHtml(layout.device.bus)}` : ""}</text>`);
-    parts.push(`<circle class="board-editor-device-delete" data-device-remove="${escapeHtml(layout.device.id)}" cx="${layout.width - 16}" cy="16" r="10" />`);
-    parts.push(`<text class="board-editor-device-delete-label" x="${layout.width - 16}" y="20" text-anchor="middle">×</text>`);
-    layout.pinLayouts.forEach((pin, index) => {
-      const pinY = layout.headerHeight + index * 26 + 6;
-      const selected = boardEditorCanvasStart?.type === "device" && boardEditorCanvasStart.deviceId === layout.device.id && boardEditorCanvasStart.pin === pin.name ? " selected" : "";
-      parts.push(`<rect class="board-editor-device-pin${selected}" data-device-pin="${escapeHtml(layout.device.id)}" data-device-pin-name="${escapeHtml(pin.name)}" x="10" y="${pinY}" width="${layout.width - 20}" height="20" rx="8" />`);
-      parts.push(`<text class="board-editor-device-pin-label" x="${layout.anchorSide === "left" ? 18 : layout.width - 18}" y="${pinY + 13}" text-anchor="${layout.anchorSide === "left" ? "start" : "end"}">${escapeHtml(pin.name)}</text>`);
-    });
-    parts.push("</g>");
-  });
-
-  parts.push("</svg>");
-  shell.innerHTML = parts.join("");
-  if (boardEditorCanvasFitMode) {
-    boardEditorCanvasFit();
-  } else {
-    applyBoardEditorCanvasZoom();
-  }
-
-  const svg = shell.querySelector("svg");
-  if (!svg) return;
-
-  svg.querySelectorAll("[data-board-pin]").forEach((element) => {
-    element.addEventListener("click", () => {
-      handleBoardEditorEndpointClick({ type: "board", pin: Number(element.dataset.boardPin) });
-    });
-  });
-
-  svg.querySelectorAll("[data-device-pin]").forEach((element) => {
-    element.addEventListener("click", () => {
-      handleBoardEditorEndpointClick({
-        type: "device",
-        deviceId: element.dataset.devicePin,
-        pin: element.dataset.devicePinName,
-      });
-    });
-  });
-
-  svg.querySelectorAll("[data-wire-index]").forEach((element) => {
-    element.addEventListener("click", () => {
-      removeBoardEditorConnection(Number(element.dataset.wireIndex));
-    });
-  });
-
-  svg.querySelectorAll("[data-wire-point-index]").forEach((element) => {
-    element.addEventListener("pointerdown", (event) => {
-      startBoardEditorWireHandleDrag(
-        Number(element.dataset.wireIndex),
-        Number(element.dataset.wirePointIndex),
-        event,
-        svg,
-      );
-    });
-  });
-
-  svg.querySelectorAll("[data-wire-reset-index]").forEach((element) => {
-    element.addEventListener("click", (event) => {
-      event.stopPropagation();
-      resetBoardEditorConnectionRoute(Number(element.dataset.wireResetIndex));
-    });
-  });
-
-  svg.querySelectorAll("[data-device-remove]").forEach((element) => {
-    element.addEventListener("click", (event) => {
-      event.stopPropagation();
-      removeBoardEditorCanvasDevice(element.dataset.deviceRemove);
-    });
-  });
-
-  svg.querySelectorAll("[data-device-drag]").forEach((element) => {
-    element.addEventListener("pointerdown", (event) => {
-      startBoardEditorDeviceDrag(element.dataset.deviceDrag, event, svg);
-    });
-  });
-}
-
-function handleBoardEditorEndpointClick(endpoint) {
-  const board = boardEditorPreviewBoard || syncBoardEditorPreview();
-  if (!board) return;
-
-  if (!boardEditorCanvasStart) {
-    boardEditorCanvasStart = endpoint;
-    renderBoardEditorCanvas(board);
-    setBoardEditorCanvasStatus("Connection start selected. Click the matching endpoint to create or remove a wire.");
-    return;
-  }
-
-  const sameStart = boardEditorCanvasStart.type === endpoint.type
-    && boardEditorCanvasStart.pin === endpoint.pin
-    && boardEditorCanvasStart.deviceId === endpoint.deviceId;
-  if (sameStart) {
-    boardEditorCanvasStart = null;
-    renderBoardEditorCanvas(board);
-    setBoardEditorCanvasStatus("Pending connection cleared.");
-    return;
-  }
-
-  if (boardEditorCanvasStart.type === endpoint.type) {
-    boardEditorCanvasStart = endpoint;
-    renderBoardEditorCanvas(board);
-    setBoardEditorCanvasStatus("Start point changed. Click an endpoint on the other side to wire it.");
-    return;
-  }
-
-  const boardPin = boardEditorCanvasStart.type === "board" ? Number(boardEditorCanvasStart.pin) : Number(endpoint.pin);
-  const deviceId = boardEditorCanvasStart.type === "device" ? boardEditorCanvasStart.deviceId : endpoint.deviceId;
-  const devicePin = boardEditorCanvasStart.type === "device" ? boardEditorCanvasStart.pin : endpoint.pin;
-  const existingIndex = board.manual_connections.findIndex((connection) => (
-    Number(connection.board_pin) === Number(boardPin)
-    && connection.device_id === deviceId
-    && connection.device_pin === devicePin
-  ));
-
-  if (existingIndex >= 0) {
-    board.manual_connections.splice(existingIndex, 1);
-    boardEditorCanvasStart = null;
-    writeBoardEditorFromCanvas(board, `Removed wire from MCU pin ${boardPin} to ${deviceId}.${devicePin}.`);
-    return;
-  }
-
-  board.manual_connections.push({ board_pin: Number(boardPin), device_id: deviceId, device_pin: devicePin });
-  boardEditorCanvasStart = null;
-  writeBoardEditorFromCanvas(board, `Connected MCU pin ${boardPin} to ${deviceId}.${devicePin}.`);
-}
-
-function removeBoardEditorConnection(index) {
-  const board = boardEditorPreviewBoard || syncBoardEditorPreview();
-  if (!board || !Number.isInteger(index) || index < 0 || index >= board.manual_connections.length) return;
-  const [connection] = board.manual_connections.splice(index, 1);
-  boardEditorCanvasStart = null;
-  writeBoardEditorFromCanvas(board, `Removed wire from MCU pin ${connection.board_pin} to ${connection.device_id}.${connection.device_pin}.`);
-}
-
-function resetBoardEditorConnectionRoute(index) {
-  const board = boardEditorPreviewBoard || syncBoardEditorPreview();
-  if (!board || !Number.isInteger(index) || index < 0 || index >= board.manual_connections.length) return;
-  const connection = board.manual_connections[index];
-  if (!connection || !Array.isArray(connection.route_points) || !connection.route_points.length) return;
-  connection.route_points = [];
-  boardEditorCanvasStart = null;
-  writeBoardEditorFromCanvas(board, `Reset the route for MCU pin ${connection.board_pin} to ${connection.device_id}.${connection.device_pin}.`);
-}
-
-function nextBoardEditorDeviceId(board, label) {
-  const base = slugifyBoardEditorToken(label);
-  const known = new Set(boardEditorCanvasDevices(board).map(device => device.id));
-  let candidate = base;
-  let index = 2;
-  while (known.has(candidate)) {
-    candidate = `${base}_${index}`;
-    index += 1;
-  }
-  return candidate;
-}
-
-function addBoardEditorCanvasDevice() {
-  const board = boardEditorPreviewBoard || syncBoardEditorPreview();
-  if (!board) return;
-  const nameInput = $("#boardEditorDeviceName");
-  const pinsInput = $("#boardEditorDevicePins");
-  const display = String(nameInput?.value || "").trim();
-  if (!display) {
-    setBoardEditorCanvasStatus("Enter a device name before adding it to the canvas.", "error");
-    return;
-  }
-
-  const pins = String(pinsInput?.value || "")
-    .split(",")
-    .map(value => value.trim())
-    .filter(Boolean);
-  const device = normalizeBoardEditorDevice({
-    id: nextBoardEditorDeviceId(board, display),
-    display,
-    category: "manual",
-    required_signals: pins,
-    pins,
-  }, boardEditorCanvasDevices(board).length);
-  boardEditorPushCanvasDevice(board, device, "external_devices");
-  boardEditorCanvasStart = null;
-  writeBoardEditorFromCanvas(board, `Added ${device.display} to the canvas. Drag it into place, then route wires with the node handles.`);
-  if (nameInput) nameInput.value = "";
-  if (pinsInput) pinsInput.value = "";
-}
-
-function addBoardEditorLibraryDevice() {
-  const board = boardEditorPreviewBoard || syncBoardEditorPreview();
-  if (!board) return;
-  const select = $("#boardEditorDeviceLibrary");
-  const key = select?.value;
-  if (!key) {
-    setBoardEditorCanvasStatus("Select a supported device or parsed sensor first.", "error");
-    return;
-  }
-
-  const entry = boardEditorDeviceLibrary.find((item) => item.key === key);
-  if (!entry) {
-    setBoardEditorCanvasStatus("Selected library device is no longer available.", "error");
-    return;
-  }
-
-  const template = cloneJson(entry.device);
-  const label = template.display || template.id || "device";
-  const signals = Array.isArray(template.required_signals) && template.required_signals.length
-    ? template.required_signals
-    : boardEditorSignalsForBus(template.bus_family || inferDeviceBusFamily(template));
-  const device = normalizeBoardEditorDevice({
-    ...template,
-    id: nextBoardEditorDeviceId(board, template.id || label),
-    display: label,
-    required_signals: signals,
-    pins: signals,
-  }, boardEditorCanvasDevices(board).length);
-  const targetBucket = (entry.kind || template.category) === "mcu" ? "mcu_modules" : "external_devices";
-  boardEditorPushCanvasDevice(board, device, targetBucket);
-  boardEditorCanvasStart = null;
-  writeBoardEditorFromCanvas(board, `Added ${device.display} from the device library.`);
-  if (select) select.value = "";
-}
-
-function removeBoardEditorCanvasDevice(deviceId) {
-  const board = boardEditorPreviewBoard || syncBoardEditorPreview();
-  if (!board || !deviceId) return;
-  if (!boardEditorRemoveCanvasDevice(board, deviceId)) return;
-  board.manual_connections = board.manual_connections.filter(connection => connection.device_id !== deviceId);
-  if (boardEditorCanvasStart?.type === "device" && boardEditorCanvasStart.deviceId === deviceId) {
-    boardEditorCanvasStart = null;
-  }
-  writeBoardEditorFromCanvas(board, `Removed ${deviceId} from the canvas.`);
-}
-
-function autoLayoutBoardEditorDevices() {
-  const board = boardEditorPreviewBoard || syncBoardEditorPreview();
-  if (!board) return;
-  boardEditorCanvasDevices(board).forEach((device, index) => {
-    device.x = 860 + (index % 2) * 260;
-    device.y = 140 + Math.floor(index / 2) * 190;
-  });
-  writeBoardEditorFromCanvas(board, "Arranged board devices around the package.");
-}
-
-function clearBoardEditorConnections() {
-  const board = boardEditorPreviewBoard || syncBoardEditorPreview();
-  if (!board) return;
-  board.manual_connections = [];
-  boardEditorCanvasStart = null;
-  writeBoardEditorFromCanvas(board, "Removed all manual wires from the canvas.");
-}
-
-function startBoardEditorDeviceDrag(deviceId, event, svg) {
-  if (!deviceId || !boardEditorPreviewBoard) return;
-  event.preventDefault();
-  event.stopPropagation();
-  const device = boardEditorFindCanvasDevice(boardEditorPreviewBoard, deviceId);
-  if (!device) return;
-  const point = boardEditorSvgPoint(svg, event.clientX, event.clientY);
-  boardEditorCanvasDrag = {
-    deviceId,
-    offsetX: point.x - Number(device.x),
-    offsetY: point.y - Number(device.y),
-  };
-
-  const onMove = (moveEvent) => {
-    if (!boardEditorCanvasDrag || !boardEditorPreviewBoard) return;
-    const currentSvg = $("#boardEditorCanvasShell svg");
-    if (!currentSvg) return;
-    const nextPoint = boardEditorSvgPoint(currentSvg, moveEvent.clientX, moveEvent.clientY);
-    const activeDevice = boardEditorFindCanvasDevice(boardEditorPreviewBoard, boardEditorCanvasDrag.deviceId);
-    if (!activeDevice) return;
-    activeDevice.x = Math.max(560, Math.min(1140, nextPoint.x - boardEditorCanvasDrag.offsetX));
-    activeDevice.y = Math.max(70, Math.min(760, nextPoint.y - boardEditorCanvasDrag.offsetY));
-    renderBoardEditorCanvas(boardEditorPreviewBoard);
-    setBoardEditorCanvasStatus(`Dragging ${activeDevice.display}. Release to keep the new position.`);
-  };
-
-  const onUp = () => {
-    document.removeEventListener("pointermove", onMove);
-    document.removeEventListener("pointerup", onUp);
-    if (!boardEditorCanvasDrag || !boardEditorPreviewBoard) {
-      boardEditorCanvasDrag = null;
-      return;
-    }
-    const activeDevice = boardEditorFindCanvasDevice(boardEditorPreviewBoard, boardEditorCanvasDrag.deviceId);
-    boardEditorCanvasDrag = null;
-    writeBoardEditorFromCanvas(boardEditorPreviewBoard, activeDevice ? `Placed ${activeDevice.display} on the canvas.` : "Updated canvas layout.");
-  };
-
-  document.addEventListener("pointermove", onMove);
-  document.addEventListener("pointerup", onUp);
-}
-
-function startBoardEditorWireHandleDrag(wireIndex, pointIndex, event, svg) {
-  if (!boardEditorPreviewBoard || !Number.isInteger(wireIndex) || !Number.isInteger(pointIndex)) return;
-  event.preventDefault();
-  event.stopPropagation();
-
-  const connection = boardEditorPreviewBoard.manual_connections[wireIndex];
-  if (!connection) return;
-
-  const { boardPins, devicePins } = boardEditorConnectionMaps(
-    buildBoardEditorPackageLayout(boardEditorPreviewBoard),
-    boardEditorCanvasDevices(boardEditorPreviewBoard).map(buildBoardEditorDeviceLayout),
-  );
-  const connectionLayouts = boardEditorConnectionLayouts(boardEditorPreviewBoard, boardPins, devicePins);
-  const layout = connectionLayouts.find((entry) => entry.index === wireIndex);
-  if (!layout || !layout.routePoints[pointIndex]) return;
-
-  connection.route_points = layout.routePoints.map((point) => ({ x: point.x, y: point.y }));
-  boardEditorWireHandleDrag = { wireIndex, pointIndex };
-
-  const onMove = (moveEvent) => {
-    if (!boardEditorWireHandleDrag || !boardEditorPreviewBoard) return;
-    const currentSvg = $("#boardEditorCanvasShell svg");
-    if (!currentSvg) return;
-    const nextPoint = boardEditorClampCanvasPoint(boardEditorSvgPoint(currentSvg, moveEvent.clientX, moveEvent.clientY));
-    const activeConnection = boardEditorPreviewBoard.manual_connections[boardEditorWireHandleDrag.wireIndex];
-    if (!activeConnection || !Array.isArray(activeConnection.route_points)) return;
-    activeConnection.route_points[boardEditorWireHandleDrag.pointIndex] = nextPoint;
-    renderBoardEditorCanvas(boardEditorPreviewBoard);
-    setBoardEditorCanvasStatus("Dragging a wire node. Release to keep the updated route.");
-  };
-
-  const onUp = () => {
-    document.removeEventListener("pointermove", onMove);
-    document.removeEventListener("pointerup", onUp);
-    if (!boardEditorPreviewBoard || !boardEditorWireHandleDrag) {
-      boardEditorWireHandleDrag = null;
-      return;
-    }
-    const activeConnection = boardEditorPreviewBoard.manual_connections[boardEditorWireHandleDrag.wireIndex];
-    boardEditorWireHandleDrag = null;
-    if (!activeConnection) return;
-    writeBoardEditorFromCanvas(
-      boardEditorPreviewBoard,
-      `Updated the route for MCU pin ${activeConnection.board_pin} to ${activeConnection.device_id}.${activeConnection.device_pin}.`,
-    );
-  };
-
-  document.addEventListener("pointermove", onMove);
-  document.addEventListener("pointerup", onUp);
-}
-
-function initBoardEditor() {
-  const loadBtn = $("#boardEditorBtnLoad");
-  const validateBtn = $("#boardEditorBtnValidate");
-  const formatBtn = $("#boardEditorBtnFormat");
-  const applyBtn = $("#boardEditorBtnApply");
-  const saveRepoBtn = $("#boardEditorBtnSaveRepo");
-  const exportBtn = $("#boardEditorBtnExport");
-  const importBtn = $("#boardEditorBtnImport");
-  const importFolderBtn = $("#boardEditorBtnImportFolder");
-  const fileInput = $("#boardEditorFileInput");
-  const librarySelect = $("#boardEditorDeviceLibrary");
-  const librarySearch = $("#boardEditorDeviceLibrarySearch");
-  const libraryFilter = $("#boardEditorDeviceLibraryFilter");
-  const addLibraryBtn = $("#boardEditorBtnAddLibrary");
-  const addDeviceBtn = $("#boardEditorBtnAddDevice");
-  const autoLayoutBtn = $("#boardEditorBtnAutoLayout");
-  const clearLinksBtn = $("#boardEditorBtnClearLinks");
-  const zoomOutBtn = $("#boardEditorZoomOut");
-  const zoomInBtn = $("#boardEditorZoomIn");
-  const zoomFitBtn = $("#boardEditorZoomFit");
-  const draftSearch = $("#boardEditorDraftSearch");
-  const editor = $("#boardEditorJson");
-
-  if (!loadBtn || !validateBtn || !formatBtn || !applyBtn || !saveRepoBtn || !exportBtn || !importBtn || !importFolderBtn || !fileInput || !librarySelect || !addLibraryBtn || !addDeviceBtn || !autoLayoutBtn || !clearLinksBtn || !zoomOutBtn || !zoomInBtn || !zoomFitBtn || !editor) {
-    return;
-  }
-
-  draftSearch?.addEventListener("input", () => {
-    renderBoardEditorDrafts();
-  });
-
-  loadBtn.addEventListener("click", () => {
-    if (!boardData) {
-      setBoardEditorStatus("No board is currently loaded.", "error");
-      return;
-    }
-    boardEditorCanvasStart = null;
-    setBoardEditorText(currentBoardForEditor());
-    setBoardEditorCanvasStatus(`Loaded ${boardData.board} into the canvas. Click pins to wire them, then drag wire nodes to clean up routes.`, "ok");
-    setBoardEditorStatus(`Loaded ${boardData.board} into the editor.`, "ok");
-  });
-
-  validateBtn.addEventListener("click", () => {
-    try {
-      validateBoardEditorJson();
-    } catch (err) {
-      setBoardEditorStatus(err.message, "error");
-    }
-  });
-
-  formatBtn.addEventListener("click", () => {
-    try {
-      const board = validateBoardEditorJson();
-      setBoardEditorText(board);
-      setBoardEditorCanvasStatus(`Formatted ${board.board} and refreshed the canvas.`, "ok");
-      setBoardEditorStatus(`Formatted ${board.board}.`, "ok");
-    } catch (err) {
-      setBoardEditorStatus(err.message, "error");
-    }
-  });
-
-  applyBtn.addEventListener("click", () => {
-    try {
-      applyBoardEditorJson();
-    } catch (err) {
-      setBoardEditorStatus(err.message, "error");
-    }
-  });
-
-  saveRepoBtn.addEventListener("click", async () => {
-    try {
-      await saveBoardEditorDraft();
-    } catch (err) {
-      setBoardEditorStatus(err.message, "error");
-    }
-  });
-
-  exportBtn.addEventListener("click", () => {
-    try {
-      exportBoardEditorJson();
-    } catch (err) {
-      setBoardEditorStatus(err.message, "error");
-    }
-  });
-
-  importBtn.addEventListener("click", () => {
-    fileInput.value = "";
-    fileInput.click();
-  });
-
-  importFolderBtn.addEventListener("click", async () => {
-    try {
-      const dialogRes = await fetch("/api/path-dialog", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dialog_kind: "directory", title: "Select Zephyr board folder" }),
-      });
-      const dialogData = await dialogRes.json();
-      if (!dialogRes.ok) {
-        throw new Error(dialogData.error || "Failed to choose a board folder.");
-      }
-      if (dialogData.cancelled || !dialogData.path) {
-        return;
-      }
-
-      const importRes = await fetch("/api/board-editor/import-zephyr-folder", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ path: dialogData.path }),
-      });
-      const importData = await importRes.json();
-      if (!importRes.ok) {
-        throw new Error(importData.error || "Failed to import the Zephyr board folder.");
-      }
-      setBoardEditorText(importData.board);
-      boardEditorCanvasStart = null;
-      setBoardEditorStatus(`Imported Zephyr board folder for ${importData.board.board}.`, "ok");
-      setBoardEditorCanvasStatus(`Imported ${importData.board.zephyr_board_descriptor?.files?.length || 0} descriptor files from ${importData.board.board}.`, "ok");
-    } catch (err) {
-      setBoardEditorStatus(err.message, "error");
-    }
-  });
-
-  fileInput.addEventListener("change", async () => {
-    const [file] = fileInput.files || [];
-    if (!file) return;
-    try {
-      const text = await file.text();
-      editor.value = text;
-      const board = validateBoardEditorJson();
-      boardEditorCanvasStart = null;
-      setBoardEditorStatus(`Imported ${file.name} for ${board.board}.`, "ok");
-    } catch (err) {
-      setBoardEditorStatus(err.message, "error");
-    }
-  });
-
-  editor.addEventListener("input", () => {
-    boardEditorCanvasStart = null;
-    queueBoardEditorPreviewSync();
-  });
-
-  librarySelect.addEventListener("change", () => {
-    const entry = boardEditorDeviceLibrary.find((item) => item.key === librarySelect.value);
-    if (!entry) return;
-    const nameInput = $("#boardEditorDeviceName");
-    const pinsInput = $("#boardEditorDevicePins");
-    if (nameInput) nameInput.value = entry.device.display || "";
-    if (pinsInput) pinsInput.value = (entry.device.required_signals || []).join(", ");
-  });
-
-  librarySearch?.addEventListener("input", () => {
-    renderBoardEditorDeviceLibrary();
-  });
-
-  libraryFilter?.addEventListener("change", () => {
-    renderBoardEditorDeviceLibrary();
-  });
-
-  addLibraryBtn.addEventListener("click", () => {
-    try {
-      addBoardEditorLibraryDevice();
-    } catch (err) {
-      setBoardEditorCanvasStatus(err.message, "error");
-    }
-  });
-
-  addDeviceBtn.addEventListener("click", () => {
-    try {
-      addBoardEditorCanvasDevice();
-    } catch (err) {
-      setBoardEditorCanvasStatus(err.message, "error");
-    }
-  });
-
-  autoLayoutBtn.addEventListener("click", () => {
-    try {
-      autoLayoutBoardEditorDevices();
-    } catch (err) {
-      setBoardEditorCanvasStatus(err.message, "error");
-    }
-  });
-
-  clearLinksBtn.addEventListener("click", () => {
-    try {
-      clearBoardEditorConnections();
-    } catch (err) {
-      setBoardEditorCanvasStatus(err.message, "error");
-    }
-  });
-
-  zoomOutBtn.addEventListener("click", () => {
-    boardEditorCanvasZoomOut();
-  });
-
-  zoomInBtn.addEventListener("click", () => {
-    boardEditorCanvasZoomIn();
-  });
-
-  zoomFitBtn.addEventListener("click", () => {
-    boardEditorCanvasFit();
-  });
-
-  void loadBoardEditorDrafts();
-  void loadBoardEditorDeviceLibrary();
-  bindBoardEditorCanvasAutoFit();
-  updateBoardEditorCanvasZoomLabel();
 }
 
 // ── Peripheral panel ─────────────────────────────────────────────────
@@ -6166,6 +4610,7 @@ function collectConfigurationHealth() {
     const state = externalDeviceStates[device.id];
     if (!state?.selected) return;
     const bus = String(state.bus || device.bus || "").trim();
+    if (!bus && Object.keys(device.at || {}).length) return;          // an LED or a button: wired to plain pins
     if (!bus) {
       addConfigurationIssue(issues, {
         id: `device:${device.id}:missing-bus`,
@@ -6196,6 +4641,8 @@ function collectConfigurationHealth() {
     }
 
     const missingSignals = (device.required_signals || []).filter((requiredSignal) => {
+      // wired in the board builder, or a supply: not a function of the bus
+      if (device.at?.[requiredSignal.toUpperCase()] || /^(v(cc|dd|in|bus|bat|ref)|[adp]?gnd|vss)$/i.test(requiredSignal)) return false;
       const aliases = signalAliasTokens(requiredSignal);
       const assigned = assignedSignals[bus];
       return !aliases.length || !assigned || !aliases.some((token) => assigned.has(token));
@@ -7647,6 +6094,7 @@ function renderConfigPanel() {
 }
 
 async function requestGenerateOutput(force = false) {
+  window.BoardBuilder.sync();
   const health = collectConfigurationHealth();
   renderConfiguratorHealth(health);
   if (health.blockerCount && !force) {
@@ -7942,9 +6390,10 @@ function systemSettingsChanged() {
 }
 
 let systemSelectedGroup = "all";
-let systemView = "settings"; // settings | clock | memory (system-views.js draws the last two)
+let systemView = "settings"; // settings | memory (drawn by system-views.js, as is the clock tree in the Clock workspace)
 
 function renderSystemSettings() {
+  clkShowSource();
   const body = $("#systemSettingsBody");
   if (!body) return;
   body.replaceChildren();
@@ -8075,7 +6524,8 @@ function renderSystemSettings() {
 // The loaded .zpinproj parts this page does not edit, kept for the next save.
 let loadedProjectExtras = null;
 
-async function saveProjectFile(filePath) {
+/** Writes the project. ``quiet``: the automatic saving; it returns "changed" when another program wrote the file since. */
+async function saveProjectFile(filePath, { quiet = false, force = false } = {}) {
   if (!boardData) {
     toast("No board loaded");
     return;
@@ -8094,11 +6544,16 @@ async function saveProjectFile(filePath) {
     result: j.result,
   }));
 
+  const again = loadedProjectExtras?.path === filePath;
+  const builder = window.BoardBuilder.document();
   const res = await fetch("/api/project-file/save", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       file_path: filePath,
+      builder,
+      fpga_pins: window.FpgaPinsTab.document(),
+      ...(again && !force && loadedProjectExtras.stamp !== undefined ? { expect: loadedProjectExtras.stamp } : {}),
       // the catalog id (what Load looks up), not the board module's own name
       board_id: boardSelect.value || boardData.board,
       pin_states: serializePinStates(),
@@ -8126,15 +6581,23 @@ async function saveProjectFile(filePath) {
     }),
   });
   const result = await res.json();
+  if (res.status === 409) {
+    if (quiet) return "changed";
+    if (await window.askSure(`${filePath.split(/[\\/]/).pop()} was changed by another program since it was opened here.\nWrite over it?`, "Write over it", true)) return saveProjectFile(filePath, { force: true });
+    return "changed";
+  }
   if (result.saved) {
-    toast(`Project saved to ${result.file_path}`);
+    loadedProjectExtras = { ...(again ? loadedProjectExtras : { board_id: boardSelect.value || boardData.board, tabs: loadedProjectExtras?.tabs, renode: loadedProjectExtras?.renode, lvgl_layout: loadedProjectExtras?.lvgl_layout, chsm_workspace: loadedProjectExtras?.chsm_workspace }), path: result.file_path, stamp: result.stamp, builder };
+    $("#projectFilePath").value = result.file_path;
+    if (!quiet) toast(`Project saved to ${result.file_path}`);
+    window.BoardBuilder.saved();
     document.dispatchEvent(new CustomEvent("project-file", { detail: { saved: true, path: result.file_path, board: boardSelect.value } }));
   } else {
     toast(`Error: ${result.error}`);
   }
 }
 
-async function loadProjectFile(filePath) {
+async function loadProjectFile(filePath, { quiet = false } = {}) {
   const res = await fetch("/api/project-file/load", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -8147,6 +6610,8 @@ async function loadProjectFile(filePath) {
   }
   loadedProjectExtras = {
     path: filePath,
+    stamp: project.stamp,
+    builder: project.builder || {},
     board_id: project.board_id,
     tabs: project.tabs || {},
     renode: project.renode || undefined,
@@ -8164,6 +6629,9 @@ async function loadProjectFile(filePath) {
     if (match) {
       boardSelect.value = boardId;
       await loadBoard(boardId);
+    } else if (project.builder?.chip) {                    // a chip that was read out of a KiCad schematic
+      boardSelect.value = "";
+      await applyBoardDefinition(normalizeBoardEditorBoard(project.builder.chip));
     } else {
       toast(`Board "${boardId}" not found in board list`);
       return;
@@ -8249,6 +6717,8 @@ async function loadProjectFile(filePath) {
     protocolRender();
   }
   arduinoRestoreState(project.arduino_workspace || null);
+  window.BoardBuilder.load(project.builder);
+  window.FpgaPinsTab.load(project.fpga_pins);
 
   // Re-render everything
   renderPeripherals();
@@ -8274,7 +6744,7 @@ async function loadProjectFile(filePath) {
     if (pkgSelectedJob) pkgSelectJob(pkgSelectedJob);
   }
 
-  toast(`Project loaded (${Object.keys(pinStates).length} pin(s))`);
+  if (!quiet) toast(`Project loaded (${Object.keys(pinStates).length} pin(s))`);
   renderSystemSettings();
   $("#projectFilePath").value = filePath;               // Save goes back to this file, not to the one opened before
   document.dispatchEvent(new CustomEvent("project-file", { detail: { path: filePath, board: boardId } }));
@@ -8448,7 +6918,10 @@ document.addEventListener("DOMContentLoaded", () => {
   activateAppTab(appTabFromAddress());
   loadBoardList();
   initBaremetalScope();
-  initBoardEditor();
+  void loadBoardEditorDrafts();
+  void loadBoardEditorDeviceLibrary();
+  $("#boardEditorDraftSearch")?.addEventListener("input", renderBoardEditorDrafts);
+  window.BoardBuilder.init();
   protocolInit();
   zephyrCatalogInit();
   arduinoInit();
@@ -8512,6 +6985,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#sysBtnLoad")?.addEventListener("click", () => $("#btnLoadProject").click());
   $("#sysBtnSave")?.addEventListener("click", () => $("#btnSaveProject").click());
   $("#sysBtnPins")?.addEventListener("click", () => openAppTab("configurator"));
+  $("#sysBtnClock")?.addEventListener("click", () => { clkSource = "project"; openAppTab("clock"); });
   $("#sysFilter")?.addEventListener("input", () => renderSystemSettings());
   for (const tab of document.querySelectorAll("#sysViews [data-sysview]")) {
     tab.addEventListener("click", () => { systemView = tab.dataset.sysview; renderSystemSettings(); });
@@ -10318,7 +8792,79 @@ async function clkAutoSelectTreeForBoard() {
   }
 }
 
+// ── One workspace, two owners of the settings ──
+// The clocks of an imported firmware project live in its own files (.ioc, #pragma config, #define) and go back there; the
+// Zephyr ones become an .overlay and Kconfig lines. A project that brings clock settings is shown until the user chooses.
+let clkSource = "";                         // "" (not chosen) | project | zephyr
+let clkSourceOwner = null;                  // the project the choice was made for
+
+function clkProjectHasTree() {
+  const settings = loadedSystemSettings();
+  return Boolean(settings && window.SystemViews?.hasClockTree(settings));
+}
+
+function clkShowSource() {
+  if (clkSourceOwner !== loadedProjectExtras) { clkSourceOwner = loadedProjectExtras; clkSource = ""; }
+  const settings = loadedSystemSettings();
+  const shown = clkSource || (clkProjectHasTree() ? "project" : "zephyr");
+  $$("#clkSource [data-clk-source]").forEach((button) => {
+    const active = button.dataset.clkSource === shown;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-checked", String(active));
+    button.tabIndex = active ? 0 : -1;
+  });
+  $$("[data-clk-pane]").forEach((pane) => { pane.hidden = pane.dataset.clkPane !== shown; });
+  const files = settings ? [...new Set(settings.items.filter((item) => item.group === "clock" && item.source?.file).map((item) => item.source.file.split("/").pop()))] : [];
+  const where = $("#clkSourceProject");
+  if (where) where.textContent = !settings ? "no project loaded" : files.length ? `written back to ${files.slice(0, 2).join(", ")}${files.length > 2 ? " …" : ""}` : settings.device || settings.family;
+  if (shown === "project") clkRenderProject(settings);
+}
+
+function clkRenderProject(settings) {
+  const body = $("#clkProjectBody"), status = $("#clkProjectStatus");
+  if (!body || !status) return;
+  $("#clkProject").textContent = loadedProjectExtras?.path || "No project loaded";
+  const changed = () => (settings?.items || []).filter((item) => (item.group || "other") === "clock" && item.value !== item.original).length;
+  const update = () => {
+    const undo = document.querySelector('[data-sys-action="undo"]');
+    if (undo) undo.disabled = !changed();
+    status.textContent = !settings ? "" : `${settings.family}${settings.device ? ` · ${settings.device}` : ""} · ${
+      changed() ? `${changed()} clock setting${changed() === 1 ? "" : "s"} changed: Save Project File, then Write back to project in OpenOCD Studio.` : "as the firmware project has them."}`;
+  };
+  update();
+  if (settings) { window.SystemViews.clock(body, settings, update); return; }
+  body.textContent = "No firmware project is loaded. OpenOCD Studio makes a pin project (.zpinproj) from an STM32CubeMX, MPLAB X or Code Composer Studio project; load that file here, or choose Zephyr overlay on the left.";
+}
+
+function clkInitSources() {
+  const buttons = [...$$("#clkSource [data-clk-source]")];
+  buttons.forEach((button, index) => {
+    button.addEventListener("click", () => { clkSource = button.dataset.clkSource; clkShowSource(); });
+    button.addEventListener("keydown", (event) => {
+      if (!["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      const next = buttons[(index + 1) % buttons.length];
+      next.click(); next.focus();
+    });
+  });
+  const actions = {
+    load: () => $("#btnLoadProject").click(),
+    save: () => $("#btnSaveProject").click(),
+    settings: () => { systemView = "settings"; systemSelectedGroup = "clock"; openAppTab("system"); },
+    undo: () => {
+      const settings = loadedSystemSettings();
+      if (!settings) return;
+      const clock = (item) => (item.group || "other") === "clock";
+      settings.items = settings.items.filter((item) => !(item.added && clock(item)));
+      for (const item of settings.items) if (clock(item)) item.value = item.original;
+      clkShowSource();
+    },
+  };
+  $$("[data-sys-action]").forEach((button) => button.addEventListener("click", actions[button.dataset.sysAction]));
+}
+
 function clkInit() {
+  clkInitSources();
   const sel = $("#clkTreeSelect");
   if (sel) {
     sel.addEventListener("change", () => {
@@ -10512,7 +9058,7 @@ function clkRenderEmpty() {
       <div class="icon">⏱</div>
       <div>${clkNoTreeFor && !clkCurrentTree ? `No clock tree for ${escapeHtml(clkNoTreeFor)} here` : "Clock System Configurator"}</div>
       <div class="hint">${clkNoTreeFor && !clkCurrentTree
-        ? "Trees here: MSPM0, generic STM32 and nRF52 (pick one above to look anyway).<br>For a firmware project you imported (STM32, C2000, dsPIC/PIC24), the System Configurator's Clock tree view is worked out from its own settings."
+        ? "Trees for a Zephyr overlay: MSPM0, generic STM32 and nRF52 (pick one above to look anyway).<br>For a firmware project you imported (STM32, C2000, dsPIC/PIC24), the System Configurator's Clock tree view is worked out from its own settings."
         : clkCurrentTree
         ? "Select a clock node from the sidebar to configure it."
         : "Select a clock tree and configure oscillators, PLLs,<br>multiplexers, and dividers for your Zephyr project."}</div>
@@ -10613,12 +9159,6 @@ function clkBindFocusButtons(main) {
       if (nodeId) clkSelectNode(nodeId);
     });
   });
-  main.querySelectorAll("[data-clk-node-card]").forEach(card => {
-    card.addEventListener("click", () => {
-      const nodeId = card.dataset.clkNodeCard;
-      if (nodeId) clkSelectNode(nodeId);
-    });
-  });
 }
 
 function clkOverviewGraph() {
@@ -10684,108 +9224,45 @@ function clkOverviewGraph() {
 }
 
 function clkBuildOverviewDiagram() {
-  const { columns, nodeMap, incoming, outgoing } = clkOverviewGraph();
-  const activeCount = clkSortedNodes().filter(node => (clkFreqs[node.id] || 0) > 0).length;
-  let html = `<div class="cfg-group"><div class="cfg-group-header" style="cursor:default;">
-    <span class="toggle">🕸</span> Clock Overview
-  </div><div class="cfg-group-body" style="display:block;">`;
-
-  html += `<div class="clkcfg-overview-shell" style="--clkcfg-overview-column-count:${Math.max(1, columns.length)}; --clkcfg-overview-gap:18px;">
-    <div class="clkcfg-overview-canvas" id="clkOverviewCanvas">
-      <svg class="clkcfg-overview-wires" aria-hidden="true"></svg>
-      <div class="clkcfg-overview-columns">`;
-
-  columns.forEach((column, index) => {
-    html += `<div class="clkcfg-overview-column">
-      <div class="clkcfg-overview-column-label">Stage ${index + 1}</div>`;
-    column.forEach(node => {
-      const freq = clkFreqs[node.id] || 0;
-      const upstream = (incoming[node.id] || []).map(id => nodeMap[id]?.name).filter(Boolean).slice(0, 2);
-      const downstream = (outgoing[node.id] || []).map(id => nodeMap[id]?.name).filter(Boolean).slice(0, 2);
-      const propCount = (node.props || []).length;
-      html += `
-        <div class="clkcfg-overview-node" data-clk-diagram-node="${node.id}" data-clk-node-card="${node.id}">
-          <div class="clkcfg-overview-top">
-            <span class="clkcfg-overview-icon">${clkNodeBadge(node)}</span>
-            <span class="clkcfg-overview-name">${node.name}</span>
-            <span class="clkcfg-overview-type t-${node.type}">${node.type}</span>
-          </div>
-          <div class="clkcfg-overview-freq">${clkFormatFreq(freq)}</div>
-          <div class="clkcfg-overview-copy">${escapeHtml(node.desc || "Clock node")}</div>
-          <div class="clkcfg-overview-meta">
-            <span>${propCount ? `${propCount} setting${propCount === 1 ? "" : "s"}` : "derived"}</span>
-            ${upstream.length ? `<span>in: ${escapeHtml(upstream.join(", "))}</span>` : "<span>source</span>"}
-            ${downstream.length ? `<span>out: ${escapeHtml(downstream.join(", "))}</span>` : "<span>sink</span>"}
-          </div>
-          <button class="clkcfg-overview-link" data-clk-focus-node="${node.id}">Edit Node</button>
-        </div>
-      `;
-    });
-    html += `</div>`;
-  });
-
-  html += `</div></div>
-    <div class="clkcfg-overview-stats">
-      <div class="clkcfg-overview-stat"><span>Active clocks</span><strong>${activeCount}</strong></div>
-      <div class="clkcfg-overview-stat"><span>Total nodes</span><strong>${clkCurrentTree.nodes.length}</strong></div>
-      <div class="clkcfg-overview-stat"><span>Configurable</span><strong>${clkCurrentTree.nodes.filter(node => (node.props || []).length).length}</strong></div>
-      <div class="clkcfg-overview-stat"><span>Max SoC freq</span><strong>${clkFormatFreq(clkCurrentTree.max_freq)}</strong></div>
-    </div>
-  </div>`;
-
-  html += `</div></div>`;
-  return html;
+  return '<div class="clk-drawing" id="clkDrawing"></div>';
 }
 
-function clkRenderOverviewWires(main) {
-  const canvas = main.querySelector("#clkOverviewCanvas");
-  const svg = canvas?.querySelector(".clkcfg-overview-wires");
-  if (!canvas || !svg || !clkCurrentTree) return;
-
-  const canvasRect = canvas.getBoundingClientRect();
-  const width = Math.max(canvas.scrollWidth, canvasRect.width);
-  const height = Math.max(canvas.scrollHeight, canvasRect.height);
-  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-  svg.setAttribute("width", String(width));
-  svg.setAttribute("height", String(height));
-
-  let markup = `
-    <defs>
-      <marker id="clkArrowHead" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)"></path>
-      </marker>
-    </defs>
-  `;
-
-  (clkCurrentTree.connections || []).forEach(conn => {
-    const fromEl = canvas.querySelector(`[data-clk-diagram-node="${conn.from}"]`);
-    const toEl = canvas.querySelector(`[data-clk-diagram-node="${conn.to}"]`);
-    if (!fromEl || !toEl) return;
-    const fromRect = fromEl.getBoundingClientRect();
-    const toRect = toEl.getBoundingClientRect();
-    const x1 = fromRect.right - canvasRect.left;
-    const y1 = fromRect.top - canvasRect.top + (fromRect.height / 2);
-    const x2 = toRect.left - canvasRect.left;
-    const y2 = toRect.top - canvasRect.top + (toRect.height / 2);
-    const dx = Math.max(32, (x2 - x1) / 2);
-    const path = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
-    markup += `<path d="${path}" class="clkcfg-overview-wire"></path>`;
-    markup += `<circle cx="${x1}" cy="${y1}" r="3" class="clkcfg-overview-junction"></circle>`;
-  });
-
-  svg.innerHTML = markup;
+/** The tree for system-views.js, which draws the clocks of a firmware project the same way. */
+function clkTreeForDrawing() {
+  const { columns, incoming } = clkOverviewGraph();
+  const kinds = { source: "source", pll: "mul", mux: "mux", divider: "div", output: "out" };
+  const set = (prop) => async (value) => {
+    clkValues[prop.key] = typeof prop.default === "boolean" ? value === "true" : typeof prop.default === "number" ? Number(value) : value;
+    await clkComputeFreqs();
+    clkRenderSidebar();
+    clkRenderBody();
+  };
+  const label = (choice) => (typeof choice === "number" && choice >= 1000 ? clkFormatFreq(choice) : String(choice));
+  const control = (prop) => {
+    const value = clkValues[prop.key] ?? prop.default;
+    if (prop.type === "int") return { type: "number", value, min: prop.min, max: prop.max, label: prop.label, set: set(prop) };
+    const options = prop.type === "bool" ? [["true", "on"], ["false", "off"]] : (prop.choices || []).map((choice) => [String(choice), label(choice)]);
+    return { type: "select", value: String(value), options, label: prop.label, set: set(prop) };
+  };
+  const nodes = columns.flatMap((column, col) => column.map((node, row) => {
+    const props = node.props || [], freq = clkFreqs[node.id] || 0;
+    return {
+      id: node.id, col, row, title: node.name, kind: kinds[node.type] || "div", freq: freq || undefined, off: !freq, note: freq ? node.desc : `off · ${node.desc || ""}`,
+      control: props.length ? control(props[0]) : undefined,
+      action: props.length > 1 ? { label: `all ${props.length} settings`, run: () => clkSelectNode(node.id) } : undefined,
+    };
+  }));
+  const edges = Object.entries(incoming).flatMap(([to, from]) => from.map((id) => [id, to, (clkFreqs[id] || 0) > 0 && (clkFreqs[to] || 0) > 0]));
+  const top = Math.max(0, ...clkCurrentTree.nodes.filter((node) => node.type === "output").map((node) => clkFreqs[node.id] || 0));
+  return {
+    nodes, edges, notes: ["Generate Config writes these settings as a devicetree overlay and Kconfig lines; the other frameworks do not read them."],
+    summary: [["Fastest clock", top, top > clkCurrentTree.max_freq], ["Allowed", clkCurrentTree.max_freq]],
+  };
 }
 
-function clkBindOverviewResize(main) {
-  const shell = main.querySelector(".clkcfg-overview-shell");
-  if (!shell || typeof ResizeObserver !== "function") return;
-  if (!clkOverviewResizeObserver) {
-    clkOverviewResizeObserver = new ResizeObserver(() => {
-      requestAnimationFrame(() => clkRenderOverviewWires(main));
-    });
-  }
-  clkOverviewResizeObserver.disconnect();
-  clkOverviewResizeObserver.observe(shell);
+function clkRenderDrawing(main) {
+  const host = main?.querySelector("#clkDrawing");
+  if (host && clkCurrentTree) { host.replaceChildren(); window.SystemViews.drawClockTree(host, clkTreeForDrawing()); }
 }
 
 function clkRenderAllSettings(main) {
@@ -10844,8 +9321,7 @@ function clkRenderAllSettings(main) {
   main.innerHTML = html;
   clkBindConfigInputs(main);
   clkBindFocusButtons(main);
-  clkBindOverviewResize(main);
-  requestAnimationFrame(() => clkRenderOverviewWires(main));
+  clkRenderDrawing(main);
 }
 
 function clkSanitizeAllSettingsTitle(main) {

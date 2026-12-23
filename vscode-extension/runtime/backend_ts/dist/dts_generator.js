@@ -1,6 +1,10 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.generateOverlay = generateOverlay;
+const device_drivers_json_1 = __importDefault(require("./generated/device_drivers.json"));
 const zephyr_family_1 = require("./zephyr_family");
 const KCONFIG_MAP = {
     'ti,mspm0-uart': ['CONFIG_SERIAL=y', 'CONFIG_UART_CONSOLE=y'],
@@ -132,32 +136,119 @@ function busKind(bus) {
 function dtsCommentText(value) {
     return String(value ?? '').replace(/\s+/g, ' ').replace(/\*\//g, '* /').trim();
 }
+// The Python server's src/data/device_drivers.json; the two generators are compared in tests/test_backend_parity.py.
+const DEVICE_DRIVERS = device_drivers_json_1.default;
+const DEVICE_ALIASES = { 'solomon,ssd1306fb': 'solomon,ssd1306' };
+function gpioPhandle(wire, flags) {
+    const match = /^(gpio[a-z0-9]*) (\d{1,3})$/.exec(wire ?? '');
+    if (!match)
+        return '';
+    const words = flags.split(' ').filter(Boolean);
+    const active = words[0] === 'low' ? 'GPIO_ACTIVE_LOW' : 'GPIO_ACTIVE_HIGH';
+    const more = [active, ...words.slice(1)].join(' | ');
+    return `<&${match[1]} ${Number(match[2])} ${words.length > 1 ? `(${more})` : more}>`;
+}
+/** The properties of a panel with this many pixels. The ILI9341 is 240 wide and 320 high; the other way round it is turned. */
+function sized(props, width, height) {
+    if (!width || !height || !props.some((prop) => prop.startsWith('width = ')))
+        return props;
+    const changed = { width: `<${width}>`, height: `<${height}>`, 'multiplex-ratio': `<${height - 1}>`, rotation: width > height ? '<90>' : '<0>' };
+    return props.map((prop) => { const name = prop.split(' = ')[0]; return name in changed ? `${name} = ${changed[name]};` : prop; });
+}
+function gpioLines(gpios, wires) {
+    const lines = [];
+    for (const [signal, target] of Object.entries(gpios)) {
+        const [prop, ...flags] = String(target).split(' ');
+        const pin = gpioPhandle(wires[signal], flags.join(' '));
+        if (pin && /^[a-z0-9,-]*gpios$/.test(prop))
+            lines.push(`${prop} = ${pin};`);
+    }
+    return lines;
+}
 function generateExternalDeviceZephyr(devices) {
     const blocks = [];
     const kconfigs = new Set();
+    const selects = new Map();
+    let chosen = '';
     for (const device of devices) {
-        if (!(device.frameworks ?? []).includes('zephyr') || !device.bus || !device.compatible)
+        if (!(device.frameworks ?? []).includes('zephyr') || !device.compatible)
             continue;
-        const nodeId = sanitizeNodeName(device.id);
-        const compatTail = sanitizeNodeName(device.compatible.split(',', 2)[1] ?? device.compatible);
-        const addressValue = parseAddress(device.address);
-        const unitAddr = addressValue !== null ? `@${addressValue.toString(16)}` : '';
-        let block = `&${device.bus} {\n`;
-        block += `\t${nodeId}: ${compatTail}${unitAddr} {\n`;
-        block += `\t\tcompatible = "${device.compatible}";\n`;
-        if (addressValue !== null)
-            block += `\t\treg = <0x${addressValue.toString(16)}>;\n`;
+        const compatible = DEVICE_ALIASES[device.compatible] ?? device.compatible;
+        const driver = DEVICE_DRIVERS[compatible] ?? {};
+        const parent = driver.parent;
+        if (!device.bus && !parent && !driver.root)
+            continue;
+        const spi = busKind(device.bus) === 'spi';
+        const wires = Object.fromEntries(Object.entries(device.wires ?? {}).map(([key, value]) => [key.toUpperCase(), String(value)]));
+        if (Object.keys(wires).length) {
+            const missing = [...(driver.needs ?? []), ...(spi ? driver.spi_needs ?? [] : [])].filter((signal) => !gpioPhandle(wires[signal], ''));
+            if (missing.length) {
+                blocks.push(`/* ${dtsCommentText(device.display)}: not written, ${missing.join(', ')} not wired to a GPIO */\n`);
+                continue;
+            }
+        }
+        else if (driver.needs?.length && !device.bus)
+            continue;
+        let nodeId = sanitizeNodeName(device.id);
+        if (!/^[a-z]/.test(nodeId))
+            nodeId = `part_${nodeId}`;
+        const compatTail = sanitizeNodeName(compatible.slice(compatible.indexOf(',') + 1));
+        let addressValue = parseAddress(device.address);
+        const selectSignal = spi ? ['CS', 'CSN', 'CE', 'NSS', 'SS'].find((signal) => wires[signal]) : undefined;
+        const select = selectSignal ? gpioPhandle(wires[selectSignal], 'low') : '';
+        if (select && device.bus) {
+            selects.set(device.bus, [...(selects.get(device.bus) ?? []), select]);
+            addressValue = selects.get(device.bus).length - 1;
+        }
+        else if (spi && addressValue === null)
+            addressValue = 0;
+        const addressed = Boolean(device.bus) && busKind(device.bus) !== 'uart' && addressValue !== null;
+        let lines = [`compatible = "${compatible}";`];
+        if (addressed)
+            lines.push(`reg = <0x${addressValue.toString(16)}>;`);
+        if (spi && !parent?.spi_dev)
+            lines.push(`spi-max-frequency = <${(driver.mhz ?? 1) * 1000000}>;`);
         if (device.display)
-            block += `\t\t/* display: ${dtsCommentText(device.display)} */\n`;
+            lines.push(`/* display: ${dtsCommentText(device.display)} */`);
         if (device.notes)
-            block += `\t\t/* ${dtsCommentText(device.notes)} */\n`;
-        block += '\t\tstatus = "okay";\n\t};\n};\n';
-        blocks.push(block);
-        for (const line of DEVICE_CATEGORY_KCONFIG[device.category ?? ''] ?? [])
+            lines.push(`/* ${dtsCommentText(device.notes)} */`);
+        lines.push(...gpioLines({ ...device.gpio_properties, ...driver.gpios }, wires));
+        for (const [prop, signals] of Object.entries(driver.lists ?? {})) {
+            lines.push(`${prop} = ${signals.map((signal) => gpioPhandle(wires[signal], '') || '<0>').join(', ')};`);
+        }
+        lines.push(...sized(driver.props ?? [], device.width ?? 0, device.height ?? 0));
+        const name = addressed ? `${compatTail}@${addressValue.toString(16)}` : nodeId;
+        if (parent) {
+            const around = [`compatible = "${parent.compatible}";`, ...(parent.spi_dev ? [`spi-dev = <&${device.bus}>;`] : []), ...gpioLines(parent.gpios, wires), ...parent.lines];
+            if (driver.child)
+                lines = lines.slice(1);
+            else if (!parent.spi_dev)
+                lines = lines.filter((line) => !line.startsWith('reg ='));
+            let inner = lines.map((line) => `\t\t\t${line}\n`).join('');
+            if (!driver.child)
+                inner += '\t\t\tstatus = "okay";\n';
+            const tail = sanitizeNodeName(parent.compatible.split(',').pop());
+            blocks.push(`/ {\n\t${nodeId}_${tail} {\n${around.map((line) => `\t\t${line}\n`).join('')}\n\t\t${nodeId}: ${name} {\n${inner}\t\t};\n\t};\n};\n`);
+        }
+        else {
+            const inner = lines.map((line) => `\t\t${line}\n`).join('');
+            blocks.push(`${driver.root ? '/' : `&${device.bus}`} {\n\t${nodeId}: ${name} {\n${inner}\t\tstatus = "okay";\n\t};\n};\n`);
+        }
+        const characters = compatible === 'hit,hd44780';
+        if (Object.keys(wires).length && device.category === 'display' && !characters)
+            chosen ||= nodeId;
+        if (!characters)
+            for (const line of DEVICE_CATEGORY_KCONFIG[device.category ?? ''] ?? [])
+                kconfigs.add(line);
+        for (const line of [...(DEVICE_KCONFIG_MAP[device.compatible] ?? []), ...(driver.kconfig ?? [])])
             kconfigs.add(line);
-        for (const line of DEVICE_KCONFIG_MAP[device.compatible] ?? [])
-            kconfigs.add(line);
+        if (parent?.spi_dev)
+            kconfigs.add('CONFIG_MIPI_DBI=y');
     }
+    for (const [bus, pins] of selects)
+        blocks.push(`&${bus} {\n\tcs-gpios = ${pins.join(', ')};\n};\n`);
+    if (chosen)
+        blocks.push(`/ {\n\tchosen {\n\t\tzephyr,display = &${chosen};\n\t};\n};\n`);
     return { blocks, kconfigs };
 }
 function generateExternalDeviceArduino(devices) {
@@ -189,7 +280,7 @@ function generateExternalDeviceArduino(devices) {
         setupLines.push(`  // Device: ${device.display} on ${device.bus || 'unassigned bus'}${device.address ? ` (${device.address})` : ''}`);
         if (device.notes)
             setupLines.push(`  // ${device.notes}`);
-        setupLines.push(...(ARDUINO_DEVICE_SNIPPETS[device.compatible ?? ''] ?? [`  // Compatible: ${device.compatible ?? ''}`]));
+        setupLines.push(...(ARDUINO_DEVICE_SNIPPETS[device.compatible === 'solomon,ssd1306' ? 'solomon,ssd1306fb' : device.compatible ?? ''] ?? [`  // Compatible: ${device.compatible ?? ''}`]));
     }
     return { includes, setupLines };
 }

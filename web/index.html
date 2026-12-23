@@ -1605,37 +1605,7 @@ svg.chip-svg .bga-label {
 .tab-content { display: none; flex: 1; overflow: hidden; flex-direction: column; }
 .tab-content.active { display: flex; }
 
-/* ─── Board Editor ─────────────────────────────────────────── */
-.board-editor {
-  display: grid;
-  grid-template-columns: 320px 1fr;
-  flex: 1;
-  overflow: hidden;
-}
-.board-editor-sidebar {
-  background: var(--bg2);
-  border-right: 1px solid var(--border);
-  padding: 16px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.board-editor-sidebar h3 {
-  font-size: 12px;
-  text-transform: uppercase;
-  color: var(--fg-dim);
-  letter-spacing: .5px;
-}
-.board-editor-meta {
-  display: grid;
-  gap: 8px;
-}
-.board-editor-stat {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg3);
-  padding: 10px 12px;
-}
+/* ─── Board Builder: saved boards ─────────────────────────────────────────── */
 .board-editor-drafts {
   flex: 1;
   min-height: 0;
@@ -1685,328 +1655,6 @@ svg.chip-svg .bga-label {
 .board-editor-draft-meta {
   font-size: 10px;
   color: var(--fg-dim);
-}
-.board-editor-stat-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  color: var(--fg-dim);
-  letter-spacing: .4px;
-  margin-bottom: 4px;
-}
-.board-editor-stat-value {
-  font-size: 12px;
-  font-weight: 600;
-}
-.board-editor-actions {
-  display: grid;
-  gap: 8px;
-}
-.board-editor-actions .btn {
-  width: 100%;
-  text-align: left;
-}
-.board-editor-note {
-  font-size: 11px;
-  color: var(--fg-dim);
-  line-height: 1.5;
-}
-.board-editor-main {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: visible;
-}
-.board-editor-header {
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg2);
-}
-.board-editor-header h2 {
-  font-size: 13px;
-  margin-bottom: 6px;
-}
-.board-editor-header p {
-  font-size: 12px;
-  color: var(--fg-dim);
-}
-.board-editor-status {
-  margin-top: 10px;
-  font-size: 11px;
-  color: var(--fg-dim);
-}
-.board-editor-status.ok { color: var(--green); }
-.board-editor-status.error { color: var(--red); }
-.board-editor-body {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 20px;
-}
-.board-editor-workbench {
-  min-height: 100%;
-  display: grid;
-  /* the toolbar wraps to 2-3 lines; a capped first row let the preview draw over the JSON editor */
-  grid-template-rows: auto minmax(260px, 1fr);
-  gap: 16px;
-}
-.board-editor-canvas-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 0;
-}
-.board-editor-canvas-toolbar {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.board-editor-canvas-form,
-.board-editor-canvas-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.board-editor-canvas-zoom {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--bg2) 48%, transparent);
-}
-.board-editor-canvas-zoom .zoom-btn {
-  width: 28px;
-  height: 28px;
-}
-.board-editor-canvas-zoom-level {
-  min-width: 52px;
-  text-align: center;
-  font-size: 11px;
-  color: var(--fg-dim);
-  user-select: none;
-}
-.board-editor-canvas-input {
-  min-width: 180px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg2);
-  color: var(--fg);
-  padding: 10px 12px;
-  font-size: 12px;
-}
-.board-editor-canvas-status {
-  font-size: 11px;
-  color: var(--fg-dim);
-  min-height: 16px;
-}
-.board-editor-canvas-status.ok { color: var(--green); }
-.board-editor-canvas-status.error { color: var(--red); }
-.board-editor-canvas-shell {
-  flex: 1 0 auto;
-  /* with the JSON editor under it the preview got ~90 px and "fit" drew the package at 20% */
-  min-height: clamp(320px, 45vh, 560px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background:
-    radial-gradient(circle at top left, color-mix(in srgb, var(--blue) 12%, transparent), transparent 28%),
-    radial-gradient(circle at bottom right, color-mix(in srgb, var(--yellow) 8%, transparent), transparent 26%),
-    linear-gradient(180deg, var(--bg2), var(--bg2));
-  position: relative;
-}
-.board-editor-canvas-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--fg-dim) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--fg-dim) 8%, transparent) 1px, transparent 1px);
-  background-size: 24px 24px;
-  pointer-events: none;
-}
-.board-editor-canvas-svg {
-  display: block;
-  position: relative;
-  z-index: 1;
-  margin: 0 auto;
-  transform-origin: top left;
-  max-width: 100%;
-  max-height: 100%;
-}
-.board-editor-canvas-empty {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  color: var(--fg-dim);
-  font-size: 12px;
-  padding: 24px;
-  position: relative;
-  z-index: 1;
-}
-.board-editor-wire {
-  fill: none;
-  stroke: color-mix(in srgb, var(--fg-dim) 72%, transparent);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  cursor: pointer;
-}
-.board-editor-wire.active {
-  stroke: var(--yellow);
-  stroke-width: 3.5;
-}
-.board-editor-wire:hover {
-  stroke: var(--red);
-}
-.board-editor-wire-handle {
-  fill: var(--bg2);
-  stroke: var(--fg);
-  stroke-width: 1.5;
-  cursor: grab;
-}
-.board-editor-wire-handle:hover {
-  fill: color-mix(in srgb, var(--yellow) 30%, transparent);
-  stroke: var(--yellow);
-}
-.board-editor-wire-handle:active {
-  cursor: grabbing;
-}
-.board-editor-wire-reset {
-  cursor: pointer;
-}
-.board-editor-wire-reset-chip {
-  fill: var(--bg2);
-  stroke: color-mix(in srgb, var(--fg) 35%, transparent);
-  stroke-width: 1;
-}
-.board-editor-wire-reset:hover .board-editor-wire-reset-chip {
-  fill: var(--red);
-  stroke: color-mix(in srgb, var(--red) 50%, transparent);
-}
-.board-editor-wire-reset-label {
-  fill: var(--fg);
-  font-size: 10px;
-  font-family: var(--mono);
-  pointer-events: none;
-  text-transform: uppercase;
-}
-.board-editor-mcu-body {
-  fill: var(--bg3);
-  stroke: color-mix(in srgb, var(--fg-dim) 55%, transparent);
-  stroke-width: 2;
-}
-.board-editor-mcu-label {
-  fill: var(--fg);
-  font-family: var(--mono);
-}
-.board-editor-mcu-subtitle {
-  fill: var(--fg-dim);
-  font-family: var(--mono);
-}
-.board-editor-canvas-pin {
-  cursor: crosshair;
-}
-.board-editor-canvas-pin.io {
-  fill: var(--blue);
-  stroke: var(--blue);
-}
-.board-editor-canvas-pin.power {
-  fill: var(--yellow);
-  stroke: var(--yellow);
-}
-.board-editor-canvas-pin.ground {
-  fill: var(--green);
-  stroke: color-mix(in srgb, var(--green) 75%, transparent);
-}
-.board-editor-canvas-pin.special {
-  fill: var(--mauve);
-  stroke: var(--mauve);
-}
-.board-editor-canvas-pin.selected {
-  stroke: var(--fg);
-  stroke-width: 3;
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--fg) 35%, transparent));
-}
-.board-editor-canvas-pin-label {
-  fill: var(--fg);
-  font-size: 11px;
-  font-family: var(--mono);
-  pointer-events: none;
-}
-.board-editor-canvas-pin-num {
-  fill: var(--fg-dim);
-  font-size: 10px;
-  font-family: var(--mono);
-  pointer-events: none;
-}
-.board-editor-device-card {
-  cursor: grab;
-}
-.board-editor-device-card.dragging {
-  cursor: grabbing;
-}
-.board-editor-device-body {
-  fill: var(--bg2);
-  stroke: color-mix(in srgb, var(--blue) 55%, transparent);
-  stroke-width: 2;
-}
-.board-editor-device-title {
-  fill: var(--fg);
-  font-size: 12px;
-  font-weight: 700;
-}
-.board-editor-device-subtitle {
-  fill: var(--fg-dim);
-  font-size: 10px;
-}
-.board-editor-device-pin {
-  fill: var(--bg3);
-  stroke: color-mix(in srgb, var(--fg-dim) 40%, transparent);
-  stroke-width: 1.2;
-  cursor: crosshair;
-}
-.board-editor-device-pin.selected {
-  fill: color-mix(in srgb, var(--yellow) 20%, transparent);
-  stroke: var(--yellow);
-  stroke-width: 2;
-}
-.board-editor-device-pin-label {
-  fill: var(--fg);
-  font-size: 10px;
-  font-family: var(--mono);
-  pointer-events: none;
-}
-.board-editor-device-delete {
-  fill: var(--red);
-  stroke: color-mix(in srgb, var(--red) 35%, transparent);
-  stroke-width: 1;
-  cursor: pointer;
-}
-.board-editor-device-delete-label {
-  fill: var(--red);
-  font-size: 10px;
-  font-weight: 700;
-  pointer-events: none;
-}
-.board-editor-json {
-  width: 100%;
-  min-height: 320px;
-  resize: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg);
-  color: var(--fg);
-  padding: 14px;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.5;
-}
-.tab-content[data-app-content="board-editor"] {
-  overflow: auto;
 }
 .tab-content[data-app-content="interrupts"] {
   overflow: auto;
@@ -2696,34 +2344,8 @@ svg.chip-svg .bga-label {
   }
 }
 @media (max-width: 1280px) {
-  .board-editor {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
-    min-height: max-content;
-    overflow: visible;
-  }
-  .board-editor-sidebar {
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-  }
-  .board-editor-main {
-    min-height: 980px;
-  }
-  .board-editor-workbench {
-    min-height: 980px;
-  }
 }
 @media (max-width: 900px) {
-  .board-editor-body {
-    padding: 14px;
-  }
-  .board-editor-workbench {
-    grid-template-rows: auto minmax(320px, 1fr);
-    min-height: 940px;
-  }
-  .board-editor-canvas-input {
-    min-width: 100%;
-  }
 }
 
 /* ─── Package Manager ──────────────────────────────────────── */
@@ -3243,20 +2865,7 @@ svg.chip-svg .bga-label {
 }
 .modcfg-search::placeholder { color: var(--fg-dim); }
 .clkcfg-search,
-.board-editor-search {
-  padding: 8px 10px;
-  margin: 0 0 8px;
-  background: var(--bg);
-  color: var(--fg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-size: 12px;
-  width: 100%;
-}
 .clkcfg-search::placeholder,
-.board-editor-search::placeholder {
-  color: var(--fg-dim);
-}
 .pkg-search,
 .sns-search {
   padding: 8px 10px;
@@ -3686,173 +3295,6 @@ svg.chip-svg .bga-label {
   font-family: var(--mono);
   margin-top: 2px;
 }
-.clkcfg-overview-shell {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background:
-    radial-gradient(circle at top left, color-mix(in srgb, var(--accent) 10%, transparent), transparent 42%),
-    linear-gradient(180deg, color-mix(in srgb, var(--bg3) 72%, transparent), var(--bg2));
-  overflow: hidden;
-}
-.clkcfg-overview-canvas {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-  padding: 18px;
-  box-sizing: border-box;
-}
-.clkcfg-overview-columns {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  align-items: start;
-  width: 100%;
-  gap: var(--clkcfg-overview-gap, 18px);
-}
-.clkcfg-overview-column {
-  min-width: 0;
-  width: auto;
-  max-width: none;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.clkcfg-overview-column-label {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: .12em;
-  color: var(--fg-dim);
-  padding-left: 2px;
-}
-.clkcfg-overview-node {
-  border: 1px solid color-mix(in srgb, var(--border) 82%, var(--accent));
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--bg2) 90%, white 4%);
-  box-shadow: 0 10px 20px rgba(0,0,0,.18);
-  padding: 12px 12px 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  cursor: pointer;
-  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
-}
-.clkcfg-overview-node:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent);
-  box-shadow: 0 14px 28px rgba(0,0,0,.24);
-}
-.clkcfg-overview-top {
-  display: flex;
-  align-items: center;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.clkcfg-overview-icon {
-  font-size: 13px;
-}
-.clkcfg-overview-name {
-  flex: 1;
-  min-width: 0;
-  font-weight: 700;
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-.clkcfg-overview-type {
-  font-size: 10px;
-  padding: 2px 6px;
-  border-radius: var(--radius);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .05em;
-  overflow-wrap: anywhere;
-}
-.clkcfg-overview-type.t-source  { background: var(--teal); color: var(--on-fill); }
-.clkcfg-overview-type.t-pll     { background: var(--yellow); color: var(--on-fill); }
-.clkcfg-overview-type.t-mux     { background: var(--mauve); color: var(--on-fill); }
-.clkcfg-overview-type.t-divider { background: var(--accent); color: var(--on-fill); }
-.clkcfg-overview-type.t-output  { background: var(--green); color: var(--on-fill); }
-.clkcfg-overview-freq {
-  font-family: var(--mono);
-  color: var(--green);
-  font-size: 13px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-.clkcfg-overview-copy {
-  color: var(--fg-dim);
-  font-size: 11px;
-  line-height: 1.45;
-  min-height: 32px;
-  overflow-wrap: anywhere;
-}
-.clkcfg-overview-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  color: var(--fg-dim);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: .03em;
-  overflow-wrap: anywhere;
-}
-.clkcfg-overview-link {
-  align-self: flex-start;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-  color: var(--fg);
-  border-radius: var(--radius);
-  padding: 4px 10px;
-  font-size: 11px;
-  cursor: pointer;
-}
-.clkcfg-overview-link:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.clkcfg-overview-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
-  gap: 10px;
-  padding: 0 18px 18px 18px;
-}
-.clkcfg-overview-stat {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px 12px;
-  background: color-mix(in srgb, var(--bg2) 90%, white 3%);
-}
-.clkcfg-overview-stat span {
-  display: block;
-  color: var(--fg-dim);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  margin-bottom: 5px;
-}
-.clkcfg-overview-stat strong {
-  font-size: 13px;
-  color: var(--fg);
-}
-.clkcfg-overview-wires {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-  overflow: visible;
-}
-.clkcfg-overview-wire {
-  fill: none;
-  stroke: color-mix(in srgb, var(--accent) 75%, transparent);
-  stroke-width: 2.2;
-  marker-end: url(#clkArrowHead);
-}
-.clkcfg-overview-junction {
-  fill: var(--accent);
-}
 .clkcfg-summary-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -3945,9 +3387,6 @@ body {
   line-height: 1.4;
 }
 pre, code, textarea, .cfg-row .cfg-value input, .cfg-row .cfg-value select,
-.board-editor-json, .sns-code-block, .proto-editor-preview pre {
-  font-family: var(--mono);
-}
 button, input, select, textarea { font: inherit; }
 button, .btn, input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select {
   min-height: 32px;
@@ -4118,19 +3557,6 @@ input[type="checkbox"], input[type="radio"] {
   overflow: hidden;
 }
 .proto-editor-card-btn { min-height: 30px; }
-.board-editor-sidebar { overflow: auto; }
-.board-editor-actions {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.board-editor-actions .btn {
-  text-align: center;
-  min-width: 0;
-}
-.board-editor-actions .btn.btn-accent,
-#boardEditorBtnLoad,
-#boardEditorBtnImportFolder {
-  grid-column: 1 / -1;
-}
 .pkg-upload-area, .sns-upload-area, .imp-drop-zone {
   min-height: 96px;
 }
@@ -4142,22 +3568,6 @@ input[type="checkbox"], input[type="radio"] {
     grid-template-columns: 220px minmax(0, 1fr) 260px;
   }
   .proto-editor-form { grid-template-columns: 1fr; }
-}
-@media (min-width: 901px) and (max-width: 1280px) {
-  .board-editor {
-    grid-template-columns: 300px minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    min-height: 0;
-    overflow: hidden;
-  }
-  .board-editor-sidebar {
-    border-right: 1px solid var(--border);
-    border-bottom: 0;
-  }
-  .board-editor-main,
-  .board-editor-workbench {
-    min-height: 0;
-  }
 }
 @media (max-width: 1180px) {
   .configurator-toolbar { grid-template-columns: 1fr; }
@@ -4228,10 +3638,6 @@ input[type="checkbox"], input[type="radio"] {
     border: 0;
     overflow: auto;
   }
-  .board-editor-actions { grid-template-columns: 1fr; }
-  .board-editor-actions .btn.btn-accent,
-  #boardEditorBtnLoad,
-  #boardEditorBtnImportFolder { grid-column: 1; }
   .modcfg {
     display: block;
     overflow-y: auto;
@@ -4404,7 +3810,8 @@ input[type="checkbox"], input[type="radio"] {
   font-size: 13px;
 }
 </style>
-<link rel="stylesheet" href="lab-look.css?v=20261222c">
+<link rel="stylesheet" href="lab-look.css?v=20261223d">
+<link rel="stylesheet" href="fpga-pins.css?v=20261223a">
 </head>
 <body>
 
@@ -4417,17 +3824,18 @@ input[type="checkbox"], input[type="radio"] {
     <select id="appTabSelect" class="app-tab-select" aria-describedby="appSectionDescription">
       <optgroup label="Configure">
         <option value="configurator">Pin Configurator</option>
-        <option value="peripherals">Peripheral Configurator</option>
+        <option value="peripherals">Peripheral Configurator (Zephyr only)</option>
         <option value="clock">Clock Configurator</option>
         <option value="system">System Configurator</option>
-        <option value="interrupts">Interrupt Configurator</option>
-        <option value="modules">Module Configurator</option>
+        <option value="interrupts">Interrupt Configurator (Zephyr only)</option>
+        <option value="modules">Module Configurator (Zephyr only)</option>
       </optgroup>
       <optgroup label="Design">
-        <option value="board-editor">Board Editor</option>
-        <option value="protocols">Protocol Editor</option>
+        <option value="board-editor">Board Builder</option>
+        <option value="protocols">Protocol Editor (Zephyr only)</option>
         <option value="canopen-editor">CANopen Editor</option>
         <option value="neopixel-patterns">NeoPixel Patterns</option>
+        <option value="fpga-pins">FPGA Pins</option>
         <option value="fpga-bringup">FPGA Bring-up</option>
       </optgroup>
       <optgroup label="Import and assets">
@@ -4440,7 +3848,8 @@ input[type="checkbox"], input[type="radio"] {
   </nav>
   <div class="app-section-context" aria-live="polite">
     <strong id="appSectionTitle">Pin Configurator</strong>
-    <span id="appSectionDescription">Assign pin functions, inspect conflicts, and generate Zephyr files.</span>
+    <span class="target-chip" id="appSectionTarget" hidden></span>
+    <span id="appSectionDescription">Assign pin functions, inspect conflicts, and generate the files of your framework.</span>
   </div>
   <button type="button" class="icon-btn" id="btnTheme" title="Light or dark" aria-label="Switch between light and dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11a5.5 5.5 0 0 0 0-11z" fill="currentColor"/></svg></button>
 </header>
@@ -4451,18 +3860,19 @@ input[type="checkbox"], input[type="radio"] {
   <div class="app-tab-group" role="group" aria-label="Configure">
     <div class="app-tab-heading">Configure</div>
     <button type="button" class="app-tab active" data-app-tab="configurator" title="Pin Configurator"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7"/><path d="M6.5 4.5v-3M9.5 4.5v-3M6.5 14.5v-3M9.5 14.5v-3M4.5 6.5h-3M4.5 9.5h-3M14.5 6.5h-3M14.5 9.5h-3"/></svg><span>Pins</span></button>
-    <button type="button" class="app-tab" data-app-tab="peripherals" title="Peripheral Configurator"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h7M13 4.5h1M2 11.5h1M7 11.5h7"/><circle cx="11" cy="4.5" r="1.8"/><circle cx="5" cy="11.5" r="1.8"/></svg><span>Peripherals</span></button>
+    <button type="button" class="app-tab" data-app-tab="peripherals" data-zephyr title="Peripheral Configurator: for Zephyr projects only"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h7M13 4.5h1M2 11.5h1M7 11.5h7"/><circle cx="11" cy="4.5" r="1.8"/><circle cx="5" cy="11.5" r="1.8"/></svg><span>Peripherals</span></button>
     <button type="button" class="app-tab" data-app-tab="clock" title="Clock Configurator"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg><span>Clock</span></button>
     <button type="button" class="app-tab" data-app-tab="system" title="System Configurator"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="3"/><rect x="2" y="6.5" width="12" height="3"/><rect x="2" y="10.5" width="12" height="3"/></svg><span>System</span></button>
-    <button type="button" class="app-tab" data-app-tab="interrupts" title="Interrupt Configurator"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z"/></svg><span>Interrupts</span></button>
-    <button type="button" class="app-tab" data-app-tab="modules" title="Module Configurator"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg><span>Modules</span></button>
+    <button type="button" class="app-tab" data-app-tab="interrupts" data-zephyr title="Interrupt Configurator: for Zephyr projects only"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z"/></svg><span>Interrupts</span></button>
+    <button type="button" class="app-tab" data-app-tab="modules" data-zephyr title="Module Configurator: for Zephyr projects only"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg><span>Modules</span></button>
   </div>
   <div class="app-tab-group" role="group" aria-label="Design">
     <div class="app-tab-heading">Design</div>
-    <button type="button" class="app-tab" data-app-tab="board-editor" title="Board Editor"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10"/><rect x="5.5" y="6" width="5" height="4"/><path d="M3.5 5h.01M12.5 5h.01M3.5 11h.01M12.5 11h.01"/></svg><span>Board</span></button>
-    <button type="button" class="app-tab" data-app-tab="protocols" title="Protocol Editor"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5h11l-2.5-2.5M14.5 11h-11L6 13.5"/></svg><span>Protocols</span></button>
+    <button type="button" class="app-tab" data-app-tab="board-editor" title="Board Builder"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10"/><rect x="5.5" y="6" width="5" height="4"/><path d="M3.5 5h.01M12.5 5h.01M3.5 11h.01M12.5 11h.01"/></svg><span>Board</span></button>
+    <button type="button" class="app-tab" data-app-tab="protocols" data-zephyr title="Protocol Editor: for Zephyr projects only"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5h11l-2.5-2.5M14.5 11h-11L6 13.5"/></svg><span>Protocols</span></button>
     <button type="button" class="app-tab" data-app-tab="canopen-editor" title="CANopen Editor"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 6.5h13M1.5 9.5h13M4 6.5v-4M12 6.5v-4M8 9.5v4"/></svg><span>CANopen</span></button>
     <button type="button" class="app-tab" data-app-tab="neopixel-patterns" title="NeoPixel Patterns"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.5 3.5l1.300 1.300M11.200 11.200l1.300 1.300M12.5 3.5l-1.300 1.300M4.800 11.200l-1.300 1.300"/></svg><span>NeoPixel</span></button>
+    <button type="button" class="app-tab" data-app-tab="fpga-pins" title="FPGA Pins"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13"/><circle cx="5" cy="5" r="1.200"/><circle cx="11" cy="5" r="1.200"/><circle cx="5" cy="11" r="1.200"/><circle cx="11" cy="11" r="1.200"/><circle cx="8" cy="8" r="1.200"/></svg><span>FPGA pins</span></button>
     <button type="button" class="app-tab" data-app-tab="fpga-bringup" title="FPGA Bring-up"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12"/><path d="M2 6h12M2 10h12M6 2v12M10 2v12"/></svg><span>FPGA bring-up</span></button>
   </div>
   <div class="app-tab-group" role="group" aria-label="Import and assets">
@@ -4470,8 +3880,9 @@ input[type="checkbox"], input[type="radio"] {
     <button type="button" class="app-tab" data-app-tab="arduino-workspace" title="Arduino Importer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v7.5M5 7l3 3 3-3M2.5 12.5h11"/></svg><span>Arduino</span></button>
     <button type="button" class="app-tab" data-app-tab="packages" title="Package Manager"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 14 4.5v7L8 14.5 2 11.5v-7zM2 4.5l6 3 6-3M8 7.5v7"/></svg><span>Packages</span></button>
     <button type="button" class="app-tab" data-app-tab="sensors" title="Sensor Parser"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8a6 6 0 0 1 12 0M4.5 8a3.5 3.5 0 0 1 7 0"/><circle cx="8" cy="8" r="1"/><path d="M8 9v5"/></svg><span>Sensors</span></button>
-    <button type="button" class="app-tab" data-app-tab="zephyr-catalog" title="Zephyr Catalog"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h8.5a1.5 1.5 0 0 1 1.5 1.5v9.5H4.5A1.5 1.5 0 0 1 3 12zM3 12a1.5 1.5 0 0 1 1.5-1.5H13"/></svg><span>Zephyr catalog</span></button>
+    <button type="button" class="app-tab" data-app-tab="zephyr-catalog" data-zephyr title="Zephyr Catalog: for Zephyr projects only"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h8.5a1.5 1.5 0 0 1 1.5 1.5v9.5H4.5A1.5 1.5 0 0 1 3 12zM3 12a1.5 1.5 0 0 1 1.5-1.5H13"/></svg><span>Catalog</span></button>
   </div>
+  <div class="zephyr-legend"><span class="zephyr-dot"></span>for Zephyr only</div>
   <button type="button" class="app-tab app-rail-toggle" id="btnRail" aria-controls="appRail"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 4 5.5 8l4 4"/></svg><span>Collapse</span></button>
 </nav>
 
@@ -4716,6 +4127,12 @@ input[type="checkbox"], input[type="radio"] {
 <!-- ══════════════════════════════════════════════════════════════
      TAB: FPGA Bring-up / Configure
      ══════════════════════════════════════════════════════════ -->
+<div class="tab-content" data-app-content="fpga-pins">
+<div class="fp-tab">
+  <div class="fp-file"><button type="button" class="btn" id="fpOpen" title="A project of openhdl_designer (project.ohdl.json) or a constraint file">Open…</button><button type="button" class="btn" id="fpSave" disabled>Save into the project</button><button type="button" class="btn" id="fpNew">New</button><button type="button" class="btn" id="fpBringup" title="Puts the device, the clock pin and the LED pin into FPGA Bring-up">Use in bring-up</button><span id="fpFile"></span><span class="fp-grow"></span><span id="fpStatus" role="status"></span></div>
+  <div id="fpgaPins"></div>
+</div>
+</div><!-- /tab fpga-pins -->
 <div class="tab-content" data-app-content="fpga-bringup">
 <div class="fpga-bringup" id="fpgaBringupRoot">
   <section class="fpga-panel" aria-label="FPGA target configuration">
@@ -4962,34 +4379,48 @@ input[type="checkbox"], input[type="radio"] {
 <div class="tab-content" data-app-content="clock">
 <div class="clkcfg">
 
-  <!-- Sidebar: clock tree select + node list -->
   <div class="clkcfg-sidebar">
-    <h3>Clock Tree</h3>
-    <select class="clkcfg-tree-select" id="clkTreeSelect" aria-label="Clock tree">
-      <option value="">Loading...</option>
-    </select>
-    <button class="clkcfg-mode-btn" id="clkAllSettingsBtn">All Settings</button>
+    <h3>Clocks of</h3>
+    <div class="clk-source" id="clkSource" role="radiogroup" aria-label="Which clock settings to edit">
+      <button type="button" role="radio" data-clk-source="project" aria-checked="false"><b>Firmware project</b><small id="clkSourceProject">no project loaded</small></button>
+      <button type="button" role="radio" data-clk-source="zephyr" aria-checked="true"><b class="for-zephyr">Zephyr overlay</b><small id="clkSourceZephyr">devicetree and Kconfig</small></button>
+    </div>
 
-    <h3>Clock Nodes</h3>
-    <input class="clkcfg-search" id="clkSearch" type="text" placeholder="Search clock nodes..." aria-label="Search clock nodes" hidden>
-    <div class="clkcfg-node-list" id="clkNodeList"></div>
-  </div>
+    <div data-clk-pane="project" hidden>
+      <h3>Project</h3>
+      <div class="syscfg-project" id="clkProject">No project loaded</div>
+      <div class="syscfg-actions">
+        <button class="btn" type="button" data-sys-action="load" title="Load a .zpinproj made by OpenOCD Studio">Load Project File</button>
+        <button class="btn btn-accent" type="button" data-sys-action="save" title="Save the changes into the .zpinproj">Save Project File</button>
+        <button class="btn" type="button" data-sys-action="undo" title="Put the clock settings back as the project has them">Undo clock changes</button>
+        <button class="btn" type="button" data-sys-action="settings" title="The same settings as a list, with the file and line of each">Settings as a list</button>
+      </div>
+    </div>
 
-  <!-- Main config area -->
-  <div class="clkcfg-main" id="clkMain">
-    <div class="pkg-empty">
-      <div class="icon">⏱</div>
-      <div>Clock System Configurator</div>
-      <div class="hint">Select a clock tree and configure oscillators, PLLs,<br>
-        multiplexers, and dividers for your Zephyr project.</div>
+    <div data-clk-pane="zephyr">
+      <h3>Clock Tree</h3>
+      <select class="clkcfg-tree-select" id="clkTreeSelect" aria-label="Clock tree">
+        <option value="">Loading...</option>
+      </select>
+      <button class="clkcfg-mode-btn" id="clkAllSettingsBtn">All Settings</button>
+
+      <h3>Clock Nodes</h3>
+      <input class="clkcfg-search" id="clkSearch" type="text" placeholder="Search clock nodes..." aria-label="Search clock nodes" hidden>
+      <div class="clkcfg-node-list" id="clkNodeList"></div>
     </div>
   </div>
+
+  <div class="clkcfg-main clk-project-main" data-clk-pane="project" hidden>
+    <div class="syscfg-status" id="clkProjectStatus"></div>
+    <div id="clkProjectBody"></div>
+  </div>
+  <div class="clkcfg-main" id="clkMain" data-clk-pane="zephyr"></div>
 
 </div>
 </div><!-- /tab clock -->
 
 <!-- ══════════════════════════════════════════════════════════════
-     TAB: System Configurator (tabs.system: clock, watchdog, configuration bits,
+     TAB: System Configurator (tabs.system: watchdog, configuration bits,
      memory layout as a firmware project has them; OpenOCD Studio writes them back)
      ══════════════════════════════════════════════════════════ -->
 <div class="tab-content" data-app-content="system">
@@ -5001,6 +4432,7 @@ input[type="checkbox"], input[type="radio"] {
       <button class="btn" type="button" id="sysBtnLoad" title="Load a .zpinproj made by OpenOCD Studio">Load Project File</button>
       <button class="btn btn-accent" type="button" id="sysBtnSave" title="Save the changes into the .zpinproj">Save Project File</button>
       <button class="btn" type="button" id="sysBtnUndo" title="Put every value back as the project has it">Undo my changes</button>
+      <button class="btn" type="button" id="sysBtnClock" title="The clock settings of this project as a drawing">Clock tree</button>
       <button class="btn" type="button" id="sysBtnPins" title="Back to the pins">Pin Configurator</button>
     </div>
     <h3>Settings</h3>
@@ -5010,7 +4442,6 @@ input[type="checkbox"], input[type="radio"] {
   <div class="syscfg-main">
     <div class="sysv-tabs" id="sysViews" role="tablist" aria-label="System view">
       <button type="button" role="tab" data-sysview="settings" class="active">Settings</button>
-      <button type="button" role="tab" data-sysview="clock">Clock tree</button>
       <button type="button" role="tab" data-sysview="memory">Memory map</button>
     </div>
     <div class="syscfg-status" id="sysStatus"></div>
@@ -5036,10 +4467,11 @@ input[type="checkbox"], input[type="radio"] {
   </div>
   <div class="configurator-actions" aria-label="Pin configurator file actions">
     <button class="btn" id="btnLoadProject" title="Load a .zpinproj editor-state file">Load Project File</button>
-    <button class="btn" id="btnImport" title="Import existing overlay and prj.conf files">Import Config</button>
-    <button class="btn" id="btnGenerate" title="Generate Zephyr configuration files">Generate Files</button>
+    <button class="btn for-zephyr" id="btnImport" title="Import the .overlay and prj.conf of a Zephyr project">Import Config</button>
+    <button class="btn" id="btnGenerate" title="Generate the files of every target: Zephyr, Arduino, PlatformIO, bare metal">Generate Files</button>
     <button class="btn" id="btnSaveProject" title="Save editor state as a .zpinproj file">Save Project File</button>
-    <button class="btn btn-accent" id="btnSave" title="Write generated files into a Zephyr project directory">Write to Zephyr Project</button>
+    <label id="inStep" class="in-step" hidden><input type="checkbox"><span></span></label>
+    <button class="btn btn-accent for-zephyr" id="btnSave" title="Write generated files into a Zephyr project directory">Write to Zephyr Project</button>
   </div>
 </div>
 
@@ -5125,8 +4557,8 @@ input[type="checkbox"], input[type="radio"] {
 <div class="output-bar collapsed" id="outputBar">
   <div class="output-resize" id="outputResize" role="separator" aria-orientation="horizontal" aria-label="Height of the output" tabindex="0"></div>
   <div class="output-tabs">
-    <div class="output-tab active" data-tab="overlay">.overlay</div>
-    <div class="output-tab" data-tab="conf">prj.conf</div>
+    <div class="output-tab active for-zephyr" data-tab="overlay" title="Devicetree overlay, for Zephyr only">.overlay</div>
+    <div class="output-tab for-zephyr" data-tab="conf" title="Kconfig settings, for Zephyr only">prj.conf</div>
   </div>
   <div class="output-content">
     <pre id="outputPre">Click "Generate" to see the DTS overlay.</pre>
@@ -5170,7 +4602,7 @@ input[type="checkbox"], input[type="radio"] {
 <div class="tab-content" data-app-content="arduino-workspace">
 <div class="zcatalog">
   <div class="zcatalog-sidebar">
-    <h3>Zephyr Project</h3>
+    <h3 class="for-zephyr">Zephyr Project</h3>
     <div class="zcatalog-controls">
       <div class="path-input-row">
         <input type="text" id="arduinoProjectPath" placeholder="Zephyr application folder, e.g. ~/zephyrproject/app">
@@ -5188,7 +4620,7 @@ input[type="checkbox"], input[type="radio"] {
       <div class="zcatalog-empty">No Zephyr project scanned yet.</div>
     </div>
 
-    <h3>Zephyr Module Generator</h3>
+    <h3 class="for-zephyr">Zephyr Module Generator</h3>
     <div class="zcatalog-note">Use the Module Configurator to generate module fragments that complement the imported board wiring before emitting Arduino output.</div>
     <div class="zcatalog-actions">
       <button class="btn" id="arduinoBtnOpenModules">Open Module Configurator</button>
@@ -5280,106 +4712,91 @@ input[type="checkbox"], input[type="radio"] {
 </div><!-- /tab arduino-workspace -->
 
 <!-- ══════════════════════════════════════════════════════════════
-     TAB: Board Editor
+     TAB: Board Builder
      ══════════════════════════════════════════════════════════ -->
 <div class="tab-content" data-app-content="board-editor">
-<div class="board-editor">
-  <div class="board-editor-sidebar">
-    <div>
-      <h3>Current Board</h3>
-      <div class="board-editor-meta">
-        <div class="board-editor-stat">
-          <div class="board-editor-stat-label">Board</div>
-          <div class="board-editor-stat-value" id="boardEditorBoard">No board loaded</div>
-        </div>
-        <div class="board-editor-stat">
-          <div class="board-editor-stat-label">Package</div>
-          <div class="board-editor-stat-value" id="boardEditorPackage">-</div>
-        </div>
-        <div class="board-editor-stat">
-          <div class="board-editor-stat-label">Pins / Peripherals</div>
-          <div class="board-editor-stat-value" id="boardEditorCounts">0 pins / 0 peripherals</div>
-        </div>
-      </div>
+<div class="board-editor" id="bbWork">
+  <aside class="board-editor-sidebar">
+    <input id="bbFind" type="search" placeholder="Find a part  ( / )" aria-label="Find a part" autocomplete="off" spellcheck="false">
+    <div class="bb-kinds" id="bbKinds" role="group" aria-label="Kind of part"></div>
+    <div class="bb-parts" id="bbParts" aria-label="Parts"></div>
+    <details class="bb-fold" id="bbOwn"><summary>A part of your own</summary>
+      <form>
+        <label class="bb-field"><span>Name</span><input name="name" placeholder="GPS module" spellcheck="false"></label>
+        <label class="bb-field"><span>Bus</span><select name="bus"><option value="">none</option><option value="i2c">I2C</option><option value="spi">SPI</option><option value="uart">UART</option><option value="can">CAN</option></select></label>
+        <label class="bb-field"><span>Pins</span><input name="pins" spellcheck="false" title="Separated by commas"></label>
+        <button type="submit" class="btn">Add it</button>
+      </form>
+    </details>
+    <details class="bb-fold" id="bbSaved"><summary>Saved boards</summary>
+      <input id="boardEditorDraftSearch" type="search" placeholder="Find a saved board" aria-label="Find a saved board" hidden>
+      <div class="board-editor-draft-list" id="boardEditorDraftList"></div>
+    </details>
+  </aside>
+  <section class="board-editor-main">
+    <div class="bb-bar">
+      <input id="bbName" aria-label="Name of the board" spellcheck="false"><span id="bbDirty" title="Not saved yet" hidden>●</span>
+      <button class="btn" id="bbNewBoard" title="Choose a chip and start a new board">New</button>
+      <button class="btn" id="bbSave" title="Save (Ctrl+S)">Save</button>
+      <span class="bb-sep"></span>
+      <button class="icon-btn" id="bbUndo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 2.5 6.5 6 10M3 6.5h6.5a3.5 3.5 0 0 1 0 7H7"/></svg></button>
+      <button class="icon-btn" id="bbRedo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3 3.5 3.5L10 10M13 6.5H6.500a3.5 3.5 0 0 0 0 7H9"/></svg></button>
+      <button class="btn" id="bbArrange" title="Place the parts beside the pins they use">Arrange</button>
+      <button class="bb-problems" id="bbProblems" type="button" title="Show them on the right"></button>
+      <span class="bb-gap"></span>
+      <button class="btn" id="bbKicad">KiCad</button>
+      <button class="btn" id="bbLab" title="Make it a board of the Lab, or bring that board up to date" hidden>In the Lab</button>
+      <button class="btn" id="boardEditorBtnApply" title="The same board as pin functions">Show in Pins</button>
+      <details class="bb-more"><summary class="btn">More</summary><div>
+        <button type="button" id="bbSaveAs">Save among the saved boards</button>
+        <button type="button" id="boardEditorBtnImport">Read a board file (JSON)…</button>
+        <button type="button" id="boardEditorBtnExport">Export as JSON</button>
+        <button type="button" class="for-zephyr" id="boardEditorBtnImportFolder">Read a Zephyr board folder…</button>
+        <button type="button" id="bbJson" aria-pressed="false">Show the JSON</button>
+      </div></details>
     </div>
-
-    <div>
-      <h3>Actions</h3>
-      <div class="board-editor-actions">
-        <button class="btn" id="boardEditorBtnLoad">Load Current Board</button>
-        <button class="btn" id="boardEditorBtnValidate">Validate JSON</button>
-        <button class="btn" id="boardEditorBtnFormat">Format JSON</button>
-        <button class="btn btn-accent" id="boardEditorBtnApply">Apply to Configurator</button>
-        <button class="btn" id="boardEditorBtnSaveRepo">Save Draft to Repo</button>
-        <button class="btn" id="boardEditorBtnImport">Import JSON</button>
-        <button class="btn" id="boardEditorBtnExport">Export JSON</button>
-        <button class="btn" id="boardEditorBtnImportFolder">Import Zephyr Folder</button>
-        <input type="file" id="boardEditorFileInput" accept=".json" style="display:none;">
-      </div>
+    <div class="bb-middle">
+      <svg class="bb-canvas" id="bbCanvas" tabindex="0" role="application" aria-label="The chip, its parts and their wires"></svg>
+      <textarea class="bb-jsontext" id="boardEditorJson" spellcheck="false" aria-label="The board as JSON" hidden></textarea>
+      <aside class="bb-inspector" id="bbInspector" aria-label="What is selected"></aside>
     </div>
-
-    <div class="board-editor-drafts">
-      <h3>Saved Drafts</h3>
-      <input class="board-editor-search" id="boardEditorDraftSearch" type="text" placeholder="Search saved drafts..." aria-label="Search saved board drafts" hidden>
-      <div class="board-editor-draft-list" id="boardEditorDraftList">
-        <div class="empty-state" style="padding: 18px 12px;">No saved board drafts yet.</div>
-      </div>
+    <div class="bb-foot">
+      <span class="bb-status" id="boardEditorStatus" role="status"></span>
+      <span class="bb-legend"><i class="i2c"></i>I2C <i class="spi"></i>SPI <i class="uart"></i>UART <i class="can"></i>CAN <i class="gpio"></i>GPIO <i class="power"></i>supply</span>
+      <button class="icon-btn" id="boardEditorZoomOut" title="Smaller (-)" aria-label="Smaller">&minus;</button>
+      <span id="boardEditorZoomLevel">100%</span>
+      <button class="icon-btn" id="boardEditorZoomIn" title="Larger (+)" aria-label="Larger">+</button>
+      <button class="btn" id="boardEditorZoomFit" title="Fit to the window (F)">Fit</button>
+      <input type="file" id="boardEditorFileInput" accept=".json" hidden>
     </div>
-
-    <div class="board-editor-note">
-      Edit the current board definition as frontend JSON, validate it, apply it live to the Pin Configurator, and save repo-backed drafts without regenerating the board registry.
-    </div>
-  </div>
-
-  <div class="board-editor-main">
-    <div class="board-editor-header">
-      <h2>Board Definition Editor</h2>
-      <p>Use this to inspect, tweak, and test board metadata, pins, peripherals, cores, and external devices.</p>
-      <div class="board-editor-status" id="boardEditorStatus">Load a board to start editing.</div>
-    </div>
-    <div class="board-editor-body">
-      <div class="board-editor-workbench">
-        <div class="board-editor-canvas-panel">
-          <div class="board-editor-canvas-toolbar">
-            <div class="board-editor-canvas-form">
-              <input class="board-editor-canvas-input" id="boardEditorDeviceLibrarySearch" type="text" placeholder="Search Zephyr catalog and parsed PDFs..." aria-label="Search device library">
-              <select class="board-editor-canvas-input" id="boardEditorDeviceLibraryFilter" aria-label="Device library filter">
-                <option value="all">All Library Items</option>
-                <option value="zephyr">Zephyr Catalog</option>
-                <option value="sensor">Sensors</option>
-                <option value="display">Displays</option>
-                <option value="mcu">MCU Modules</option>
-                <option value="parsed">Parsed PDFs</option>
-              </select>
-              <select class="board-editor-canvas-input" id="boardEditorDeviceLibrary" aria-label="Device library item">
-                <option value="">Zephyr catalog and parsed PDFs</option>
-              </select>
-              <button class="btn" id="boardEditorBtnAddLibrary">Add From Library</button>
-              <input class="board-editor-canvas-input" id="boardEditorDeviceName" type="text" placeholder="Device name, e.g. GPS module" aria-label="External device name">
-              <input class="board-editor-canvas-input" id="boardEditorDevicePins" type="text" placeholder="Pins, comma separated: VCC, GND, TX, RX" aria-label="External device pins">
-              <button class="btn" id="boardEditorBtnAddDevice">Add Device</button>
-            </div>
-            <div class="board-editor-canvas-actions">
-              <button class="btn" id="boardEditorBtnAutoLayout">Auto Layout</button>
-              <button class="btn" id="boardEditorBtnClearLinks">Clear Wires</button>
-              <div class="board-editor-canvas-zoom">
-                <button class="zoom-btn" id="boardEditorZoomOut" title="Zoom out" aria-label="Zoom out">&minus;</button>
-                <div class="board-editor-canvas-zoom-level" id="boardEditorZoomLevel">100%</div>
-                <button class="zoom-btn" id="boardEditorZoomIn" title="Zoom in">+</button>
-                <button class="zoom-btn" id="boardEditorZoomFit" title="Fit to the window">Fit</button>
-              </div>
-            </div>
-          </div>
-          <div class="board-editor-canvas-status" id="boardEditorCanvasStatus">Validate or load a board to preview the package canvas.</div>
-          <div class="board-editor-canvas-shell" id="boardEditorCanvasShell">
-            <div class="board-editor-canvas-empty">The selected MCU package and external devices will appear here once the Board Editor JSON is valid.</div>
-          </div>
-        </div>
-        <textarea class="board-editor-json" id="boardEditorJson" spellcheck="false" placeholder="Board JSON will appear here..." aria-label="Board definition JSON"></textarea>
-      </div>
-    </div>
-  </div>
+  </section>
 </div>
+<dialog class="bb-new" id="bbNew" aria-label="New board"><form method="dialog">
+  <h3>New board</h3>
+  <label class="bb-field"><span>Name</span><input id="bbNewName" value="my_board" spellcheck="false"></label>
+  <input id="bbNewFind" type="search" placeholder="Find a chip: STM32F411, nRF52840…" aria-label="Find a chip" autocomplete="off" spellcheck="false">
+  <div class="bb-list" id="bbNewList"></div>
+  <button class="btn" value="cancel">Cancel</button>
+</form></dialog>
+<dialog class="bb-new bb-kicad" id="bbKicadNew" aria-label="Read a KiCad project"><form method="dialog">
+  <h3>Read a KiCad project</h3>
+  <div class="bb-line"><input id="bbKicadPath" placeholder="/path/to/board.kicad_pro" aria-label="KiCad project or schematic" spellcheck="false" autocomplete="off"><button class="btn" type="button" id="bbKicadBrowse">Browse…</button><button class="btn" type="button" id="bbKicadRead">Read</button></div>
+  <div id="bbKicadChoice" hidden>
+    <label class="bb-field"><span>Chip</span><select id="bbKicadChip"></select></label>
+    <label class="bb-field"><span>Package</span><select id="bbKicadPackage"></select></label>
+    <p id="bbKicadFound"></p>
+  </div>
+  <p class="bb-kicad-error" role="alert"></p>
+  <div class="bb-buttons"><button class="btn" value="cancel">Cancel</button><button class="btn btn-accent" type="button" id="bbKicadOpen" disabled>Open in the builder</button></div>
+</form></dialog>
+<dialog class="bb-new bb-kicad" id="bbKicadDo" aria-label="The KiCad project"><form method="dialog">
+  <h3>Changes to write into KiCad</h3>
+  <p id="bbKicadName"></p>
+  <ul id="bbKicadChanges"></ul>
+  <p>The schematic is edited in place; the files as they were are kept in <code>embeddyn-backups</code> beside them.</p>
+  <p class="bb-kicad-error" role="alert"></p>
+  <div class="bb-buttons"><button class="btn" type="button" id="bbKicadOther">Another project…</button><button class="btn" type="button" id="bbKicadUnlink" title="The drawing stays; the schematic is no longer followed">Unlink</button><button class="btn" type="button" id="bbKicadAgain">Read again</button><button class="btn" value="cancel">Close</button><button class="btn btn-accent" type="button" id="bbKicadWrite">Write</button></div>
+</form></dialog>
 </div><!-- /tab board-editor -->
 
 <!-- ══════════════════════════════════════════════════════════════
@@ -5649,11 +5066,17 @@ input[type="checkbox"], input[type="radio"] {
 
   <script src="context-menu.js?v=20261222a"></script>
   <script type="module" src="select-list.js?v=20261222a"></script>
-  <script src="system-views.js?v=20261222c"></script>
-  <script src="main.js?v=20261222c"></script>
+  <script src="system-views.js?v=20261222e"></script>
+  <script src="main.js?v=20261223f"></script>
   <script src="package-manager-live.js?v=20261222c"></script>
   <script src="ask-sure.js?v=20261222c"></script>
-  <script src="host-link.js?v=20261222c"></script>
+  <script src="board-builder.js?v=20261223f"></script>
+  <script src="host-link.js?v=20261223f"></script>
+  <script src="kicad.js?v=20261223f"></script>
+  <script src="kicad-link.js?v=20261223g"></script>
+  <script src="fpga-constraints.js?v=20261223a"></script>
+  <script src="fpga-pins.js?v=20261223a"></script>
+  <script src="fpga-pins-tab.js?v=20261223b"></script>
   <script src="fpga-bringup.js?v=20261222a"></script>
   <script src="neopixel-editor.js?v=20260828b"></script>
   <script src="canopen-editor.js?v=20260828a"></script>

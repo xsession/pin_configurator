@@ -1,0 +1,53 @@
+/* FPGA pins (fpga-pins.js): the workspace here and the page inside openhdl_designer */
+.fp-tab { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.fp-tab > .fp { flex: 1; }
+.fp-file { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--border); background: var(--bg2); }
+.fp-file span:not(.fp-grow) { font-size: 12px; color: var(--fg-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#fpFile { direction: rtl; text-align: left; max-width: 40%; }
+body.fp-alone { margin: 0; height: 100vh; overflow: hidden; }
+body.fp-alone > .fp { height: 100vh; }
+.fp { display: flex; flex-direction: column; min-height: 0; color: var(--fg); background: var(--bg); font-size: 12px; outline: none; }
+.fp-grow { flex: 1; }
+.fp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--border); background: var(--bg2); }
+.fp-bar label { display: flex; align-items: center; gap: 5px; color: var(--fg-dim); }
+.fp-bar input { width: 128px; } .fp-bar select { max-width: 190px; }
+.fp-note { color: var(--fg-dim); }
+.fp-body { --fp-left: 45%; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, var(--fp-left)) 5px minmax(0, 1fr); }
+.fp-body > section { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.fp-split { cursor: col-resize; background: var(--border); touch-action: none; }
+.fp-split:hover, .fp-split:focus-visible { background: var(--accent); }
+.fp-head { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 10px; border-bottom: 1px solid var(--border); }
+.fp-head span:not(.fp-grow) { color: var(--fg-dim); }
+.fp-legend { margin-left: auto; }
+.fp-legend i { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 8px; vertical-align: -1px; border: 1px solid var(--fg-dim); border-radius: 50%; }
+.fp-legend .used { background: var(--accent); border-color: var(--accent); } .fp-legend .clock { border-color: var(--green); border-width: 2px; }
+.fp-chip { flex: 1; min-height: 0; overflow: auto; padding: 10px; display: flex; }
+.fp-chip svg { display: block; width: 100%; height: auto; max-height: max(100%, 440px); margin: auto; user-select: none; }
+.fp-hint { margin: 0; padding: 6px 10px; border-top: 1px solid var(--border); color: var(--fg-dim); }
+.fp-empty { margin: auto; padding: 24px; color: var(--fg-dim); text-align: center; }
+.fp-case { fill: var(--bg2); stroke: var(--border); } .fp-one { fill: var(--fg-dim); }
+.fp-axis { font-size: 10px; fill: var(--fg-dim); }
+.fp-pin { cursor: pointer; }
+.fp-pin circle, .fp-pin rect { fill: var(--bg3); stroke: var(--fg-dim); stroke-width: 1; }
+.fp-pin.clock circle, .fp-pin.clock rect { stroke: var(--green); stroke-width: 2; }
+.fp-pin text { font-size: 8.5px; fill: var(--fg-dim); pointer-events: none; }
+.fp-pin.used circle, .fp-pin.used rect { fill: var(--accent); } .fp-pin.used text { fill: var(--on-used, #14100a); font-weight: 600; }
+.fp-pin.bad circle, .fp-pin.bad rect { stroke: var(--red); stroke-width: 2.5; }
+.fp-pin:hover circle, .fp-pin:hover rect, .fp-pin.chosen circle, .fp-pin.chosen rect { stroke: var(--fg); stroke-width: 2.5; }
+.fp-pin.over circle, .fp-pin.over rect { fill: var(--green); }
+.fp-scroll { flex: 1; min-height: 0; overflow: auto; }
+.fp table { width: 100%; border-collapse: collapse; }
+.fp th { position: sticky; top: 0; z-index: 1; padding: 5px 6px; text-align: left; font-weight: 500; color: var(--fg-dim); background: var(--bg2); }
+.fp td { padding: 1px 4px; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); white-space: nowrap; }
+.fp td.fn { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.fp .mono { font-family: var(--mono); } .fp .dim { color: var(--fg-dim); }
+.fp td input { width: 100%; min-width: 54px; } .fp td input[data-cell="drive"] { width: 44px; min-width: 0; } .fp td input[data-cell="ioStandard"] { min-width: 100px; }
+.fp td button { border: 0; background: none; color: var(--fg-dim); cursor: pointer; font-size: 15px; } .fp td button:hover { color: var(--red); }
+.fp tr[data-row] { cursor: pointer; } .fp tr.chosen td { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.fp tr.error td:first-child { box-shadow: inset 3px 0 var(--red); } .fp tr.warning td:first-child { box-shadow: inset 3px 0 var(--yellow, #d9b23c); }
+.fp-problems { max-height: 150px; overflow: auto; border-bottom: 1px solid var(--border); } .fp-problems summary { padding: 6px 10px; cursor: pointer; }
+.fp-problems button { display: block; width: 100%; padding: 2px 10px; border: 0; background: none; text-align: left; color: var(--yellow, #d9b23c); cursor: pointer; } .fp-problems button.error { color: var(--red); } .fp-problems button:hover { background: var(--hover); }
+.fp-dialog { margin: auto; width: 460px; padding: 14px; color: var(--fg); background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); }
+.fp-dialog::backdrop { background: rgb(0 0 0 / .5); } .fp-dialog h3 { margin: 0 0 6px; font-size: 13px; } .fp-dialog textarea { width: 100%; box-sizing: border-box; }
+.fp-buttons { display: flex; gap: 6px; margin-top: 8px; }
+@media (max-width: 820px) { .fp-body { grid-template-columns: 1fr; grid-template-rows: minmax(200px, 45%) minmax(0, 1fr); } .fp-split { display: none; } }

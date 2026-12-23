@@ -6,6 +6,7 @@ The second part needs a Zephyr tree in ZEPHYR_BASE, a C preprocessor and PyYAML;
 
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 import shutil
@@ -15,7 +16,7 @@ import sys
 import pytest
 
 from src.clock_registry import generate_clock_config, get_all_clock_trees
-from src.dts_generator import PeripheralConfig, PinAssignment, generate
+from src.dts_generator import ExternalDeviceConfig, PeripheralConfig, PinAssignment, generate
 
 ZEPHYR = pathlib.Path(os.environ.get("ZEPHYR_BASE", "/nonexistent"))
 
@@ -141,3 +142,72 @@ def test_zephyr_accepts_the_overlays(chip, tmp_path):
         assert uart.status == "okay" and [p.name for p in uart.pinctrls] == ["default", "sleep"]
     else:
         assert edt.label2node["mclk"].props["clock-frequency"].val == 80_000_000
+
+
+# ── the board builder's parts ───────────────────────────────────────────
+
+PARTS = json.loads((pathlib.Path(__file__).resolve().parents[1] / "web" / "board-parts.json").read_text(encoding="utf-8"))
+BUS = {"i2c": "i2c1", "spi": "spi1", "uart": "usart2", "can": "can1", "": ""}
+
+
+def part(entry, first=0):
+    """A part as the builder sends it: every signal that is not the bus's own is on a GPIO."""
+    own = {"SDA", "SCL", "SCK", "CLK", "MOSI", "MISO", "DIN", "TX", "RX", "RO", "DI", "CAN_TX", "CAN_RX"} if entry["bus_family"] else set()
+    wires = {s: f"gpiob {first + n}" for n, s in enumerate(s for s in entry["required_signals"] if s not in own)}
+    return ExternalDeviceConfig(id=entry["id"], display=entry["display"], category=entry["category"], bus=BUS[entry["bus_family"]], wires=wires,
+                                compatible=entry["compatible"], address=entry["address"], frameworks=entry["frameworks"], notes=entry["notes"],
+                                width=entry.get("width", 0), height=entry.get("height", 0))
+
+
+def test_every_part_has_what_the_builder_needs():
+    assert len({p["id"] for p in PARTS}) == len(PARTS) > 60
+    for p in PARTS:
+        assert p["bus_family"] in BUS and p["required_signals"] and p["display"], p["id"]
+        assert p["bus_family"] != "i2c" or 0 < int(p["address"], 16) < 0x80, p["id"]
+    assert {"display", "sensor", "touch", "input", "output", "memory", "comms"} == {p["category"] for p in PARTS}
+
+
+def test_a_display_gets_its_pins_and_two_parts_share_a_bus():
+    by_id = {p["id"]: p for p in PARTS}
+    out = generate(*STM32, "lp_stm32l476", targets=["zephyr"], external_devices=[part(by_id["st7789v_spi"]), part(by_id["w25q64"], 8)])
+    assert "dc-gpios = <&gpiob 1 GPIO_ACTIVE_HIGH>;" in out.overlay and "reset-gpios = <&gpiob 2 GPIO_ACTIVE_LOW>;" in out.overlay
+    assert "cs-gpios = <&gpiob 0 GPIO_ACTIVE_LOW>, <&gpiob 8 GPIO_ACTIVE_LOW>;" in out.overlay
+    assert "w25q64: spi_nor@1" in out.overlay and "zephyr,display = &st7789v_spi;" in out.overlay
+    bare = part(by_id["st7789v_spi"])
+    bare.wires = {"CS": "gpiob 0"}
+    assert "not written, DC not wired" in generate(*STM32, "lp_stm32l476", targets=["zephyr"], external_devices=[bare]).overlay
+    bare.wires = {"CS": "gpiob 0", "DC": "gpiob 1>; evil = <"}
+    assert "evil" not in generate(*STM32, "lp_stm32l476", targets=["zephyr"], external_devices=[bare]).overlay
+
+
+@pytest.mark.skipif(not (ZEPHYR / "dts" / "bindings").is_dir() or not shutil.which("cpp"), reason="needs ZEPHYR_BASE and cpp")
+def test_zephyr_accepts_every_part(tmp_path):
+    """All parts on one board: their required properties are there and each finds its driver's binding."""
+    pytest.importorskip("yaml")
+    sys.path.insert(0, str(ZEPHYR / "scripts" / "dts" / "python-devicetree" / "src"))
+    from devicetree import edtlib
+
+    overlay = generate(*STM32, "lp_stm32l476", targets=["zephyr"], external_devices=[part(p) for p in PARTS]).overlay
+    assert "not written" not in overlay
+    clock = generate_clock_config("stm32l476", {})["overlay"]
+    source, dts = tmp_path / "in.dts", tmp_path / "out.dts"
+    source.write_text(f'/dts-v1/;\n{CHIPS["stm32l476"][0]}\n/ {{ model = "test"; compatible = "test,board"; }};\n{overlay}\n{clock}')
+    paths = [f"-I{ZEPHYR / p}" for p in ("include", "dts", "dts/common", "dts/arm", "dts/vendor", "include/zephyr")]
+    run = subprocess.run(["cpp", "-nostdinc", "-undef", "-x", "assembler-with-cpp", "-P", "-D__DTS__", *paths, str(source), "-o", str(dts)],
+                         capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    edt = edtlib.EDT(str(dts), [str(ZEPHYR / "dts" / "bindings")], warn_reg_unit_address_mismatch=False)
+    lost = [p["id"] for p in PARTS if p["compatible"] and not p["compatible"].startswith("gpio-")
+            and (p["id"] not in edt.label2node or edt.label2node[p["id"]].matching_compat != p["compatible"])]
+    assert lost == []
+    assert edt.label2node["button"].parent.matching_compat == "gpio-keys"
+
+
+def test_the_pixels_of_a_display_are_the_overlay_s():
+    entry = next(p for p in PARTS if p["id"] == "ili9341_spi")
+    upright = generate(*STM32, "lp_stm32l476", targets=["zephyr"], external_devices=[part(entry)]).overlay
+    assert "width = <240>;" in upright and "height = <320>;" in upright and "rotation = <0>;" in upright
+    turned = generate(*STM32, "lp_stm32l476", targets=["zephyr"], external_devices=[part({**entry, "width": 320, "height": 240})]).overlay
+    assert "width = <320>;" in turned and "rotation = <90>;" in turned
+    low = next(p for p in PARTS if p["id"] == "ssd1306_i2c")
+    assert "multiplex-ratio = <31>;" in generate(*STM32, "lp_stm32l476", targets=["zephyr"], external_devices=[part({**low, "height": 32})]).overlay

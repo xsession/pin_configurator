@@ -10,6 +10,8 @@ Output is valid Zephyr DTS that can be dropped into any application folder.
 
 from __future__ import annotations
 
+import json
+import pathlib
 import re
 import textwrap
 from dataclasses import dataclass, field
@@ -52,6 +54,11 @@ class PeripheralConfig:
     core_id: str = ""
 
 
+def text_map(value: object) -> dict[str, str]:
+    """A table of texts out of a request; {} for anything else."""
+    return {str(k): str(v) for k, v in value.items()} if isinstance(value, dict) else {}
+
+
 @dataclass
 class ExternalDeviceConfig:
     id: str
@@ -63,6 +70,13 @@ class ExternalDeviceConfig:
     required_signals: list[str] = field(default_factory=list)
     frameworks: list[str] = field(default_factory=list)
     notes: str = ""
+    # what the board builder adds: the GPIO of each wired signal ({"DC": "gpiob 3"}), and the devicetree property of a
+    # signal for parts out of the Zephyr catalogue ({"INT": "int-gpios"})
+    wires: dict[str, str] = field(default_factory=dict)
+    gpio_properties: dict[str, str] = field(default_factory=dict)
+    # the pixels of a display, when they are not those of its usual module
+    width: int = 0
+    height: int = 0
 
 
 @dataclass
@@ -213,38 +227,134 @@ def _dts_comment_text(value: str) -> str:
     return re.sub(r"\s+", " ", str(value)).replace("*/", "* /").strip()
 
 
+# What Zephyr's driver of a part needs beside its bus: which signal is which GPIO property, required values, the node
+# around it (mipi-dbi for displays, w1 for 1-Wire), Kconfig. The TypeScript backend has a copy (backend_ts/src/generated).
+_DEVICE_DRIVERS: dict = json.loads((pathlib.Path(__file__).parent / "data" / "device_drivers.json").read_text(encoding="utf-8"))
+_DEVICE_ALIASES = {"solomon,ssd1306fb": "solomon,ssd1306"}          # its name in older Zephyr releases
+
+
+def _gpio_phandle(wire: str, flags: str) -> str:
+    """``gpiob 3`` as ``<&gpiob 3 GPIO_ACTIVE_HIGH>``; "" for anything that is no GPIO."""
+    match = re.fullmatch(r"(gpio[a-z0-9]*) (\d{1,3})", str(wire))
+    if not match:
+        return ""
+    words = flags.split() or ["high"]
+    active = "GPIO_ACTIVE_LOW" if words[0] == "low" else "GPIO_ACTIVE_HIGH"
+    more = " | ".join([active, *words[1:]])
+    return f"<&{match[1]} {int(match[2])} {f'({more})' if words[1:] else more}>"
+
+
+def pixels(value) -> int:
+    """A width or height out of a request: 0 when there is none."""
+    try:
+        number = int(value or 0)
+    except (TypeError, ValueError):
+        return 0
+    return number if 8 <= number <= 4096 else 0
+
+
+def _sized(props: list[str], width: int, height: int) -> list[str]:
+    """The properties of a panel with this many pixels. The ILI9341 is 240 wide and 320 high; the other way round it is turned."""
+    if not width or not height or not any(p.startswith("width = ") for p in props):
+        return props
+    changed = {"width": f"<{width}>", "height": f"<{height}>", "multiplex-ratio": f"<{height - 1}>", "rotation": "<90>" if width > height else "<0>"}
+    return [f"{name} = {changed[name]};" if (name := p.split(" = ")[0]) in changed else p for p in props]
+
+
+def _gpio_lines(gpios: dict, wires: dict[str, str]) -> list[str]:
+    lines = []
+    for signal, target in gpios.items():
+        prop, _, flags = str(target).partition(" ")
+        pin = _gpio_phandle(wires.get(signal, ""), flags)
+        if pin and re.fullmatch(r"[a-z0-9,-]*gpios", prop):
+            lines.append(f"{prop} = {pin};")
+    return lines
+
+
 def _generate_external_device_zephyr(devices: list[ExternalDeviceConfig]) -> tuple[list[str], set[str]]:
     blocks: list[str] = []
     kconfigs: set[str] = set()
+    selects: dict[str, list[str]] = {}
+    chosen = ""
 
     for device in devices:
-        if "zephyr" not in device.frameworks:
+        if "zephyr" not in device.frameworks or not device.compatible:
             continue
-        if not device.bus or not device.compatible:
+        compatible = _DEVICE_ALIASES.get(device.compatible, device.compatible)
+        driver = _DEVICE_DRIVERS.get(compatible, {})
+        parent = driver.get("parent")
+        if not device.bus and not parent and not driver.get("root"):
             continue
+        wires = {str(k).upper(): str(v) for k, v in device.wires.items()}
+        if wires:
+            needs = [*driver.get("needs", []), *(driver.get("spi_needs", []) if _bus_kind(device.bus) == "spi" else [])]
+            missing = [signal for signal in needs if not _gpio_phandle(wires.get(signal, ""), "")]
+            if missing:
+                blocks.append(f"/* {_dts_comment_text(device.display)}: not written, {', '.join(missing)} not wired to a GPIO */\n")
+                continue
+        elif driver.get("needs") and not device.bus:
+            continue                                    # nothing but pins, and none is known
 
         node_id = _sanitize_node_name(device.id)
-        compat_tail = _sanitize_node_name(device.compatible.split(",", 1)[-1])
+        if not node_id[0].isalpha():
+            node_id = f"part_{node_id}"
+        compat_tail = _sanitize_node_name(compatible.split(",", 1)[-1])
+        spi = _bus_kind(device.bus) == "spi"
         address_value = _parse_address(device.address)
-        unit_addr = f"@{address_value:x}" if address_value is not None else ""
-        block = f"&{device.bus} {{\n"
-        block += f"\t{node_id}: {compat_tail}{unit_addr} {{\n"
-        block += f"\t\tcompatible = \"{device.compatible}\";\n"
-        if address_value is not None:
-            block += f"\t\treg = <0x{address_value:x}>;\n"
+        select = next((_gpio_phandle(wires[s], "low") for s in ("CS", "CSN", "CE", "NSS", "SS") if wires.get(s)), "") if spi else ""
+        if select:                                      # its place in the bus's list of chip selects
+            selects.setdefault(device.bus, []).append(select)
+            address_value = len(selects[device.bus]) - 1
+        elif spi and address_value is None:
+            address_value = 0
+        on_bus = bool(device.bus) and _bus_kind(device.bus) != "uart"
+        lines = [f'compatible = "{compatible}";']
+        if on_bus and address_value is not None:
+            lines.append(f"reg = <0x{address_value:x}>;")
+        if spi and not (parent and parent.get("spi_dev")):
+            lines.append(f"spi-max-frequency = <{int(driver.get('mhz', 1)) * 1000000}>;")
         if device.display:
-            block += f"\t\t/* display: {_dts_comment_text(device.display)} */\n"
+            lines.append(f"/* display: {_dts_comment_text(device.display)} */")
         if device.notes:
-            block += f"\t\t/* {_dts_comment_text(device.notes)} */\n"
-        block += "\t\tstatus = \"okay\";\n"
-        block += "\t};\n};\n"
-        blocks.append(block)
+            lines.append(f"/* {_dts_comment_text(device.notes)} */")
+        lines += _gpio_lines({**device.gpio_properties, **driver.get("gpios", {})}, wires)
+        for prop, signals in driver.get("lists", {}).items():
+            cells = [_gpio_phandle(wires.get(s, ""), "") or "<0>" for s in signals]
+            lines.append(f"{prop} = {', '.join(cells)};")
+        lines += _sized(driver.get("props", []), device.width, device.height)
 
-        for line in _DEVICE_CATEGORY_KCONFIG.get(device.category, []):
-            kconfigs.add(line)
-        for line in _DEVICE_KCONFIG_MAP.get(device.compatible, []):
-            kconfigs.add(line)
+        name = f"{compat_tail}@{address_value:x}" if on_bus and address_value is not None else node_id
+        if parent:
+            # the driver sits below a node of its own at the root
+            around = [f'compatible = "{parent["compatible"]}";', *([f"spi-dev = <&{device.bus}>;"] if parent.get("spi_dev") else []),
+                      *_gpio_lines(parent["gpios"], wires), *parent["lines"]]
+            if driver.get("child"):                     # one key or LED: the child has no compatible of its own
+                lines = lines[1:]
+            elif not parent.get("spi_dev"):
+                lines = [line for line in lines if not line.startswith("reg =")]
+            inner = "".join(f"\t\t\t{line}\n" for line in lines)
+            if not driver.get("child"):
+                inner += "\t\t\tstatus = \"okay\";\n"
+            blocks.append(f"/ {{\n\t{node_id}_{_sanitize_node_name(parent['compatible'].split(',')[-1])} {{\n" + "".join(f"\t\t{line}\n" for line in around)
+                          + f"\n\t\t{node_id}: {name} {{\n{inner}\t\t}};\n\t}};\n}};\n")
+        else:
+            inner = "".join(f"\t\t{line}\n" for line in lines)
+            where = "/" if driver.get("root") else f"&{device.bus}"
+            blocks.append(f"{where} {{\n\t{node_id}: {name} {{\n{inner}\t\tstatus = \"okay\";\n\t}};\n}};\n")
+        if wires and device.category == "display" and compatible != "hit,hd44780":
+            chosen = chosen or node_id
 
+        for line in _DEVICE_CATEGORY_KCONFIG.get(device.category, []) if compatible != "hit,hd44780" else []:
+            kconfigs.add(line)
+        for line in [*_DEVICE_KCONFIG_MAP.get(device.compatible, []), *driver.get("kconfig", [])]:
+            kconfigs.add(line)
+        if parent and parent.get("spi_dev"):
+            kconfigs.add("CONFIG_MIPI_DBI=y")
+
+    for bus, pins in selects.items():
+        blocks.append(f"&{bus} {{\n\tcs-gpios = {', '.join(pins)};\n}};\n")
+    if chosen:
+        blocks.append(f"/ {{\n\tchosen {{\n\t\tzephyr,display = &{chosen};\n\t}};\n}};\n")
     return blocks, kconfigs
 
 
@@ -279,7 +389,7 @@ def _generate_external_device_arduino(devices: list[ExternalDeviceConfig]) -> tu
         )
         if device.notes:
             setup_lines.append(f"  // {device.notes}")
-        setup_lines.extend(_ARDUINO_DEVICE_SNIPPETS.get(device.compatible, [
+        setup_lines.extend(_ARDUINO_DEVICE_SNIPPETS.get(device.compatible, _ARDUINO_DEVICE_SNIPPETS.get("solomon,ssd1306fb") if device.compatible == "solomon,ssd1306" else [
             f"  // Compatible: {device.compatible}",
         ]))
 

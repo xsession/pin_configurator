@@ -65,6 +65,10 @@ def build_project_document(body: dict | None) -> dict:
         "chsm_workspace": deepcopy(payload.get("chsm_workspace") or {}),
         "renode": renode,
         "tabs": deepcopy(payload.get("tabs") or {}),
+        # the board builder's drawing: parts, their wires, and the board of the embeddyn Lab it goes with
+        "builder": deepcopy(payload.get("builder") or {}),
+        # the FPGA pins workspace: device, signals, pins, clocks
+        "fpga_pins": deepcopy(payload.get("fpga_pins") or {}),
     }
 
 

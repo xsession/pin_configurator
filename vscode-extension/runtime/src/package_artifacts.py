@@ -7,7 +7,7 @@ import re
 import textwrap
 from typing import Optional
 
-from .dts_generator import ExternalDeviceConfig, PeripheralConfig, PinAssignment, generate as generate_targets
+from .dts_generator import ExternalDeviceConfig, PeripheralConfig, PinAssignment, generate as generate_targets, pixels, text_map
 from .pdf_parser import DatasheetInfo, PackageInfo
 from .sensor_parser import SensorDatasheetInfo, generate_sensor_driver_package
 
@@ -300,6 +300,10 @@ def _external_devices(external_devices: Optional[list[dict]]) -> list[ExternalDe
                 required_signals=[str(signal) for signal in device.get("required_signals", [])],
                 frameworks=[str(framework) for framework in device.get("frameworks", [])],
                 notes=str(device.get("notes", "")),
+                wires=text_map(device.get("wires")),
+                gpio_properties=text_map(device.get("gpio_properties")),
+                width=pixels(device.get("width")),
+                height=pixels(device.get("height")),
             )
         )
     return configs
