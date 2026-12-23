@@ -291,6 +291,8 @@ input[type="range"] { accent-color: var(--accent); min-height: 0; }
 #bbDirty { color: var(--yellow, #d7a33a); }
 .bb-sep { width: 1px; height: 16px; background: var(--border); }
 .bb-gap { flex: 1; }
+.bb-bar { flex-wrap: wrap; padding-block: 3px; }          /* what is on the right must never run off the edge */
+.bb-bar > * { flex-shrink: 0; } .bb-bar > .bb-gap { flex-shrink: 1; }
 .bb-problems { min-height: 0; padding: 0 7px; border: 0; background: none; color: var(--fg-dim); font-size: 12px; cursor: pointer; white-space: nowrap; }
 .bb-problems.error, .bb-status.error, .bb-error { color: var(--red); }
 .bb-problems.warning, .bb-warning { color: var(--yellow, #d7a33a); }
@@ -380,7 +382,6 @@ form.bb-line { grid-template-columns: minmax(0, 1fr) auto; }
   .bb-middle, .with-json .bb-middle { grid-template-columns: 1fr; grid-template-rows: minmax(240px, 1fr) minmax(120px, 38%); }
   .bb-inspector { border-left: 0; border-top: 1px solid var(--border); }
   .bb-legend { display: none; }
-  .bb-bar { flex-wrap: wrap; padding-block: 3px; }
 }
 .bb-kicad { width: 560px; }
 .bb-kicad p { margin: 4px 0; font-size: 12px; color: var(--fg2, var(--fg)); overflow-wrap: anywhere; }

@@ -3810,7 +3810,7 @@ input[type="checkbox"], input[type="radio"] {
   font-size: 13px;
 }
 </style>
-<link rel="stylesheet" href="lab-look.css?v=20261223d">
+<link rel="stylesheet" href="lab-look.css?v=20261224b">
 <link rel="stylesheet" href="fpga-pins.css?v=20261223a">
 </head>
 <body>
@@ -4745,10 +4745,10 @@ input[type="checkbox"], input[type="radio"] {
       <button class="bb-problems" id="bbProblems" type="button" title="Show them on the right"></button>
       <span class="bb-gap"></span>
       <button class="btn" id="bbKicad">KiCad</button>
-      <button class="btn btn-accent" id="bbLab" title="Makes this board a board of embeddyn, ready for the schematic, with its parts on these pins. Pressed again, it brings that board up to date">Generate embeddyn board</button>
-      <button class="btn" id="bbPlace" title="Generate the board, then put it on the schematic that is open in the Lab" hidden>…and place it</button>
+      <button class="btn btn-accent" id="bbLab" title="Makes this board a board of embeddyn, with its parts on these pins, and puts it on the schematic. Pressed again, it brings that board up to date">Generate embeddyn board</button>
       <button class="btn" id="boardEditorBtnApply" title="The same board as pin functions">Show in Pins</button>
       <details class="bb-more"><summary class="btn">More</summary><div>
+        <button type="button" id="bbPlace" title="Generate the embeddyn board and keep it in the library, without putting it on the schematic" hidden>Generate it only into the library</button>
         <button type="button" id="bbSaveAs">Save among the saved boards</button>
         <button type="button" id="boardEditorBtnImport">Read a board file (JSON)…</button>
         <button type="button" id="boardEditorBtnExport">Export as JSON</button>
@@ -5071,8 +5071,8 @@ input[type="checkbox"], input[type="radio"] {
   <script src="main.js?v=20261223f"></script>
   <script src="package-manager-live.js?v=20261222c"></script>
   <script src="ask-sure.js?v=20261222c"></script>
-  <script src="board-builder.js?v=20261224a"></script>
-  <script src="host-link.js?v=20261224a"></script>
+  <script src="board-builder.js?v=20261224b"></script>
+  <script src="host-link.js?v=20261224b"></script>
   <script src="kicad.js?v=20261223f"></script>
   <script src="kicad-link.js?v=20261223g"></script>
   <script src="fpga-constraints.js?v=20261223a"></script>

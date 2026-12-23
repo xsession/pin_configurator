@@ -874,7 +874,7 @@
     on("boardEditorZoomIn", () => zoom(1.2)); on("boardEditorZoomOut", () => zoom(1 / 1.2)); on("boardEditorZoomFit", fit);
     on("bbNewBoard", fresh); on("bbSave", () => save()); on("boardEditorBtnApply", () => openAppTab("configurator"));
     on("bbSaveAs", () => save(true));
-    on("bbLab", () => window.toLab()); $("bbPlace").hidden = !FRAMED; on("bbPlace", () => window.toLab({ place: true }));
+    on("bbLab", () => window.toLab()); $("bbPlace").hidden = !FRAMED; on("bbPlace", () => window.toLab({ place: "library" }));
     on("bbProblems", () => select(null));
     on("bbJson", () => { const editor = $("boardEditorJson"), shown = editor.hidden; editor.hidden = !shown; $("bbJson").setAttribute("aria-pressed", String(shown)); $("bbWork").classList.toggle("with-json", shown); render(); });
     $("boardEditorJson").addEventListener("input", (event) => {
